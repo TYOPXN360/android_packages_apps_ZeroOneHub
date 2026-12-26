@@ -435,4 +435,6 @@
     <string name="f_gesture_pill_width_summary">Atur panjang horizontal bilah indikator gestur bawah</string>
     <string name="f_gesture_pill_thickness_title">Ketebalan pil gestur</string>
     <string name="f_gesture_pill_thickness_summary">Atur ketebalan vertikal bilah indikator gestur bawah</string>
+    <string name="f_push_keepalive_title">Notifikasi tepat waktu di Wi-Fi</string>
+    <string name="f_push_keepalive_summary">Sebagian Wi-Fi memutus koneksi yang dipakai menunggu notifikasi, jadi pesan masuk telat beberapa menit. ZeroOne mendeteksinya dan menjaga koneksi itu tetap hidup, hanya di Wi-Fi tersebut. Baterai terpakai sedikit lebih banyak di sana, dan berhenti saat penghemat baterai aktif</string>
 </resources>

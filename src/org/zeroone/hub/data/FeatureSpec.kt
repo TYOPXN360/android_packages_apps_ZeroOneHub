@@ -77,6 +77,7 @@ object FeatureSpec {
     private fun items(a: JSONArray): List<Item> = (0 until a.length()).mapNotNull { k ->
         val o = a.getJSONObject(k)
         val type = runCatching { Type.valueOf(o.getString("type").uppercase()) }.getOrNull() ?: return@mapNotNull null
+        o.optString("requires").let { if (it.isNotEmpty() && !frameworkHas(it)) return@mapNotNull null }
         Item(
             type = type,
             ns = o.optString("ns").ifEmpty { null },
@@ -95,6 +96,13 @@ object FeatureSpec {
             flag = o.optString("flag").ifEmpty { null },
         )
     }
+
+    /**
+     * Whether the framework knows this Settings.System constant. The Hub is built for more than one
+     * Android release, and a switch for a feature that only the newer one has would do nothing.
+     */
+    private fun frameworkHas(constant: String): Boolean =
+        runCatching { Settings.System::class.java.getField(constant) }.isSuccess
 
     /** "@f_name" -> the string, "@fa_name" -> the array; anything else is shown as is. */
     fun text(context: Context, ref: String?): String? {

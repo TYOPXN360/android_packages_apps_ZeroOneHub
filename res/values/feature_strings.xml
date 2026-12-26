@@ -435,4 +435,6 @@
     <string name="f_gesture_pill_width_summary">Adjust the horizontal length of the bottom gesture handle</string>
     <string name="f_gesture_pill_thickness_title">Gesture pill thickness</string>
     <string name="f_gesture_pill_thickness_summary">Adjust the vertical thickness of the bottom gesture handle</string>
+    <string name="f_push_keepalive_title">On-time notifications on Wi-Fi</string>
+    <string name="f_push_keepalive_summary">Some Wi-Fi networks drop the connection that notifications wait on, so messages come minutes late. ZeroOne notices this and keeps the connection alive, only on those networks. Uses slightly more battery there and pauses with battery saver</string>
 </resources>
