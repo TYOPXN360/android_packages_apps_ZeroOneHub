@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-uk (2215 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-uk (2231 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge uk
     See TRANSLATING.md.
@@ -956,6 +956,22 @@
     <string name="hub_interface_sec_statusbar">Status bar</string>
     <string name="hub_privacy_sec_privacy">Privacy &amp; security</string>
     <string name="hub_privacy_sec_apps">Apps &amp; multitasking</string>
+    <string name="lock_info_title">Lock screen info</string>
+    <string name="lock_info_summary">Battery, volume, speed and temperature under the clock</string>
+    <string name="lock_info_enable_title">Show on the lock screen</string>
+    <string name="lock_info_enable_summary">Shrinks to one thin line when there are notifications</string>
+    <string name="lock_info_style_rings">Rings</string>
+    <string name="lock_info_style_bar">Bar</string>
+    <string name="lock_info_style_tiles">Tiles</string>
+    <string name="lock_info_items">What to show</string>
+    <string name="lock_info_battery">Battery</string>
+    <string name="lock_info_volume">Media volume</string>
+    <string name="lock_info_cpu">Processor speed</string>
+    <string name="lock_info_gpu">Graphics speed</string>
+    <string name="lock_info_temperature">Phone temperature</string>
+    <string name="lock_info_note">Speeds are measured every two seconds, and only while the lock screen is on.</string>
+    <string name="lock_info_aod_title">Always-on display</string>
+    <string name="lock_info_aod_summary">Battery and temperature only, once a minute</string>
     <string name="lock_studio_title">Lock Studio</string>
     <string name="lock_studio_home_summary">Clock Maker, shaders, 3D depth</string>
     <string name="lock_studio_enable_title">Enable Lock Studio</string>

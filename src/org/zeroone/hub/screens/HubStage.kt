@@ -117,6 +117,7 @@ internal class StageLook(
     val recentsCorner: Int,
     val iconPack: String?,
     val charging: ChargingStyle,
+    val lockInfo: Boolean,
 ) {
     companion object {
         fun read(context: Context): StageLook {
@@ -132,6 +133,7 @@ internal class StageLook(
             val recents = system(KEY_RECENTS_CORNER_STYLE, RECENTS_STYLE_SYSTEM)
             return StageLook(
                 lock = LockStudioStore.loadConfig(context),
+                lockInfo = lockInfoEnabled(cr),
                 panel = QsLook.read(cr),
                 batteryStyle = lineage(LineageSettings.System.STATUS_BAR_BATTERY_STYLE),
                 batteryPercentInside = lineage(LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT) == 1,

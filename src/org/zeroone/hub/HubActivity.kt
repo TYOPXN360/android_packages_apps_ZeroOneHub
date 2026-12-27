@@ -60,6 +60,7 @@ import org.zeroone.hub.screens.IdleDrainScreen
 import org.zeroone.hub.screens.IntegrityScreen
 import org.zeroone.hub.screens.InterfaceCategoryScreen
 import org.zeroone.hub.screens.KeyboxExclusionsScreen
+import org.zeroone.hub.screens.LockInfoScreen
 import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
@@ -247,6 +248,7 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.QS_CUSTOMIZER) { QsCustomizerScreen(onBack = back) }
                     composable(Routes.BATTERY_ICON_STYLE) { BatteryIconStyleScreen(onBack = back) }
                     composable(Routes.CHARGING_ANIMATION) { ChargingAnimationScreen(onBack = back) }
+                    composable(Routes.LOCK_INFO) { LockInfoScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
                             onOpenLiveStatus = { nav.navigate(Routes.feature("dynamic_bar")) },
@@ -372,6 +374,7 @@ class HubActivity : ComponentActivity() {
                             "icon_packs" -> IconPacksScreen(onBack = back)
                             "weather" -> WeatherScreen(onBack = back)
                             Routes.CHARGING_ANIMATION -> ChargingAnimationScreen(onBack = back)
+                            Routes.LOCK_INFO -> LockInfoScreen(onBack = back)
                             "monet" -> MonetEngineScreen(
                                 onOpenGradients = { nav.navigate(Routes.feature("gradients")) },
                                 onBack = back,

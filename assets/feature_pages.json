@@ -188,6 +188,12 @@
               "summary": "@chg_summary"
             },
             {
+              "type": "page",
+              "page": "lock_info",
+              "title": "@lock_info_title",
+              "summary": "@lock_info_summary"
+            },
+            {
               "type": "switch",
               "ns": "system",
               "key": "lockscreen_battery_info",

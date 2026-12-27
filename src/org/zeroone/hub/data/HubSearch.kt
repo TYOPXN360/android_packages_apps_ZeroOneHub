@@ -47,6 +47,7 @@ object HubSearch {
     )
 
     private const val CHARGING_ANIMATION = "charging_animation"
+    private const val LOCK_INFO = "lock_info"
 
     // Routes as in screens/Catalog.kt (kept as strings here so data/ does not depend on screens/)
     private val SCREENS = listOf(
@@ -68,6 +69,9 @@ object HubSearch {
         Screen("keybox_exclusions", "exclusions_title", "exclusions_summary", "VerifiedUser"),
         Screen("lock_studio", "lock_studio_title", "lock_studio_home_summary", "AutoAwesome",
             listOf("lock_studio_enable_title")),
+        Screen(LOCK_INFO, "lock_info_title", "lock_info_summary", "Lock",
+            listOf("lock_info_battery", "lock_info_volume", "lock_info_cpu", "lock_info_gpu",
+                "lock_info_temperature", "lock_info_aod_title")),
         Screen("feature/lockscreen", "home_lockscreen_title", "home_lockscreen_summary", "Lock"),
         Screen("feature/notifications", "home_notifications_title", "home_notifications_summary", "NotificationsActive",
             listOf("notif_style_section_title")),
@@ -239,7 +243,7 @@ object HubSearch {
                         FeatureSpec.array(context, item.entries) + FeatureSpec.array(en, item.entries)
                     if (item.type == FeatureSpec.Type.PAGE) {
                         // Listed above
-                        item.page?.takeIf { it != CHARGING_ANIMATION }?.let { target ->
+                        item.page?.takeIf { it != CHARGING_ANIMATION && it != LOCK_INFO }?.let { target ->
                             val targetRoute = if (target == "heads_up") "heads_up" else "feature/$target"
                             add(title, summary, path, targetRoute, null, page.icon, extra)
                         }

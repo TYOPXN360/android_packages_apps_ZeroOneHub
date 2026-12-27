@@ -962,6 +962,24 @@
     <string name="anim_scale_animator">Skala durasi animator</string>
 
     <!-- ZeroOne Lock Studio -->
+    <!-- Lock screen info -->
+    <string name="lock_info_title">Info di layar kunci</string>
+    <string name="lock_info_summary">Baterai, volume, kecepatan, dan suhu di bawah jam</string>
+    <string name="lock_info_enable_title">Tampilkan di layar kunci</string>
+    <string name="lock_info_enable_summary">Mengecil jadi satu baris tipis saat ada notifikasi</string>
+    <string name="lock_info_style_rings">Cincin</string>
+    <string name="lock_info_style_bar">Bilah</string>
+    <string name="lock_info_style_tiles">Kotak</string>
+    <string name="lock_info_items">Yang ditampilkan</string>
+    <string name="lock_info_battery">Baterai</string>
+    <string name="lock_info_volume">Volume media</string>
+    <string name="lock_info_cpu">Kecepatan prosesor</string>
+    <string name="lock_info_gpu">Kecepatan grafis</string>
+    <string name="lock_info_temperature">Suhu ponsel</string>
+    <string name="lock_info_note">Kecepatan diukur setiap dua detik, dan hanya saat layar kunci menyala.</string>
+    <string name="lock_info_aod_title">Always-on display</string>
+    <string name="lock_info_aod_summary">Hanya baterai dan suhu, sekali semenit</string>
+
     <string name="lock_studio_title">Lock Studio</string>
     <string name="lock_studio_home_summary">Pembuat jam, shader, kedalaman 3D</string>
     <string name="lock_studio_enable_title">Aktifkan Lock Studio</string>

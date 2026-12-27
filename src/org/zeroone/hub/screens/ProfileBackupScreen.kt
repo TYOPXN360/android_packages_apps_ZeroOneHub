@@ -95,6 +95,7 @@ import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.KEY_APP_STYLE
 import org.zeroone.support.expressive.KEY_ICON_BADGE_SHAPE
 import org.zeroone.support.expressive.rememberHaptic
+import org.zeroone.support.lockinfo.LockInfoLook
 
 private const val PROFILE_FORMAT = "zeroone_profile"
 private const val PROFILE_SCHEMA_VERSION = 1
@@ -184,7 +185,7 @@ private enum class ProfileCategory(
         secureKeys = listOf(
             LockStudioConst.SECURE_CONFIG,
             LockStudioConst.SECURE_CUSTOM_CLOCK_FACE,
-        ),
+        ) + LockInfoLook.KEYS,
     ),
     DISPLAY_HAPTICS(
         id = "display_haptics",

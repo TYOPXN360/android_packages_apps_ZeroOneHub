@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -218,6 +219,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                 when (scene) {
                     Scene.LOCK -> {
                         part(R.string.lock_studio_title, if (look.lock.enabled) on else off, Icons.Rounded.AutoAwesome, Routes.LOCK_STUDIO)
+                        part(R.string.lock_info_title, if (look.lockInfo) on else off, Icons.Rounded.Speed, Routes.LOCK_INFO)
                         part(R.string.di_nav_title, island, Icons.Rounded.RadioButtonChecked, Routes.DYNAMIC_ISLAND_STYLE)
                         part(R.string.bat2_title, battery, Icons.Rounded.BatteryFull, Routes.BATTERY_ICON_STYLE)
                         part(

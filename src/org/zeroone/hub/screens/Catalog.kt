@@ -79,6 +79,7 @@ object Routes {
     const val NOTIFICATION_FILTER = "notification_filter"
     const val BUTTON_ACTIONS = "button_actions"
     const val CHARGING_ANIMATION = "charging_animation"
+    const val LOCK_INFO = "lock_info"
     const val CHARGING_HISTORY = "charging_history"
     const val IDLE_DRAIN = "idle_drain"
     const val SLEEP_MODE = "sleep_mode"
