@@ -379,19 +379,6 @@
     <string name="f_gestures_category_title">Gestures &amp; quick actions</string>
     <string name="f_three_finger_gesture_title">Three-finger swipe screenshot</string>
     <string name="f_three_finger_gesture_summary">Swipe down anywhere with three fingers to capture a screenshot</string>
-    <string name="f_double_tap_sleep_title">Double-tap to sleep</string>
-    <string name="f_double_tap_sleep_summary">Double-tap the status bar or lock screen to turn off the display</string>
-    <string name="f_torch_power_gesture_title">Long-press power for torch</string>
-    <string name="f_torch_power_gesture_summary">Hold the power button while the screen is off to toggle the flashlight</string>
-    <string name="f_torch_power_timeout_title">Torch auto-off timeout</string>
-    <string name="f_torch_power_timeout_summary">Automatically turn off the flashlight after the selected duration</string>
-    <string-array name="fa_torch_power_timeout_entries">
-        <item>Never</item>
-        <item>1 minute</item>
-        <item>2 minutes</item>
-        <item>5 minutes</item>
-        <item>10 minutes</item>
-    </string-array>
     <string name="f_navbar_pill_category_title">Gesture navigation bar</string>
     <string name="f_gesture_pill_hidden_title">Hide gesture pill</string>
     <string name="f_gesture_pill_hidden_summary">Hide the bottom gesture indicator bar while keeping swipe gestures active</string>

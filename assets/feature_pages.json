@@ -705,39 +705,6 @@
               "title": "@f_three_finger_gesture_title",
               "summary": "@f_three_finger_gesture_summary",
               "default": false
-            },
-            {
-              "type": "switch",
-              "ns": "lineage_system",
-              "key": "double_tap_sleep_gesture",
-              "title": "@f_double_tap_sleep_title",
-              "summary": "@f_double_tap_sleep_summary",
-              "default": false
-            },
-            {
-              "type": "switch",
-              "ns": "lineage_system",
-              "key": "torch_long_press_power_gesture",
-              "title": "@f_torch_power_gesture_title",
-              "summary": "@f_torch_power_gesture_summary",
-              "default": false
-            },
-            {
-              "type": "list",
-              "ns": "lineage_system",
-              "key": "torch_long_press_power_timeout",
-              "title": "@f_torch_power_timeout_title",
-              "summary": "@f_torch_power_timeout_summary",
-              "default": "0",
-              "entries": "@fa_torch_power_timeout_entries",
-              "values": [
-                "0",
-                "60",
-                "120",
-                "300",
-                "600"
-              ],
-              "dependency": "torch_long_press_power_gesture"
             }
           ]
         },
