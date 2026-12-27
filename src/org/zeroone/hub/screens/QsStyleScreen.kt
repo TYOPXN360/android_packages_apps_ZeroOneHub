@@ -60,6 +60,8 @@ import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.data.QsLook
+import org.zeroone.hub.data.QsSliders
+import org.zeroone.hub.data.SliderShown
 import org.zeroone.hub.data.readSysInt
 import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.data.writeSysInt
@@ -143,11 +145,16 @@ fun QsStyleScreen(
     val cr = context.contentResolver
     val spec = remember(context) { FeatureSpec.page(context, "qs")?.sections?.flatMap { it.items }.orEmpty() }
     var look by remember { mutableStateOf(QsLook.read(cr)) }
+    var sliders by remember { mutableStateOf(QsSliders.read(cr)) }
+    var separate by remember {
+        mutableStateOf(runCatching { Settings.Secure.getInt(cr, KEY_DUAL_SHADE, 1) == 1 }.getOrDefault(true))
+    }
     val wallpaper = rememberHomeWallpaper()
 
     // Back from the studio, or from the panel's edit mode
     LifecycleResumeEffect(Unit) {
         look = QsLook.read(cr)
+        sliders = QsSliders.read(cr)
         onPauseOrDispose { }
     }
     fun pickStyle(style: Int) {
@@ -168,7 +175,7 @@ fun QsStyleScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column {
-                    QsLookPreview(look, wallpaper, Modifier.fillMaxWidth().height(300.dp))
+                    QsLookPreview(look, wallpaper, Modifier.fillMaxWidth().height(300.dp), sliders = sliders)
                     Column(Modifier.padding(16.dp)) {
                         val style = stringResource(zeroOneCcPresetTitleRes(look.style))
                         Text(
@@ -218,7 +225,18 @@ fun QsStyleScreen(
                 }
             }
         }
-        item(key = "qs_opening") { OpeningGroup(spec) }
+        item(key = "qs_opening") {
+            OpeningGroup(spec, separate) {
+                separate = it
+                runCatching { Settings.Secure.putInt(cr, KEY_DUAL_SHADE, if (it) 1 else 0) }
+            }
+        }
+        item(key = "qs_sliders") {
+            SlidersGroup(sliders, look.style, separate) {
+                it.write(cr, sliders)
+                sliders = it
+            }
+        }
         item(key = "qs_notif_shade_style") { NotificationShadeStyleCard() }
         item(key = "qs_show") { ShownGroup(spec) }
         item(key = "qs_standard") {
@@ -238,15 +256,11 @@ fun QsStyleScreen(
 
 /** Notifications and quick settings in one pull, or one on each side. */
 @Composable
-private fun OpeningGroup(spec: List<FeatureSpec.Item>) {
+private fun OpeningGroup(spec: List<FeatureSpec.Item>, separate: Boolean, onSeparate: (Boolean) -> Unit) {
     val context = LocalContext.current
-    val cr = context.contentResolver
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val serene = rememberHubSerenePalette()
-    var separate by remember {
-        mutableStateOf(runCatching { Settings.Secure.getInt(cr, KEY_DUAL_SHADE, 1) == 1 }.getOrDefault(true))
-    }
     var side by remember {
         mutableIntStateOf(
             readSysInt(context, KEY_SHADE_SPLIT_PERCENT, DEFAULT_SHADE_SPLIT_PERCENT).coerceIn(10, 90),
@@ -265,8 +279,7 @@ private fun OpeningGroup(spec: List<FeatureSpec.Item>) {
                 Surface(
                     onClick = {
                         haptic(Haptic.CLICK)
-                        separate = value
-                        runCatching { Settings.Secure.putInt(cr, KEY_DUAL_SHADE, if (value) 1 else 0) }
+                        onSeparate(value)
                     },
                     shape = RoundedCornerShape(22.dp),
                     color = if (sel) serene.tonalActive else serene.well,
@@ -320,6 +333,56 @@ private fun OpeningGroup(spec: List<FeatureSpec.Item>) {
             }
         }
         SpecRow(spec, "qs_bouncy_motion_mechanics")
+    }
+}
+
+/** The same choices as in the panel's edit mode, plus how thick the sliders are. */
+@Composable
+private fun SlidersGroup(
+    sliders: QsSliders,
+    style: Int,
+    /** There is no small panel then, so "always" means the same as "open". */
+    separate: Boolean,
+    onChange: (QsSliders) -> Unit,
+) {
+    val hidden = SliderShown.HIDDEN to stringResource(R.string.qsh_slider_hidden)
+    val options = if (separate) {
+        listOf(SliderShown.OPEN to stringResource(R.string.qsh_slider_shown), hidden)
+    } else {
+        listOf(
+            SliderShown.ALWAYS to stringResource(R.string.qsh_slider_always),
+            SliderShown.OPEN to stringResource(R.string.qsh_slider_open),
+            hidden,
+        )
+    }
+    fun chosen(value: SliderShown) = if (separate && value == SliderShown.ALWAYS) SliderShown.OPEN else value
+    val summary = if (separate) null else stringResource(R.string.qsh_slider_summary)
+    val small = !separate && (sliders.brightness == SliderShown.ALWAYS || sliders.volume == SliderShown.ALWAYS)
+    val linedUp = style in QsSliders.LINED_UP && !small
+
+    HubGroup(stringResource(R.string.qsh_sliders)) {
+        HubChoiceRow(
+            title = stringResource(R.string.qsh_slider_brightness),
+            summary = summary,
+            options = options,
+            selected = chosen(sliders.brightness),
+        ) { onChange(sliders.copy(brightness = it)) }
+        HubChoiceRow(
+            title = stringResource(R.string.qsh_slider_volume),
+            options = options,
+            selected = chosen(sliders.volume),
+        ) { onChange(sliders.copy(volume = it)) }
+        HubChoiceRow(
+            title = stringResource(R.string.qsh_slider_size),
+            summary = if (linedUp) stringResource(R.string.qsh_slider_size_fixed) else null,
+            options = listOf(
+                1 to stringResource(R.string.qsh_slider_thin),
+                0 to stringResource(R.string.qsh_slider_normal),
+                2 to stringResource(R.string.qsh_slider_thick),
+            ),
+            selected = sliders.thickness,
+            enabled = !linedUp,
+        ) { onChange(sliders.copy(thickness = it)) }
     }
 }
 

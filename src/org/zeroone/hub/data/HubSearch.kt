@@ -52,7 +52,8 @@ object HubSearch {
     // Routes as in screens/Catalog.kt (kept as strings here so data/ does not depend on screens/)
     private val SCREENS = listOf(
         Screen("qs_style", "qs_style_title", "qs_style_summary", "Dashboard",
-            listOf("qst_style", "qsh_opening", "notif_style_section_title", "qsh_show", "qsh_header", "qsh_icon_shape",
+            listOf("qst_style", "qsh_opening", "qsh_sliders", "qsh_slider_brightness", "qsh_slider_volume",
+                "qsh_slider_size", "notif_style_section_title", "qsh_show", "qsh_header", "qsh_icon_shape",
                 "qsh_tile_style", "qsh_animation", "qsh_grid")),
         Screen("qs_customizer", "qst_title", null, "Dashboard",
             listOf("qst_ready", "qst_columns", "qst_size", "qst_labels", "qst_shape", "qst_morph", "qst_opacity",
@@ -92,10 +93,11 @@ object HubSearch {
             listOf("settings_style_layout_section", "settings_style_icon_section")),
         Screen("network_speed", "net_speed_title", "net_speed_home_summary", "Speed",
             listOf("net_speed_enable_title", "net_speed_style_two_way", "net_speed_style_capsule", "net_speed_style_bars",
-                "net_speed_style_wave", "net_speed_count", "net_speed_unit", "net_speed_size", "net_speed_hide")),
+                "net_speed_style_wave", "net_speed_side", "net_speed_count", "net_speed_unit", "net_speed_size",
+                "net_speed_hide")),
         Screen("battery_icon_style", "bat2_title", "bat_studio_home_summary", "BatteryChargingFull",
             listOf("bat_style_ios", "bat_style_hyperos", "bat_style_oneui", "bat_style_prism",
-                "bat_style_segments", "bat_style_gauge", "bat_style_squircle", "bat_style_portrait")),
+                "bat_style_segments", "bat_style_gauge", "bat_style_squircle", "bat_style_portrait", "bat2_size")),
         Screen(CHARGING_ANIMATION, "f_charging_animation_title", "chg_summary", "BatteryChargingFull",
             listOf("chg_ripple", "chg_bolt", "chg_edge", "chg_liquid", "chg_orbit", "chg_bloom", "chg_particles",
                 "chg_aurora", "chg_current", "chg_number", "chg_dots")),

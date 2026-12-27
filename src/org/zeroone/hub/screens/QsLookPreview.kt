@@ -55,9 +55,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,6 +95,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.QsLook
+import org.zeroone.hub.data.QsSliders
+import org.zeroone.hub.data.SliderShown
 import org.zeroone.hub.data.hasQpr2Styles
 
 /** The tools of QS Studio; each part of the preview belongs to one. */
@@ -216,7 +221,8 @@ internal fun QsLookPreview(
     modifier: Modifier = Modifier,
     tool: QsTool? = null,
     onPick: ((QsTool) -> Unit)? = null,
-) {
+    sliders: QsSliders = rememberSliders(),
+) = CompositionLocalProvider(LocalSliders provides sliders) {
     val c = rememberLookColors(look)
     Box(modifier) {
         if (wallpaper != null) {
@@ -240,15 +246,26 @@ internal fun QsLookPreview(
                 modifier = Modifier.fillMaxWidth().shrinkToFit(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                // Without both sliders their card is gone as well
+                val none = sliders.brightness == SliderShown.HIDDEN && sliders.volume == SliderShown.HIDDEN
+                val drawn = if (none) look.copy(sliders = false) else look
                 when {
-                    look.style == 0 -> StandardPanel(look, c, tool, onPick)
+                    look.style == 0 -> StandardPanel(drawn, c, tool, onPick)
                     look.style in STACKED_STYLES || (look.style == 5 && hasQpr2Styles) ->
-                        StackedPanel(look, c, tool, onPick)
-                    else -> StyledPanel(look, c, tool, onPick)
+                        StackedPanel(drawn, c, tool, onPick)
+                    else -> StyledPanel(drawn, c, tool, onPick)
                 }
             }
         }
     }
+}
+
+private val LocalSliders = compositionLocalOf { QsSliders() }
+
+@Composable
+private fun rememberSliders(): QsSliders {
+    val cr = LocalContext.current.contentResolver
+    return remember(cr) { QsSliders.read(cr) }
 }
 
 /** A part of the preview that picks [target] when touched. */
@@ -297,17 +314,23 @@ private fun Modifier.plate(color: Color, shape: Shape, rim: Brush?) =
 /** Android's own layout: a flat slider and wide tiles; only the columns can be edited. */
 @Composable
 private fun StandardPanel(look: QsLook, c: LookColors, tool: QsTool?, onPick: ((QsTool) -> Unit)?) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(44.dp).plate(c.track, CircleShape, null),
-    ) {
-        Box(
-            Modifier.fillMaxWidth(0.62f).fillMaxHeight().clip(CircleShape).background(c.fill),
-            contentAlignment = Alignment.CenterStart,
+    val shown = LocalSliders.current
+    listOfNotNull(
+        (0.62f to Icons.Rounded.BrightnessHigh).takeIf { shown.brightness != SliderShown.HIDDEN },
+        (0.42f to Icons.Rounded.VolumeUp).takeIf { shown.volume != SliderShown.HIDDEN },
+    ).forEach { (level, icon) ->
+        Row(
+            modifier = Modifier.fillMaxWidth().height(44.dp * shown.scale(0)).plate(c.track, CircleShape, null),
         ) {
-            Icon(
-                Icons.Rounded.BrightnessHigh, null,
-                tint = c.fillInk ?: inkOn(c.fill), modifier = Modifier.padding(start = 14.dp).size(20.dp),
-            )
+            Box(
+                Modifier.fillMaxWidth(level).fillMaxHeight().clip(CircleShape).background(c.fill),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Icon(
+                    icon, null,
+                    tint = c.fillInk ?: inkOn(c.fill), modifier = Modifier.padding(start = 14.dp).size(20.dp),
+                )
+            }
         }
     }
     Part(QsTool.GRID, R.string.qst_tool_grid, tool, onPick, Modifier.fillMaxWidth()) {
@@ -403,23 +426,34 @@ private fun StyledPanel(look: QsLook, c: LookColors, tool: QsTool?, onPick: ((Qs
     if (look.info != 0) {
         Part(QsTool.CARDS, R.string.qst_tool_cards, tool, onPick, Modifier.fillMaxWidth()) { InfoCard(look.info, c) }
     }
-    if (look.media || look.sliders) {
+    val shown = LocalSliders.current
+    val brightness = look.sliders && shown.brightness != SliderShown.HIDDEN
+    val volume = look.sliders && shown.volume != SliderShown.HIDDEN
+    if (look.media || brightness || volume) {
         Part(QsTool.CARDS, R.string.qst_tool_cards, tool, onPick, Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth().height(132.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (look.media) MediaCard(look, c, Modifier.weight(1f).fillMaxHeight())
-                if (look.sliders) {
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SliderPlate(
-                            0.64f, Icons.Rounded.BrightnessHigh, c.fill, c.palette.brightnessTint, look, c,
-                            Modifier.weight(1f),
-                        )
-                        SliderPlate(
-                            0.42f, Icons.Rounded.VolumeUp, c.volumeFill, c.palette.volumeTint, look, c,
-                            Modifier.weight(1f),
-                        )
+                if (brightness || volume) {
+                    val half = brightness != volume && look.style !in QsSliders.LINED_UP
+                    Row(
+                        Modifier.weight(shown.scale(look.style) * if (half) 0.5f else 1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (brightness) {
+                            SliderPlate(
+                                0.64f, Icons.Rounded.BrightnessHigh, c.fill, c.palette.brightnessTint, look, c,
+                                Modifier.weight(1f),
+                            )
+                        }
+                        if (volume) {
+                            SliderPlate(
+                                0.42f, Icons.Rounded.VolumeUp, c.volumeFill, c.palette.volumeTint, look, c,
+                                Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
@@ -749,6 +783,9 @@ private fun TileGrid(
 private fun StackedPanel(look: QsLook, c: LookColors, tool: QsTool?, onPick: ((QsTool) -> Unit)?) {
     val gap = when (look.tileSpacing) { 1 -> 6.dp; 2 -> 16.dp; else -> 11.dp }
     val space = Arrangement.spacedBy(10.dp)
+    val shown = LocalSliders.current
+    val brightnessShown = shown.brightness != SliderShown.HIDDEN
+    val volumeShown = shown.volume != SliderShown.HIDDEN
     val colors: @Composable (Modifier, @Composable BoxScope.() -> Unit) -> Unit = { modifier, content ->
         Part(QsTool.COLOR, R.string.qst_tool_color, tool, onPick, modifier, content = content)
     }
@@ -767,12 +804,14 @@ private fun StackedPanel(look: QsLook, c: LookColors, tool: QsTool?, onPick: ((Q
         }
         cards(modifier) {
             Row(horizontalArrangement = space) {
-                if (volumeFirst) volume(Modifier.weight(1f))
-                SliderPlate(
-                    0.62f, Icons.Rounded.BrightnessHigh, c.fill, c.palette.brightnessTint, look, c,
-                    Modifier.weight(1f),
-                )
-                if (!volumeFirst) volume(Modifier.weight(1f))
+                if (volumeShown && volumeFirst) volume(Modifier.weight(1f))
+                if (brightnessShown) {
+                    SliderPlate(
+                        0.62f, Icons.Rounded.BrightnessHigh, c.fill, c.palette.brightnessTint, look, c,
+                        Modifier.weight(1f),
+                    )
+                }
+                if (volumeShown && !volumeFirst) volume(Modifier.weight(1f))
             }
         }
     }
@@ -903,8 +942,13 @@ private fun StackedPanel(look: QsLook, c: LookColors, tool: QsTool?, onPick: ((Q
             if (look.sliders) {
                 cards(Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = space) {
-                        WideSlider(0.62f, Icons.Rounded.BrightnessHigh, Icons.Rounded.DarkMode, c)
-                        WideSlider(0.72f, Icons.Rounded.VolumeUp, Icons.Rounded.Vibration, c)
+                        val height = 48.dp * shown.scale(look.style)
+                        if (brightnessShown) {
+                            WideSlider(0.62f, Icons.Rounded.BrightnessHigh, Icons.Rounded.DarkMode, c, height)
+                        }
+                        if (volumeShown) {
+                            WideSlider(0.72f, Icons.Rounded.VolumeUp, Icons.Rounded.Vibration, c, height)
+                        }
                     }
                 }
             }
@@ -983,8 +1027,8 @@ private fun MediaLine(c: LookColors) {
 
 /** A flat slider and the round button beside it. */
 @Composable
-private fun WideSlider(level: Float, icon: ImageVector, button: ImageVector, c: LookColors) {
-    Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun WideSlider(level: Float, icon: ImageVector, button: ImageVector, c: LookColors, height: Dp) {
+    Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.weight(1f).fillMaxHeight().plate(c.track, CircleShape, c.rimInactive)) {
             Box(
                 Modifier.fillMaxWidth(level).fillMaxHeight().clip(CircleShape).background(c.fill),
@@ -997,7 +1041,7 @@ private fun WideSlider(level: Float, icon: ImageVector, button: ImageVector, c: 
                 )
             }
         }
-        Box(Modifier.size(48.dp).plate(c.active, CircleShape, c.rimActive), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(height).plate(c.active, CircleShape, c.rimActive), contentAlignment = Alignment.Center) {
             Icon(button, null, tint = c.activeInk, modifier = Modifier.size(20.dp))
         }
     }

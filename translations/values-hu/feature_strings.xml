@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: feature_strings.xml for values-hu (208 texts still in English).
+    ZeroOne Hub translation template: feature_strings.xml for values-hu (201 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge hu
     See TRANSLATING.md.

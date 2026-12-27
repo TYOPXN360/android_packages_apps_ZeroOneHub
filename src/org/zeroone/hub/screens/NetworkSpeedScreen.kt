@@ -54,10 +54,12 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Date
@@ -83,6 +85,7 @@ import org.zeroone.support.speed.SpeedColors
 import org.zeroone.support.speed.SpeedCount
 import org.zeroone.support.speed.SpeedLook
 import org.zeroone.support.speed.SpeedSample
+import org.zeroone.support.speed.SpeedSide
 import org.zeroone.support.speed.SpeedStyle
 import org.zeroone.support.speed.SpeedTraffic
 
@@ -217,6 +220,20 @@ fun NetworkSpeedScreen(onBack: () -> Unit) {
         }
         item(key = "net_speed_what") {
             HubGroup(title = null) {
+                val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+                val left = stringResource(R.string.net_speed_side_left)
+                val right = stringResource(R.string.net_speed_side_right)
+                val sides = listOf(
+                    SpeedSide.START to if (mirrored) right else left,
+                    SpeedSide.END to if (mirrored) left else right,
+                )
+                HubChoiceRow(
+                    title = stringResource(R.string.net_speed_side),
+                    summary = stringResource(R.string.net_speed_side_summary),
+                    options = if (mirrored) sides.reversed() else sides,
+                    selected = look.side,
+                    enabled = enabled,
+                ) { save(SpeedLook.SIDE, it.ordinal) }
                 HubChoiceRow(
                     title = stringResource(R.string.net_speed_count),
                     options = listOf(
@@ -356,8 +373,10 @@ private fun StatusBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(time, color = ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
-        if (shown) SpeedPicture(art, look, traffic, ink, 1.6f, progress)
+        Text(time, color = ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (shown && look.side == SpeedSide.START) SpeedPicture(art, look, traffic, ink, 1.6f, progress)
+        Spacer(Modifier.weight(1f))
+        if (shown && look.side == SpeedSide.END) SpeedPicture(art, look, traffic, ink, 1.6f, progress)
         Icon(Icons.Rounded.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(24.dp))
         Icon(Icons.Rounded.Wifi, null, tint = ink, modifier = Modifier.size(24.dp))
         Icon(Icons.Rounded.BatteryFull, null, tint = ink, modifier = Modifier.size(24.dp))

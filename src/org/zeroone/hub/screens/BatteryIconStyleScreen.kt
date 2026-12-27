@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -64,10 +65,13 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import lineageos.providers.LineageSettings
 import org.zeroone.hub.R
+import org.zeroone.hub.data.readSysInt
+import org.zeroone.hub.data.writeSysInt
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChoiceRow
 import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ZeroOneSlider
@@ -89,6 +93,11 @@ private val BATTERY_STYLES = listOf(
     STYLE_TEXT to R.string.bat_style_text,
 )
 private const val STYLE_TEXT = 2
+
+/** In percent, as SystemUI limits it too. */
+private const val MIN_SIZE = 80
+private const val MAX_SIZE = 150
+private const val SIZE_STEP = 5
 
 private const val PERCENT_INSIDE = 1
 private const val PERCENT_BESIDE = 2
@@ -118,6 +127,11 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
     var percent by remember {
         mutableIntStateOf(read(LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT).coerceIn(0, 2))
     }
+    var size by remember {
+        mutableIntStateOf(
+            readSysInt(context, Settings.System.STATUS_BAR_BATTERY_SIZE, 100).coerceIn(MIN_SIZE, MAX_SIZE),
+        )
+    }
     var level by remember { mutableIntStateOf(72) }
     var state by remember { mutableStateOf(PreviewState.NORMAL) }
 
@@ -143,7 +157,7 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
                         if (percent == PERCENT_BESIDE && style != STYLE_TEXT) {
                             Text("$level%", fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Box(Modifier.scaled(2.2f)) {
+                        Box(Modifier.scaled(if (style == STYLE_TEXT) 2.2f else 2.2f * size / 100f)) {
                             BatteryPreviewIcon(
                                 styleId = style,
                                 level = level,
@@ -242,6 +256,16 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
                     percent = it
                     save(LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT, it)
                 }
+                HubSliderRow(
+                    title = stringResource(R.string.bat2_size),
+                    valueText = stringResource(R.string.rules_percent, size),
+                    value = size.toFloat(),
+                    range = MIN_SIZE.toFloat()..MAX_SIZE.toFloat(),
+                    steps = (MAX_SIZE - MIN_SIZE) / SIZE_STEP - 1,
+                    enabled = style != STYLE_TEXT,
+                    // Stored when the finger lifts; the large copy follows it before
+                    onFinished = { writeSysInt(context, Settings.System.STATUS_BAR_BATTERY_SIZE, size) },
+                ) { size = (it / SIZE_STEP).roundToInt() * SIZE_STEP }
             }
         }
         item(key = "bat_state") {

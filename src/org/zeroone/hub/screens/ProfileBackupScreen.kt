@@ -96,6 +96,7 @@ import org.zeroone.support.expressive.KEY_APP_STYLE
 import org.zeroone.support.expressive.KEY_ICON_BADGE_SHAPE
 import org.zeroone.support.expressive.rememberHaptic
 import org.zeroone.support.lockinfo.LockInfoLook
+import org.zeroone.support.speed.SpeedLook
 
 private const val PROFILE_FORMAT = "zeroone_profile"
 private const val PROFILE_SCHEMA_VERSION = 1
@@ -125,6 +126,7 @@ private enum class ProfileCategory(
             KEY_NOTIF_MUTE_KEYWORDS,
             KEY_NOTIF_COOLDOWN_EXEMPT,
             KEY_CLIPBOARD_AUTO_CLEAR_SEC,
+            Settings.System.STATUS_BAR_BATTERY_SIZE,
         ),
         secureKeys = listOf(
             "zeroone_volume_panel_style",
@@ -133,8 +135,9 @@ private enum class ProfileCategory(
             "zeroone_back_arrow_custom_color",
             "zeroone_notif_shade_style",
             Settings.Secure.STATUS_BAR_SHOW_NETWORK_SPEED,
+            Settings.Secure.STATUS_BAR_NETWORK_SPEED_THRESHOLD,
             Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
-        ),
+        ) + SpeedLook.KEYS,
     ),
     CONTROL_CENTER(
         id = "control_center",
@@ -143,6 +146,7 @@ private enum class ProfileCategory(
         icon = Icons.Rounded.Dashboard,
         systemKeys = listOf(
             "status_bar_shade_split_percentage",
+            Settings.System.QS_SLIDER_THICKNESS,
             "status_bar_show_dynamic_island",
             "status_bar_dynamic_island_ongoing_activities",
             "status_bar_dynamic_island_width",
