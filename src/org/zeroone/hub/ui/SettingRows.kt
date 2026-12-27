@@ -21,9 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,14 +33,13 @@ import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.support.expressive.ExpressiveSwitch
 import org.zeroone.support.expressive.FieldStatement
-import org.zeroone.support.expressive.LocalZeroOneToast
 import org.zeroone.support.expressive.RowBadge
 import org.zeroone.support.expressive.Section
 import org.zeroone.support.expressive.ZeroOneChip
 import org.zeroone.support.expressive.ZeroOneChips
 import org.zeroone.support.expressive.ZeroOneRow
 import org.zeroone.support.expressive.ZeroOneSegments
-import org.zeroone.support.expressive.ZeroOneSlider
+import org.zeroone.support.expressive.ZeroOneSliderRow
 import org.zeroone.support.expressive.ZeroOneSwitchRow
 import org.zeroone.support.expressive.rememberUndoable
 import org.zeroone.support.expressive.rowSummaryStyle
@@ -206,58 +202,9 @@ fun HubSliderRow(
     trailing: (@Composable () -> Unit)? = null,
     onFinished: (() -> Unit)? = null,
     onChange: (Float) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val toast = LocalZeroOneToast.current
-    val change by rememberUpdatedState(onChange)
-    val finish by rememberUpdatedState(onFinished)
-    val said by rememberUpdatedState("$title: $valueText")
-    // Where the thumb was before it was dragged; NaN while nobody drags it
-    var before by remember { mutableFloatStateOf(Float.NaN) }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.45f)
-            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (icon != null) RowBadge(icon)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                if (!summary.isNullOrBlank()) {
-                    Text(summary, style = rowSummaryStyle(), color = colors.onSurfaceVariant)
-                }
-            }
-            Text(valueText, style = MaterialTheme.typography.titleSmall, color = colors.primary)
-            trailing?.invoke()
-        }
-        ZeroOneSlider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = {
-                if (before.isNaN()) before = value
-                onChange(it)
-            },
-            onValueChangeFinished = {
-                val old = before
-                before = Float.NaN
-                onFinished?.invoke()
-                if (!old.isNaN() && old != value) {
-                    toast?.show(said) {
-                        change(old)
-                        finish?.invoke()
-                    }
-                }
-            },
-            valueRange = range,
-            steps = steps,
-            enabled = enabled,
-            modifier = Modifier.semantics { contentDescription = title },
-        )
-    }
-}
+) = ZeroOneSliderRow(
+    title, valueText, value, range, steps, enabled, summary, icon, trailing, onFinished, onChange,
+)
 
 /** A row of chips that scrolls sideways, for filters. */
 @Composable

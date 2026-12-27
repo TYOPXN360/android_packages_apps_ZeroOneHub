@@ -105,8 +105,6 @@ import org.zeroone.support.expressive.rememberUndoable
  * has found once is found in the same place again.
  */
 
-private const val KEY_HOME_LAYOUT_SYS = "zeroone_settings_home_layout"
-
 @Composable
 private fun CategoryPage(
     title: Int,
@@ -166,7 +164,7 @@ private class LookState(context: Context) {
 
     val stage = StageLook.read(context)
     val netSpeed = secure(Settings.Secure.STATUS_BAR_SHOW_NETWORK_SPEED, 1) != 0
-    val layout = system(KEY_HOME_LAYOUT_SYS)
+    val layout = system(KEY_SETTINGS_HOME_LAYOUT)
     val animation = animPreset(HubSettings.animationPreset(cr))
     val animationsOff = HubSettings.animationScale(cr) <= 0.01f
 }
@@ -258,10 +256,10 @@ fun InterfaceCategoryScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBa
                 Feature(
                     R.string.settings_style_title, R.string.settings_style_summary, Icons.Rounded.Style,
                     stringResource(
-                        when (state.layout) {
-                            1 -> R.string.settings_layout_compact
-                            2 -> R.string.settings_layout_list
-                            else -> R.string.settings_layout_bento
+                        if (state.layout == SETTINGS_HOME_TILES) {
+                            R.string.settings_layout_tiles
+                        } else {
+                            R.string.settings_layout_list
                         },
                     ),
                 ) { onOpen(Routes.SETTINGS_STYLE) }

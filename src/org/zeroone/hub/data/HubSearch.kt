@@ -83,7 +83,7 @@ object HubSearch {
         Screen("icon_packs", "icon_packs_title", "icon_packs_home_summary", "GridView", listOf("colored_notif_icons_title")),
         Screen("fonts", "fonts_title", "fonts_summary", "FontDownload"),
         Screen("settings_style", "settings_style_title", "settings_style_summary", "Style",
-            listOf("settings_show_hero_title", "settings_show_hub_title")),
+            listOf("settings_style_layout_section", "settings_style_icon_section")),
         Screen("network_speed", "net_speed_title", "net_speed_home_summary", "Speed", listOf("net_speed_enable_title")),
         Screen("battery_icon_style", "bat2_title", "bat_studio_home_summary", "BatteryChargingFull",
             listOf("bat_style_ios", "bat_style_hyperos", "bat_style_oneui", "bat_style_prism",

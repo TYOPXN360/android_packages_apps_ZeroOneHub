@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-el (2277 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-el (2260 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge el
     See TRANSLATING.md.
@@ -377,26 +377,9 @@
     <string name="icon_shape_squircle">Squircle</string>
     <string name="icon_shape_rounded">Rounded</string>
     <string name="icon_shape_none">Clean</string>
-    <string name="settings_style_layout_section">Settings homepage composition</string>
-    <string name="settings_layout_bento">Bento</string>
-    <string name="settings_layout_compact">Compact</string>
+    <string name="settings_style_layout_section">Home page of Settings</string>
     <string name="settings_layout_list">List</string>
-    <string name="settings_cols_auto">Auto</string>
-    <string name="settings_cols_two">2 cols</string>
-    <string name="settings_cols_three">3 cols</string>
-    <string name="settings_size_compact">Compact</string>
-    <string name="settings_size_medium">Medium</string>
-    <string name="settings_size_large">Large</string>
-    <string name="settings_style_color_section">Card color style</string>
-    <string name="settings_color_dynamic">Dynamic</string>
-    <string name="settings_color_monet">Monet</string>
-    <string name="settings_color_neutral">Neutral</string>
-    <string name="settings_color_custom">Custom</string>
-    <string name="settings_style_cards_section">Header cards</string>
-    <string name="settings_show_hero_title">Device info card</string>
-    <string name="settings_show_hero_summary">Show the top device banner on Settings home</string>
-    <string name="settings_show_hub_title">ZeroOne Hub card</string>
-    <string name="settings_show_hub_summary">Show the ZeroOne Hub shortcut banner on Settings home</string>
+    <string name="settings_layout_tiles">Tiles</string>
     <string name="monet_title">Monet engine</string>
     <string name="monet_summary">Theme style, custom accent, luminance, chroma &amp; background tint</string>
     <string name="monet_subtitle">Fine-tune Material You dynamic color generation across the OS.</string>

@@ -211,26 +211,9 @@
     <string name="icon_shape_squircle">Squircle</string>
     <string name="icon_shape_rounded">Kotak Tumpul</string>
     <string name="icon_shape_none">Polos</string>
-    <string name="settings_style_layout_section">Komposisi beranda Pengaturan</string>
-    <string name="settings_layout_bento">Bento</string>
-    <string name="settings_layout_compact">Ringkas</string>
+    <string name="settings_style_layout_section">Halaman utama Pengaturan</string>
     <string name="settings_layout_list">Daftar</string>
-    <string name="settings_cols_auto">Otomatis</string>
-    <string name="settings_cols_two">2 kolom</string>
-    <string name="settings_cols_three">3 kolom</string>
-    <string name="settings_size_compact">Ringkas</string>
-    <string name="settings_size_medium">Sedang</string>
-    <string name="settings_size_large">Besar</string>
-    <string name="settings_style_color_section">Warna kartu</string>
-    <string name="settings_color_dynamic">Dinamis</string>
-    <string name="settings_color_monet">Monet</string>
-    <string name="settings_color_neutral">Netral</string>
-    <string name="settings_color_custom">Kustom</string>
-    <string name="settings_style_cards_section">Kartu header</string>
-    <string name="settings_show_hero_title">Kartu info perangkat</string>
-    <string name="settings_show_hero_summary">Tampilkan banner perangkat di atas beranda Pengaturan</string>
-    <string name="settings_show_hub_title">Kartu ZeroOne Hub</string>
-    <string name="settings_show_hub_summary">Tampilkan pintasan ZeroOne Hub di beranda Pengaturan</string>
+    <string name="settings_layout_tiles">Kotak</string>
 
     <!-- Monet Engine -->
     <string name="monet_title">Mesin Monet</string>

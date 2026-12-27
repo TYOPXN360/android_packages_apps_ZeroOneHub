@@ -92,6 +92,8 @@ import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.FieldText
 import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.Haptic
+import org.zeroone.support.expressive.KEY_APP_STYLE
+import org.zeroone.support.expressive.KEY_ICON_BADGE_SHAPE
 import org.zeroone.support.expressive.rememberHaptic
 
 private const val PROFILE_FORMAT = "zeroone_profile"
@@ -114,14 +116,9 @@ private enum class ProfileCategory(
         systemKeys = listOf(
             KEY_RECENTS_CORNER_STYLE,
             KEY_RECENTS_CORNER_RADIUS,
-            "zeroone_settings_home_layout",
-            "zeroone_settings_show_hero",
-            "zeroone_settings_show_hub",
-            "zeroone_settings_bento_columns",
-            "zeroone_settings_card_size",
-            "zeroone_settings_card_color_mode",
-            "zeroone_settings_card_custom_colors",
-            "zeroone_settings_icon_badge_shape",
+            KEY_APP_STYLE,
+            KEY_SETTINGS_HOME_LAYOUT,
+            KEY_ICON_BADGE_SHAPE,
             Settings.System.SHOW_APP_VOLUME,
             KEY_NOTIF_COOLDOWN_SEC,
             KEY_NOTIF_MUTE_KEYWORDS,
