@@ -5,31 +5,21 @@
 
 package org.zeroone.hub.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,31 +27,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.zeroone.hub.R
-import org.zeroone.support.expressive.LocalAnimationsEnabled
 import org.zeroone.support.expressive.LocalSegments
 import org.zeroone.support.expressive.Section
 import org.zeroone.support.expressive.SectionTitle
 import org.zeroone.support.expressive.ZeroOneBarButton
+import org.zeroone.support.expressive.ZeroOneChoice
+import org.zeroone.support.expressive.ZeroOneChoiceGrid
+import org.zeroone.support.expressive.ZeroOneChoiceList
 import org.zeroone.support.expressive.ZeroOnePage
 import org.zeroone.support.expressive.ZeroOneRow
-import org.zeroone.support.expressive.expressiveSpring
 import org.zeroone.support.expressive.expressiveSquish
-import org.zeroone.support.expressive.rememberGrounds
-import org.zeroone.support.expressive.rememberUndoable
 import org.zeroone.support.expressive.rowSummaryStyle
 
 // --- Re-exported feedback primitives from ZeroOneExpressiveUI --------------------------------
@@ -107,7 +90,6 @@ fun HubPage(
 ) = ZeroOnePage(
     title = title,
     onBack = onBack,
-    backLabel = stringResource(R.string.navigate_up),
     subtitle = subtitle,
     hero = hero,
     heroFlush = heroFlush,
@@ -191,159 +173,19 @@ fun SettingSwitch(
     onChange = onCheckedChange,
 )
 
-data class ChoiceItem<T>(
-    val value: T,
-    val title: String,
-    val summary: String? = null,
-    val icon: ImageVector? = null,
-)
+typealias ChoiceItem<T> = ZeroOneChoice<T>
 
-/** The chosen item says so with its color, its shape and a check mark, never with color alone. */
 @Composable
 fun <T> ChoiceList(
     choices: List<ChoiceItem<T>>,
     selected: T,
     enabled: (T) -> Boolean = { true },
     onSelect: (T) -> Unit,
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    val animationsEnabled = LocalAnimationsEnabled.current
-    val pick = rememberUndoable(
-        value = selected,
-        text = { value -> choices.firstOrNull { it.value == value }?.title.orEmpty() },
-        set = onSelect,
-    )
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(if (LocalSegments.current != null) 6.dp else 0.dp)
-            .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        choices.forEach { choice ->
-            val isSelected = choice.value == selected
-            val can = enabled(choice.value)
-            val container by animateColorAsState(
-                targetValue = if (isSelected) colors.primary else colors.primary.copy(alpha = 0f),
-                animationSpec = expressiveSpring(animationsEnabled),
-                label = "choice_bg",
-            )
-            val ink = if (isSelected) colors.onPrimary else colors.onSurface
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .alpha(if (can) 1f else 0.45f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(container)
-                    .selectable(selected = isSelected, enabled = can, role = Role.RadioButton) {
-                        if (!isSelected) {
-                            haptic(Haptic.CLICK)
-                            pick(choice.value)
-                        }
-                    }
-                    .defaultMinSize(minHeight = 54.dp)
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                if (choice.icon != null) {
-                    Icon(
-                        choice.icon,
-                        contentDescription = null,
-                        tint = if (isSelected) ink else colors.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(choice.title, style = MaterialTheme.typography.titleMedium, color = ink)
-                    if (!choice.summary.isNullOrEmpty()) {
-                        Text(
-                            choice.summary,
-                            style = rowSummaryStyle(),
-                            color = if (isSelected) ink.copy(alpha = 0.86f) else colors.onSurfaceVariant,
-                        )
-                    }
-                }
-                if (isSelected) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
-                }
-            }
-        }
-    }
-}
+) = ZeroOneChoiceList(choices, selected, enabled = enabled, onSelect = onSelect)
 
 @Composable
-fun <T> ChoiceGrid(choices: List<ChoiceItem<T>>, selected: T, onSelect: (T) -> Unit) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    val well = rememberGrounds().well
-    val animationsEnabled = LocalAnimationsEnabled.current
-    val pick = rememberUndoable(
-        value = selected,
-        text = { value -> choices.firstOrNull { it.value == value }?.title.orEmpty() },
-        set = onSelect,
-    )
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(if (LocalSegments.current != null) 12.dp else 0.dp)
-            .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        choices.chunked(2).forEach { row ->
-            Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                row.forEach { choice ->
-                    val isSelected = choice.value == selected
-                    val bg by animateColorAsState(
-                        targetValue = if (isSelected) colors.primary else well,
-                        animationSpec = expressiveSpring(animationsEnabled),
-                        label = "grid_bg",
-                    )
-                    val corner by animateDpAsState(
-                        targetValue = if (isSelected) 28.dp else 12.dp,
-                        animationSpec = expressiveSpring(animationsEnabled),
-                        label = "grid_corner",
-                    )
-                    val ink = if (isSelected) colors.onPrimary else colors.onSurface
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(corner.coerceAtLeast(0.dp)))
-                            .background(bg)
-                            .selectable(selected = isSelected, role = Role.RadioButton) {
-                                if (!isSelected) {
-                                    haptic(Haptic.CLICK)
-                                    pick(choice.value)
-                                }
-                            }
-                            .defaultMinSize(minHeight = 84.dp)
-                            .padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                    ) {
-                        if (choice.icon != null) {
-                            Icon(choice.icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
-                        }
-                        Text(
-                            choice.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = ink,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
+fun <T> ChoiceGrid(choices: List<ChoiceItem<T>>, selected: T, onSelect: (T) -> Unit) =
+    ZeroOneChoiceGrid(choices, selected, onSelect = onSelect)
 
 /** A fact: what it is called and what it is. */
 @Composable
