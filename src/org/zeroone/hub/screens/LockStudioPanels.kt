@@ -194,13 +194,13 @@ internal fun colorParts(
             val colors = MaterialTheme.colorScheme
             Swatches(
                 listOfNotNull(
-                    Swatch(
+                    StudioSwatch(
                         stringResource(R.string.ls_adaptive_monet),
                         Brush.sweepGradient(listOf(colors.primary, colors.tertiary, colors.secondary, colors.primary)),
                         config.colorMode == LockStudioConst.COLOR_ADAPTIVE,
                     ) { edit { it.copy(colorMode = LockStudioConst.COLOR_ADAPTIVE) } },
                     palette?.let { (first, second) ->
-                        Swatch(
+                        StudioSwatch(
                             stringResource(R.string.ls_wallpaper_colors),
                             Brush.linearGradient(listOf(Color(first), Color(second))),
                             fromWallpaper,
@@ -619,15 +619,15 @@ private fun Switch(
     }
 }
 
-private class Swatch(val name: String, val paint: Brush, val selected: Boolean, val pick: () -> Unit)
+private class StudioSwatch(val name: String, val paint: Brush, val selected: Boolean, val pick: () -> Unit)
 
-private fun plainSwatches(selected: Int?, onPick: (Int) -> Unit): List<Swatch> = STUDIO_SWATCHES.map { argb ->
-    Swatch("#%06X".format(argb and 0xFFFFFF), SolidColor(Color(argb)), argb == selected) { onPick(argb) }
+private fun plainSwatches(selected: Int?, onPick: (Int) -> Unit): List<StudioSwatch> = STUDIO_SWATCHES.map { argb ->
+    StudioSwatch("#%06X".format(argb and 0xFFFFFF), SolidColor(Color(argb)), argb == selected) { onPick(argb) }
 }
 
 /** Colors next to each other. The name of the chosen one stands below, unless there is a [note]. */
 @Composable
-private fun Swatches(swatches: List<Swatch>, note: String? = null) {
+private fun Swatches(swatches: List<StudioSwatch>, note: String? = null) {
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val chosen = swatches.firstOrNull { it.selected }
