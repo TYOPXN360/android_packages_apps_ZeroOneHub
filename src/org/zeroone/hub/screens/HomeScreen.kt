@@ -76,6 +76,7 @@ import org.zeroone.hub.ui.HubTopBarCircleButton
 import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.switchText
 import org.zeroone.support.expressive.FieldTitle
+import org.zeroone.support.expressive.FieldTone
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.LocalField
 import org.zeroone.support.expressive.LocalZeroOneStyle
@@ -87,6 +88,7 @@ import org.zeroone.support.expressive.SlashFieldShape
 import org.zeroone.support.expressive.ZeroOneChip
 import org.zeroone.support.expressive.ZeroOneStyle
 import org.zeroone.support.expressive.ZeroOneSwitchRow
+import org.zeroone.support.expressive.rememberFieldColors
 import org.zeroone.support.expressive.rememberGrounds
 import org.zeroone.support.expressive.rememberHaptic
 import org.zeroone.support.expressive.rememberUndoable
@@ -408,6 +410,7 @@ private fun PictureChoice(
 @Composable
 private fun AppStylePicture(style: ZeroOneStyle) {
     val colors = MaterialTheme.colorScheme
+    val field = rememberFieldColors(FieldTone.PRIMARY).container
     val expressive = style == ZeroOneStyle.EXPRESSIVE
     val slash = remember { SlashFieldShape(12.dp) }
     Column(
@@ -417,10 +420,10 @@ private fun AppStylePicture(style: ZeroOneStyle) {
         if (expressive) {
             Box(
                 Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp).fillMaxWidth().height(30.dp)
-                    .background(colors.primaryContainer, RoundedCornerShape(12.dp)),
+                    .background(field, RoundedCornerShape(12.dp)),
             )
         } else {
-            Box(Modifier.fillMaxWidth().height(38.dp).clip(slash).background(colors.primaryContainer))
+            Box(Modifier.fillMaxWidth().height(38.dp).clip(slash).background(field))
         }
         listOf(colors.primary, colors.tertiary).forEach { tone ->
             Row(
@@ -430,7 +433,7 @@ private fun AppStylePicture(style: ZeroOneStyle) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Dot(if (expressive) tone else colors.primaryContainer, 10.dp)
+                Dot(if (expressive) tone else field, 10.dp)
                 Box(Modifier.width(34.dp).height(4.dp).background(colors.onSurfaceVariant, RoundedCornerShape(2.dp)))
             }
         }

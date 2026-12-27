@@ -62,6 +62,8 @@ import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.squishable
+import org.zeroone.support.expressive.FieldTone
+import org.zeroone.support.expressive.rememberFieldColors
 
 private class AppEntry(
     val pkg: String,
@@ -185,8 +187,9 @@ fun KeyboxExclusionsScreen(onBack: () -> Unit) {
 private fun AppRow(label: String, pkg: String, icon: ImageBitmap?, checked: Boolean, onChange: (Boolean) -> Unit) {
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
+    val chosen = rememberFieldColors(FieldTone.PRIMARY).container
     val container by animateColorAsState(
-        if (checked) colors.primaryContainer.copy(alpha = 0.55f) else colors.primaryContainer.copy(alpha = 0f),
+        chosen.copy(alpha = if (checked) 0.55f else 0f),
         label = "app",
     )
     Surface(

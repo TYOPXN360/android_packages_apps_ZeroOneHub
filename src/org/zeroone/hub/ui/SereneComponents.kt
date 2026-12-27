@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.hub.screens.Routes
+import org.zeroone.support.expressive.FieldTone
 import org.zeroone.support.expressive.LocalField
 import org.zeroone.support.expressive.LocalFieldTone
 import org.zeroone.support.expressive.NavPlace
@@ -71,7 +72,8 @@ fun rememberHubSerenePalette(): HubSerenePalette {
     val dark = isSystemInDarkTheme()
     val grounds = rememberGrounds()
     val field = rememberFieldColors(LocalFieldTone.current)
-    return remember(scheme, dark, grounds, field) {
+    val active = rememberFieldColors(FieldTone.PRIMARY).container
+    return remember(scheme, dark, grounds, field, active) {
         HubSerenePalette(
             isDark = dark,
             canvas = grounds.page,
@@ -82,7 +84,7 @@ fun rememberHubSerenePalette(): HubSerenePalette {
             heroPillBg = field.content.copy(alpha = 0.10f),
             heroCardBg = field.content.copy(alpha = 0.08f),
             heroCardSelectedBg = field.content.copy(alpha = 0.20f),
-            tonalActive = if (dark) lerp(scheme.primaryContainer, grounds.row, 0.35f) else scheme.primaryContainer,
+            tonalActive = if (dark) lerp(active, grounds.row, 0.35f) else active,
             okDot = if (dark) Color(0xFF6EE7A0) else Color(0xFF15803D),
         )
     }
