@@ -46,6 +46,8 @@ object HubSearch {
         val parent: String? = null,
     )
 
+    private const val CHARGING_ANIMATION = "charging_animation"
+
     // Routes as in screens/Catalog.kt (kept as strings here so data/ does not depend on screens/)
     private val SCREENS = listOf(
         Screen("qs_style", "qs_style_title", "qs_style_summary", "Dashboard",
@@ -88,6 +90,9 @@ object HubSearch {
         Screen("battery_icon_style", "bat2_title", "bat_studio_home_summary", "BatteryChargingFull",
             listOf("bat_style_ios", "bat_style_hyperos", "bat_style_oneui", "bat_style_prism",
                 "bat_style_segments", "bat_style_gauge", "bat_style_squircle", "bat_style_portrait")),
+        Screen(CHARGING_ANIMATION, "f_charging_animation_title", "chg_summary", "BatteryChargingFull",
+            listOf("chg_ripple", "chg_bolt", "chg_edge", "chg_liquid", "chg_orbit", "chg_bloom", "chg_particles",
+                "chg_aurora", "chg_current", "chg_number", "chg_dots")),
         Screen("lyrics", "lyrics_title", "lyrics_summary", "Album",
             listOf("lyrics_enable_title", "lyrics_position_title", "lyrics_word_timing_title", "lyrics_hide_icon_title",
                 "lyrics_translate_title", "lyrics_wifi_only_title")),
@@ -231,7 +236,8 @@ object HubSearch {
                     val extra = listOf(FeatureSpec.text(en, item.title), FeatureSpec.text(en, item.summary), FeatureSpec.text(en, section.title)) +
                         FeatureSpec.array(context, item.entries) + FeatureSpec.array(en, item.entries)
                     if (item.type == FeatureSpec.Type.PAGE) {
-                        item.page?.let { target ->
+                        // Listed above
+                        item.page?.takeIf { it != CHARGING_ANIMATION }?.let { target ->
                             val targetRoute = if (target == "heads_up") "heads_up" else "feature/$target"
                             add(title, summary, path, targetRoute, null, page.icon, extra)
                         }

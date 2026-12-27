@@ -220,9 +220,9 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                         part(R.string.bat2_title, battery, Icons.Rounded.BatteryFull, Routes.BATTERY_ICON_STYLE)
                         part(
                             R.string.f_charging_animation_title,
-                            null,
+                            stringResource(chargingStyleTitle(look.charging)),
                             Icons.Rounded.Bolt,
-                            "feature/lockscreen?focus=charging_animation_style",
+                            Routes.CHARGING_ANIMATION,
                         )
                     }
                     Scene.PANELS -> {

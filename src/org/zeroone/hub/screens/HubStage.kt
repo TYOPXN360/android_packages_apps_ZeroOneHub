@@ -87,6 +87,7 @@ import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.LockStudioConfig
 import org.zeroone.hub.data.LockStudioStore
 import org.zeroone.hub.data.QsLook
+import org.zeroone.support.charging.ChargingStyle
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.LocalAnimationsEnabled
 import org.zeroone.support.expressive.rememberHaptic
@@ -115,6 +116,7 @@ internal class StageLook(
     val recents: Int,
     val recentsCorner: Int,
     val iconPack: String?,
+    val charging: ChargingStyle,
 ) {
     companion object {
         fun read(context: Context): StageLook {
@@ -145,6 +147,7 @@ internal class StageLook(
                 recents = recents,
                 recentsCorner = recentsCornerDp(recents, system(KEY_RECENTS_CORNER_RADIUS, 24)),
                 iconPack = runCatching { IconPackController(context).activePackLabel() }.getOrNull(),
+                charging = readChargingStyle(context),
             )
         }
     }

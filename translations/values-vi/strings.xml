@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-vi (2168 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-vi (2199 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge vi
     See TRANSLATING.md.
@@ -2174,4 +2174,35 @@
     <string name="ls_start_over">Start over</string>
     <string name="ls_find_again_about">Runs on the phone, about a second</string>
     <string name="ls_invert_about">Swaps front and back</string>
+    <string name="chg_replay">Plug in</string>
+    <string name="chg_calm">While charging</string>
+    <string name="chg_note">Plays when a charger is plugged in; a touch sends it away. On the lock screen a calm version goes on for as long as the phone charges.</string>
+    <string name="chg_none">None</string>
+    <string name="chg_ripple">Ripple</string>
+    <string name="chg_bolt">Bolt</string>
+    <string name="chg_edge">Edge glow</string>
+    <string name="chg_liquid">Liquid</string>
+    <string name="chg_orbit">Orbit</string>
+    <string name="chg_bloom">Bloom</string>
+    <string name="chg_particles">Particles</string>
+    <string name="chg_aurora">Aurora</string>
+    <string name="chg_current">Current</string>
+    <string name="chg_number">Big number</string>
+    <string name="chg_dots">Dot grid</string>
+    <string name="chg_none_sub">Only the text on the lock screen says that the phone is charging</string>
+    <string name="chg_ripple_sub">Waves that start at the port</string>
+    <string name="chg_bolt_sub">A bolt that fills up to the level</string>
+    <string name="chg_edge_sub">Light climbs up the edges, as high as the battery is full</string>
+    <string name="chg_liquid_sub">The whole screen is the battery</string>
+    <string name="chg_orbit_sub">A wavy ring, with more moons for a faster charger</string>
+    <string name="chg_bloom_sub">A shape that never stays the same</string>
+    <string name="chg_particles_sub">Sparks that gather into a ring</string>
+    <string name="chg_aurora_sub">Curtains of light from below</string>
+    <string name="chg_current_sub">Power runs through wires into the battery</string>
+    <string name="chg_number_sub">The level, as large as the screen allows</string>
+    <string name="chg_dots_sub">A wave through a field of dots</string>
+    <string name="chg_summary">Eleven animations for plugging in, and calm ones for the lock screen</string>
+    <string name="chg_sample_charging">Charging</string>
+    <string name="chg_sample_fast">Fast charging</string>
+    <string name="chg_sample_left">Full in 24 min</string>
 </resources>

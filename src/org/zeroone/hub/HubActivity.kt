@@ -37,6 +37,7 @@ import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.BatteryIconStyleScreen
+import org.zeroone.hub.screens.ChargingAnimationScreen
 import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.ChangelogScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
@@ -245,6 +246,7 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.QS_ADVANCED) { QsStyleScreen(onOpen = openQsLink, onBack = back) }
                     composable(Routes.QS_CUSTOMIZER) { QsCustomizerScreen(onBack = back) }
                     composable(Routes.BATTERY_ICON_STYLE) { BatteryIconStyleScreen(onBack = back) }
+                    composable(Routes.CHARGING_ANIMATION) { ChargingAnimationScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
                             onOpenLiveStatus = { nav.navigate(Routes.feature("dynamic_bar")) },
@@ -369,6 +371,7 @@ class HubActivity : ComponentActivity() {
                             "revanced" -> ReVancedScreen(onBack = back)
                             "icon_packs" -> IconPacksScreen(onBack = back)
                             "weather" -> WeatherScreen(onBack = back)
+                            Routes.CHARGING_ANIMATION -> ChargingAnimationScreen(onBack = back)
                             "monet" -> MonetEngineScreen(
                                 onOpenGradients = { nav.navigate(Routes.feature("gradients")) },
                                 onBack = back,

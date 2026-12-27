@@ -78,6 +78,7 @@ object Routes {
     const val SMART_APP_DISPLAY = "smart_app_display"
     const val NOTIFICATION_FILTER = "notification_filter"
     const val BUTTON_ACTIONS = "button_actions"
+    const val CHARGING_ANIMATION = "charging_animation"
     const val CHARGING_HISTORY = "charging_history"
     const val IDLE_DRAIN = "idle_drain"
     const val SLEEP_MODE = "sleep_mode"

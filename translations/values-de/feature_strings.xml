@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: feature_strings.xml for values-de (56 texts still in English).
+    ZeroOne Hub translation template: feature_strings.xml for values-de (55 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge de
     See TRANSLATING.md.
@@ -13,14 +13,6 @@
     <string name="f_capture_all_audio_summary">Screen recording also captures audio from apps that block it, and from games that use low-latency audio. Game audio may cut out for a moment when recording starts. Any app you allow to record the screen gets this audio too.</string>
     <string name="f_capture_all_audio_title">Record audio from all apps</string>
     <string name="f_unit_hz">Hz</string>
-    <string-array name="fa_charging_animation_style_entries">
-        <item>None</item>
-        <item>Ripple</item>
-        <item>Flash</item>
-        <item>Glow pulse</item>
-        <item>Battery fill</item>
-        <item>Orbit</item>
-    </string-array>
     <string-array name="fa_dynamic_bar_chip_style_entries">
         <item>Pill</item>
         <item>Circle</item>

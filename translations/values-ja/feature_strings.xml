@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: feature_strings.xml for values-ja (209 texts still in English).
+    ZeroOne Hub translation template: feature_strings.xml for values-ja (208 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge ja
     See TRANSLATING.md.
@@ -166,14 +166,6 @@
     <string name="f_theming_settings_dashboard_icons_title">Settings dashboard icons</string>
     <string name="f_unit_hz">Hz</string>
     <string name="f_volume_slider_gradient_summary">Show gradient styling on the volume slider in the volume dialog</string>
-    <string-array name="fa_charging_animation_style_entries">
-        <item>None</item>
-        <item>Ripple</item>
-        <item>Flash</item>
-        <item>Glow pulse</item>
-        <item>Battery fill</item>
-        <item>Orbit</item>
-    </string-array>
     <string-array name="fa_dynamic_bar_chip_style_entries">
         <item>Pill</item>
         <item>Circle</item>

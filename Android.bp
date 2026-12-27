@@ -31,6 +31,7 @@ android_library {
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
+        "ZeroOneChargingArt",
         "ZeroOneExpressiveUI",
         // On-device U2-Net-P subject segmentation for ZeroOne Lock Studio
         "tensorflowlite_java",

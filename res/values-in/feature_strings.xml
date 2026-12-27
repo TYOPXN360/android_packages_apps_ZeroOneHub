@@ -287,14 +287,6 @@
     <string name="f_theming_settings_dashboard_icons_title">Ikon dasbor Setelan</string>
     <string name="f_unit_hz">Hz</string>
     <string name="f_volume_slider_gradient_summary">Tampilkan gaya gradien pada slider volume di dialog volume</string>
-    <string-array name="fa_charging_animation_style_entries">
-        <item>Tidak ada</item>
-        <item>Riak</item>
-        <item>Kilat</item>
-        <item>Denyut cahaya</item>
-        <item>Isi baterai</item>
-        <item>Orbit</item>
-    </string-array>
     <string-array name="fa_dynamic_bar_chip_style_entries">
         <item>Pill</item>
         <item>Lingkaran</item>

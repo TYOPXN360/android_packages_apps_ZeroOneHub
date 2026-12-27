@@ -182,20 +182,10 @@
               "default": true
             },
             {
-              "type": "list",
-              "ns": "system",
-              "key": "charging_animation_style",
+              "type": "page",
+              "page": "charging_animation",
               "title": "@f_charging_animation_title",
-              "entries": "@fa_charging_animation_style_entries",
-              "values": [
-                "0",
-                "1",
-                "2",
-                "3",
-                "4",
-                "5"
-              ],
-              "default": "0"
+              "summary": "@chg_summary"
             },
             {
               "type": "switch",
