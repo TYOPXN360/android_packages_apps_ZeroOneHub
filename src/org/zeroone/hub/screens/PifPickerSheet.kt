@@ -31,10 +31,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +58,7 @@ import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.Pill
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.squishable
+import org.zeroone.support.expressive.ZeroOneSheet
 
 /**
  * Picks the fingerprint: auto-updated, or one Pixel's current build. Shows the cached list at
@@ -85,9 +84,8 @@ fun PifPickerSheet(
     }
     val suggested = remember(profiles) { PifProfiles.suggested(profiles) }
 
-    ModalBottomSheet(
+    ZeroOneSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(

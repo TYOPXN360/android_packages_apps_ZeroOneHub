@@ -64,12 +64,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -117,6 +115,7 @@ import org.zeroone.hub.ui.squishable
 import org.zeroone.support.expressive.FieldText
 import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.WavyLinearProgressBar
+import org.zeroone.support.expressive.ZeroOneSheet
 
 private const val MAX_IMPORT_BYTES = 256 * 1024
 
@@ -1103,9 +1102,8 @@ fun IntegrityScreen(
     // Certificate Chain Inspector Bottom Sheet
     val inspectInfo = keybox
     if (inspectingCerts && inspectInfo != null) {
-        ModalBottomSheet(
+        ZeroOneSheet(
             onDismissRequest = { inspectingCerts = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = serene.card,
         ) {
             Column(

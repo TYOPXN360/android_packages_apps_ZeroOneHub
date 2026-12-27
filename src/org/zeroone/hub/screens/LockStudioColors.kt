@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.graphics.ColorUtils
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.pow
 import org.zeroone.hub.ui.ZeroOneHubTheme
 
 /** Less colorful than this is gray to the eye. */
@@ -30,6 +31,24 @@ internal fun photoColor(photo: Bitmap): Int? = runCatching {
         .map { it.toArgb() }
         .firstOrNull { Hue(it).strength >= GRAY }
 }.getOrNull()
+
+/** White has a contrast of 4.5:1 on a ground of this luminance. */
+private const val READABLE = 0.183
+
+/** How opaque black over the top of [photo] has to be for white icons to stand out on it. */
+internal fun topShade(photo: Bitmap): Float = runCatching {
+    val soft = if (photo.config == Bitmap.Config.HARDWARE) photo.copy(Bitmap.Config.ARGB_8888, false) else photo
+    // What lies below the status bar, in eight averages: a small light in it does not count
+    val high = (soft.height / 16).coerceAtLeast(1)
+    val brightest = (0 until 8).maxOf { part ->
+        var sum = 0.0
+        for (x in 0 until 12) for (y in 0 until 6) {
+            sum += ColorUtils.calculateLuminance(soft.getPixel((part * 12 + x) * soft.width / 96, y * high / 6))
+        }
+        sum / 72
+    }
+    if (brightest <= READABLE) 0f else (1.0 - (READABLE / brightest).pow(1 / 2.2)).toFloat()
+}.getOrDefault(0.5f)
 
 /** One hue in any lightness, and only as colorful as the color it comes from. */
 private class Hue(argb: Int) {

@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +33,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -475,6 +478,20 @@ internal fun PhotoButton(
             contentAlignment = Alignment.Center,
         ) { body() }
     }
+}
+
+/** Shade below the status bar, as much as [topShade] says: its icons are white on every photo. */
+@Composable
+internal fun TopShade(amount: Float, modifier: Modifier = Modifier) {
+    if (amount <= 0f) return
+    val bar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val black = Color.Black.copy(alpha = amount)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(bar * 2)
+            .background(Brush.verticalGradient(0f to black, 0.5f to black, 1f to Color.Transparent)),
+    )
 }
 
 /** A round button on the photo with only an icon; [name] is what a screen reader says. */

@@ -81,6 +81,7 @@ internal fun LockStudioGallery(
     config: LockStudioConfig,
     wallpaper: ImageBitmap?,
     subject: ImageBitmap?,
+    shade: Float,
     aspect: Float,
     pager: PagerState,
     stale: Boolean,
@@ -133,6 +134,8 @@ internal fun LockStudioGallery(
                     .semantics { contentDescription = name },
             )
         }
+
+        TopShade(shade)
 
         AnimatedVisibility(
             rememberEntering(!whole),

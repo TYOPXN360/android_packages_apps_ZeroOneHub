@@ -168,7 +168,7 @@ private tailrec fun Context.activity(): Activity? = when (this) {
 @Composable
 private fun LightBarIcons() {
     val context = LocalContext.current
-    StatusBarIcons(ground = Color.Black, ink = Color.White)
+    StatusBarIcons(Color.Black)
     DisposableEffect(context) {
         val bars = context.activity()?.window?.insetsController
         val buttons = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
@@ -220,6 +220,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
     var subjectImage by remember { mutableStateOf<ImageBitmap?>(null) }
     var palette by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var mood by remember { mutableStateOf<Int?>(null) }
+    var shade by remember { mutableFloatStateOf(0f) }
     var stale by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var nothingFound by remember { mutableStateOf(false) }
@@ -277,6 +278,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
             val cut = if (old) null else LockStudioStore.loadDepthSubjectBitmap(largest)
             val colors = photo?.let { LockStudioStore.extractWallpaperPalette(it) }
             val color = photo?.let { photoColor(it) }
+            val top = photo?.let { topShade(it) } ?: 0f
             withContext(Dispatchers.Main) {
                 wallpaper = photo
                 wallpaperImage = photo?.asImageBitmap()
@@ -284,6 +286,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 subjectImage = cut?.asImageBitmap()
                 palette = colors
                 mood = color
+                shade = top
                 stale = old
                 nothingFound = false
             }
@@ -400,6 +403,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
             say(context.getString(R.string.ls_could_not_apply_selected_wallpaper))
             return
         }
+        shade = withContext(Dispatchers.Default) { topShade(photo) }
         wallpaper = photo
         wallpaperImage = photo.asImageBitmap()
         subject = null
@@ -617,6 +621,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 config = config,
                 wallpaper = wallpaperImage,
                 subject = subjectImage,
+                shade = shade,
                 tilt = { if (tried != 0f) Offset(tried, tried * 0.45f) else liveTilt.value },
                 drag = clockDrag,
                 tool = tool,
@@ -675,6 +680,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 config = config,
                 wallpaper = wallpaperImage,
                 subject = subjectImage,
+                shade = shade,
                 aspect = aspect,
                 pager = pager,
                 stale = stale,

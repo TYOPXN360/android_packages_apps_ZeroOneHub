@@ -21,11 +21,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +37,8 @@ import org.zeroone.hub.R
 import org.zeroone.support.expressive.SectionTitle
 import org.zeroone.support.expressive.SegmentedColumn
 import org.zeroone.support.expressive.ZeroOneRow
+import org.zeroone.support.expressive.ZeroOneSheet
 import org.zeroone.support.expressive.ZeroOneSwitchRow
-import org.zeroone.support.expressive.rememberGrounds
 
 /** What Lock Studio asks about, one at a time. */
 internal enum class StudioDialog { WALLPAPER, IMPORT, GALLERY, MORE, DISCARD }
@@ -133,11 +131,7 @@ internal fun GallerySheet(
     onImport: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = rememberGrounds().page,
-    ) {
+    ZeroOneSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 12.dp).navigationBarsPadding().padding(bottom = 12.dp)) {
             SectionTitle(stringResource(R.string.lock_studio_title))
             SegmentedColumn {
@@ -178,11 +172,7 @@ internal fun MoreSheet(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = rememberGrounds().page,
-    ) {
+    ZeroOneSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 12.dp).navigationBarsPadding().padding(bottom = 12.dp)) {
             SectionTitle(stringResource(R.string.ls_more))
             SegmentedColumn {

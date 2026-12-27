@@ -101,6 +101,7 @@ import org.zeroone.support.expressive.ConnectedNavRow
 import org.zeroone.support.expressive.ExpressiveTone
 import org.zeroone.support.expressive.LocalFieldTone
 import org.zeroone.support.expressive.LocalZeroOneStyle
+import org.zeroone.support.expressive.StatusBarIcons
 import org.zeroone.support.expressive.ZeroOneBarButton
 import org.zeroone.support.expressive.ZeroOneStyle
 import org.zeroone.support.expressive.rememberFieldColors
@@ -126,6 +127,8 @@ fun SearchScreen(onOpen: (route: String, focus: String?) -> Unit, onBack: () -> 
     } else {
         rememberFieldColors(LocalFieldTone.current).container
     }
+
+    StatusBarIcons(bar)
 
     // Keyboard up on open, but not again when coming back to earlier results
     LaunchedEffect(Unit) { if (query.isEmpty()) runCatching { focus.requestFocus() } }

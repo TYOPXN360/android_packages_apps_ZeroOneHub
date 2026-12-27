@@ -84,6 +84,7 @@ import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.expressive.StatusBarIcons
 
 /** What a ready look is put on when the style in use cannot be edited. */
 private const val STYLE_ZEROONE_GLASS = 10
@@ -195,6 +196,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
         onPauseOrDispose { }
     }
 
+    StatusBarIcons(serene.canvas)
     Column(
         Modifier.fillMaxSize().background(serene.canvas).statusBarsPadding().navigationBarsPadding(),
     ) {

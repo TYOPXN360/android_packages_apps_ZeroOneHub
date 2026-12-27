@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.ui.ZeroOneHubTheme
+import org.zeroone.support.expressive.StatusBarIcons
 
 /**
  * Lightweight translucent floating scratchpad launched from the Quick Note QS Tile.
@@ -70,10 +71,12 @@ class QuickNoteActivity : ComponentActivity() {
                 var note by remember { mutableStateOf(initial) }
                 val copiedMsg = stringResource(R.string.qnote_copied)
 
+                // Another app shows through, so it is dark enough for white icons whatever that is
+                StatusBarIcons(Color.Black)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.42f))
+                        .background(Color.Black.copy(alpha = 0.5f))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,

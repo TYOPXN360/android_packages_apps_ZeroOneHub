@@ -125,6 +125,7 @@ internal fun LockStudioEditor(
     config: LockStudioConfig,
     wallpaper: ImageBitmap?,
     subject: ImageBitmap?,
+    shade: Float,
     tilt: () -> Offset,
     drag: LockStudioClockDrag,
     tool: StudioTool,
@@ -207,6 +208,8 @@ internal fun LockStudioEditor(
                 )
             }
         }
+
+        TopShade(shade)
 
         AnimatedVisibility(
             rememberEntering(!whole),
