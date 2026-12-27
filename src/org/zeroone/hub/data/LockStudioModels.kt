@@ -1046,11 +1046,15 @@ object LockStudioStore {
 
     fun hasDepthSubject(): Boolean = LockStudioConst.SUBJECT_FILE.isFile && LockStudioConst.SUBJECT_FILE.length() > 0L
 
+    /** The wallpaper behind the lock screen: its own, or the one it shares with the home screen. */
+    private fun lockWallpaperFlag(wm: WallpaperManager): Int {
+        val lockId = runCatching { wm.getWallpaperId(WallpaperManager.FLAG_LOCK) }.getOrDefault(-1)
+        return if (lockId > 0) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM
+    }
+
     fun getCurrentLockWallpaperId(context: Context): Int {
         val wm = context.getSystemService(WallpaperManager::class.java) ?: return -1
-        val lockId = runCatching { wm.getWallpaperId(WallpaperManager.FLAG_LOCK) }.getOrDefault(-1)
-        if (lockId > 0) return lockId
-        return runCatching { wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrDefault(-1)
+        return runCatching { wm.getWallpaperId(lockWallpaperFlag(wm)) }.getOrDefault(-1)
     }
 
     fun isCutoutStaleForCurrentWallpaper(context: Context, config: LockStudioConfig): Boolean {
@@ -1091,29 +1095,27 @@ object LockStudioStore {
     fun loadDepthBgBitmap(maxDim: Int = 2880): Bitmap? = decodeSafe(LockStudioConst.BG_FILE, maxDim)
 
     fun loadLockscreenWallpaper(context: Context, maxDim: Int = nativeMaxDim(context)): Bitmap? {
-        // Prefer saved depth background if user applied a photo via Lock Studio
-        val savedBg = loadDepthBgBitmap(maxDim)
-        val wm = context.getSystemService(WallpaperManager::class.java) ?: return savedBg
-        for (flag in intArrayOf(WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM)) {
-            val bmp = runCatching {
-                wm.getWallpaperFile(flag)?.use { pfd ->
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, bounds)
-                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@use null
-                    var sample = 1
-                    while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
-                        sample *= 2
-                    }
-                    val opts = BitmapFactory.Options().apply {
-                        inSampleSize = sample
-                        inPreferredConfig = Bitmap.Config.ARGB_8888
-                    }
-                    BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, opts)
+        val wm = context.getSystemService(WallpaperManager::class.java) ?: return loadDepthBgBitmap(maxDim)
+        val which = lockWallpaperFlag(wm)
+        // A live wallpaper has no picture. The file of the one before it can still be there.
+        if (runCatching { wm.getWallpaperInfo(which) }.getOrNull() != null) return null
+        val bmp = runCatching {
+            wm.getWallpaperFile(which)?.use { pfd ->
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, bounds)
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@use null
+                var sample = 1
+                while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+                    sample *= 2
                 }
-            }.getOrNull()
-            if (bmp != null) return bmp
-        }
-        return savedBg
+                val opts = BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, opts)
+            }
+        }.getOrNull()
+        return bmp ?: loadDepthBgBitmap(maxDim)
     }
 
     fun decodeUriBitmap(context: Context, uri: Uri, maxDim: Int = 1440): Bitmap? = runCatching {
