@@ -21,14 +21,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,14 +45,15 @@ import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.Pill
 import org.zeroone.hub.ui.SettingsCard
+import org.zeroone.support.expressive.ZeroOneSegments
 
 /** One build in the changelog: its date heading, and its lines grouped under their ### labels. */
 private data class Release(val title: String, val groups: List<Pair<String?, List<String>>>)
 
-/**
- * The changelog the OTA repository keeps for this device (changelog/<device>.md): "## " starts a
- * build, "### " a group, "- " a line. Anything else is ignored.
- */
+/** The two files of the changelog in the OTA repository: for every phone, and for this one. */
+private enum class Changes { SOURCE, DEVICE }
+
+/** A file of the changelog: "## " starts a build, "### " a group, "- " a line. Anything else is ignored. */
 private fun parse(text: String): List<Release> {
     val releases = mutableListOf<Release>()
     var title: String? = null
@@ -74,16 +81,31 @@ private fun parse(text: String): List<Release> {
 fun ChangelogScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
+    var shown by rememberSaveable { mutableStateOf(Changes.SOURCE) }
     // null while loading; empty when it could not be read
-    val releases by produceState<List<Release>?>(null, tick) {
+    val changes by produceState<Map<Changes, List<Release>>?>(null, tick) {
         value = null
-        val url = context.getString(R.string.changelog_url).replace("{device}", HubSettings.device())
-        value = withContext(Dispatchers.IO) { Integrity.httpGetPublic(url)?.let(::parse) }.orEmpty()
+        val source = context.getString(R.string.changelog_source_url)
+        val device = context.getString(R.string.changelog_url).replace("{device}", HubSettings.device())
+        value = withContext(Dispatchers.IO) {
+            fun read(url: String) = Integrity.httpGetPublic(url)?.let(::parse).orEmpty()
+            mapOf(Changes.SOURCE to read(source), Changes.DEVICE to read(device))
+        }
     }
     val installedDate = remember { HubSettings.buildDate() }
 
     HubPage(title = stringResource(R.string.changelog_title), onBack = onBack) {
-        val list = releases
+        val list = changes?.getValue(shown)
+        item {
+            ZeroOneSegments(
+                options = listOf(
+                    Changes.SOURCE to stringResource(R.string.changelog_source),
+                    Changes.DEVICE to stringResource(R.string.changelog_device),
+                ),
+                selected = shown,
+                onSelect = { shown = it },
+            )
+        }
         when {
             list == null -> item {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
@@ -133,6 +155,13 @@ private fun ChangeLine(text: String) {
             color = MaterialTheme.colorScheme.primary,
         ) {}
         Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium)
+        Text(remember(text) { styled(text) }, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** What is between two ** in bold; the marks of code are left out. */
+private fun styled(text: String): AnnotatedString = buildAnnotatedString {
+    text.replace("`", "").split("**").forEachIndexed { n, part ->
+        if (n % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
     }
 }

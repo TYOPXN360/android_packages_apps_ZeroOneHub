@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-hu (2246 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-hu (2248 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge hu
     See TRANSLATING.md.
@@ -214,6 +214,8 @@
     <string name="anim_oneui">One UI</string>
     <string name="anim_turbo">Turbo</string>
     <string name="changelog_title">Changelog</string>
+    <string name="changelog_source">Source</string>
+    <string name="changelog_device">Device</string>
     <string name="changelog_summary">What changed in each build</string>
     <string name="changelog_installed">Installed</string>
     <string name="changelog_failed">Could not load the changelog. Check the connection.</string>
