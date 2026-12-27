@@ -34,7 +34,7 @@
     <string name="home_theme_colors_title">Theme &amp; colors</string>
     <string name="home_theme_colors_summary">Monet engine, accent, gradients</string>
     <string name="home_misc_title">Miscellaneous</string>
-    <string name="home_misc_summary">Secure windows, gesture pill, torch</string>
+    <string name="home_misc_summary">Secure windows, battery saver, gesture pill</string>
     <string name="home_about_changelog_title">About &amp; changelog</string>
     <string name="home_about_changelog_summary">Credits and release notes</string>
     <string name="bootanim_title">Boot animation</string>

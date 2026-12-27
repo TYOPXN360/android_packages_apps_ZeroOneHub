@@ -613,7 +613,7 @@
     <string name="home_theme_colors_title">Tema dan warna</string>
     <string name="home_theme_colors_summary">Mesin Monet, aksen, gradien</string>
     <string name="home_misc_title">Lainnya</string>
-    <string name="home_misc_summary">Jendela aman, pil gestur, senter</string>
+    <string name="home_misc_summary">Jendela aman, penghemat baterai, pil gestur</string>
     <string name="home_about_changelog_title">Tentang dan changelog</string>
     <string name="home_about_changelog_summary">Kredit dan catatan rilis</string>
     <string name="integrity_title">Play Integrity</string>
