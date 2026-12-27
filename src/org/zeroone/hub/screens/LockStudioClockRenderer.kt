@@ -69,6 +69,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -241,6 +242,7 @@ fun LockStudioPreviewCanvas(
     /** A single tap at (x, y) on a canvas of (w, h) px, for the editor's tap-the-clock. */
     onTapAt: ((x: Float, y: Float, w: Float, h: Float) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    corner: Dp = 28.dp,
 ) {
     val context = LocalContext.current
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
@@ -287,7 +289,7 @@ fun LockStudioPreviewCanvas(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(corner))
             .background(Color.Black)
             .onSizeChanged { canvasSize = it }
             .then(
@@ -552,22 +554,24 @@ fun LockStudioPreviewCanvas(
             }
         }
 
-        // Subtle UDFPS fingerprint ring indicator near bottom so user avoids placing clock over sensor
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 26.dp)
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = if (aodPreview) 0.08f else 0.14f)),
-        ) {
-            Icon(
-                Icons.Rounded.Fingerprint,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.65f),
-                modifier = Modifier.size(18.dp),
-            )
+        // Where the fingerprint sensor is, so that nobody puts the clock over it
+        if (interactiveDrag) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 26.dp)
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = if (aodPreview) 0.08f else 0.14f)),
+            ) {
+                Icon(
+                    Icons.Rounded.Fingerprint,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.65f),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
@@ -1268,7 +1272,7 @@ private fun resolvePreviewTypeface(fontFamily: Int, weight: Int, slantDeg: Float
     return Typeface.create(base, weight.coerceIn(100, 900), abs(slantDeg) >= 6f && slantDeg > 0f)
 }
 
-private fun formatPreviewDate(date: Date, formatId: Int): String {
+internal fun formatPreviewDate(date: Date, formatId: Int): String {
     val pattern = when (formatId) {
         1 -> "EEEE · d MMM"
         2 -> "dd.MM.yyyy"
