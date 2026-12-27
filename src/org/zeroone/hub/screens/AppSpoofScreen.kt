@@ -35,7 +35,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -55,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,14 +67,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubFieldSwitch
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
-import org.zeroone.support.expressive.CookieIconBadge
-import org.zeroone.support.expressive.ExpressiveSwitch
-import org.zeroone.support.expressive.ExpressiveTone
-import org.zeroone.support.expressive.connectedItemShape
-import org.zeroone.support.expressive.rememberTonePair
 
 private data class SpoofEntry(
     val pkg: String,
@@ -246,61 +243,20 @@ fun AppSpoofScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.app_spoof_title),
-        subtitle = stringResource(R.string.app_spoof_subtitle),
         onBack = onBack,
-    ) {
-        // 1. Master Toggle Card
-        item(key = "spoof_master") {
-            val tone = rememberTonePair(ExpressiveTone.MINT)
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = tone.container,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    CookieIconBadge(
-                        icon = Icons.Rounded.Memory,
-                        containerColor = tone.badge,
-                        iconTint = tone.onBadge,
-                        lobes = 9,
-                        size = 46.dp,
-                        iconSize = 22.dp,
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.app_spoof_enable_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = tone.onContainer,
-                        )
-                        Text(
-                            text = stringResource(R.string.app_spoof_enable_summary, entries.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = tone.supporting,
-                        )
-                    }
-                    ExpressiveSwitch(
-                        checked = enabled,
-                        onCheckedChange = { v ->
-                            haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                            enabled = v
-                            runCatching {
-                                Settings.Secure.putInt(
-                                    cr,
-                                    Settings.Secure.ADVANCED_APP_SPOOF_ENABLED,
-                                    if (v) 1 else 0,
-                                )
-                            }
-                        },
-                    )
+        hero = {
+            HubFieldSwitch(
+                title = stringResource(R.string.app_spoof_enable_title),
+                text = stringResource(R.string.app_spoof_enable_summary, entries.size),
+                checked = enabled,
+            ) { v ->
+                enabled = v
+                runCatching {
+                    Settings.Secure.putInt(cr, Settings.Secure.ADVANCED_APP_SPOOF_ENABLED, if (v) 1 else 0)
                 }
             }
-        }
-
+        },
+    ) {
         // 2. Add App Button
         item(key = "spoof_add") {
             Button(
@@ -320,11 +276,11 @@ fun AppSpoofScreen(onBack: () -> Unit) {
 
         // 3. Configured Per-App Spoof Profiles
         item(key = "spoof_list") {
-            ConnectedGroup(label = stringResource(R.string.app_spoof_section_apps)) {
+            HubGroup(title = stringResource(R.string.app_spoof_section_apps)) {
                 if (entries.isEmpty()) {
                     Surface(
-                        shape = RoundedCornerShape(28.dp),
-                        color = colors.surfaceContainerHigh,
+                        shape = RoundedCornerShape(7.dp),
+                        color = Color.Transparent,
                         modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.5f),
                     ) {
                         Text(
@@ -348,8 +304,8 @@ fun AppSpoofScreen(onBack: () -> Unit) {
                                 haptic(Haptic.CLICK)
                                 editingEntry = entry
                             },
-                            shape = connectedItemShape(index, entries.size),
-                            color = colors.surfaceContainerHigh,
+                            shape = RoundedCornerShape(7.dp),
+                            color = Color.Transparent,
                             modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.5f),
                         ) {
                             Row(
@@ -561,22 +517,14 @@ private fun EditSpoofEntryDialog(
                     ) {
                         QUICK_COMBOS.forEach { combo ->
                             val selected = gpu == combo.gpu && cpu == combo.cpu
-                            Surface(
+                            HubChip(
+                                label = combo.label,
+                                selected = selected,
                                 onClick = {
-                                    haptic(Haptic.CLICK)
                                     gpu = combo.gpu
                                     cpu = combo.cpu
                                 },
-                                shape = CircleShape,
-                                color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = combo.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -594,21 +542,13 @@ private fun EditSpoofEntryDialog(
                     ) {
                         CPU_PRESETS.forEach { (key, label) ->
                             val selected = cpu == key
-                            Surface(
+                            HubChip(
+                                label = if (key.isEmpty()) stringResource(R.string.spoof_native) else label,
+                                selected = selected,
                                 onClick = {
-                                    haptic(Haptic.CLICK)
                                     cpu = key
                                 },
-                                shape = CircleShape,
-                                color = if (selected) colors.secondaryContainer else colors.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = if (key.isEmpty()) stringResource(R.string.spoof_native) else label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -626,21 +566,13 @@ private fun EditSpoofEntryDialog(
                     ) {
                         GPU_PRESETS.forEach { (key, label) ->
                             val selected = gpu == key
-                            Surface(
+                            HubChip(
+                                label = if (key.isEmpty()) stringResource(R.string.spoof_native) else label,
+                                selected = selected,
                                 onClick = {
-                                    haptic(Haptic.CLICK)
                                     gpu = key
                                 },
-                                shape = CircleShape,
-                                color = if (selected) colors.tertiaryContainer else colors.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = if (key.isEmpty()) stringResource(R.string.spoof_native) else label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) colors.onTertiaryContainer else colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                )
-                            }
+                            )
                         }
                     }
                 }

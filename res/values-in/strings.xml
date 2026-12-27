@@ -177,7 +177,7 @@
 
     <!-- Custom fonts -->
     <string name="fonts_title">Font sistem</string>
-    <string name="fonts_summary">Impor font .ttf / .otf kustom atau ganti gaya sistem</string>
+    <string name="fonts_summary">Gaya sistem atau file sendiri</string>
     <string name="fonts_subtitle">Ubah tipografi seluruh sistem dengan pratinjau langsung.</string>
     <string name="fonts_active_label">Font aktif</string>
     <string name="fonts_system_default">Bawaan sistem</string>
@@ -203,7 +203,7 @@
 
     <!-- Settings layout & icon badge shape -->
     <string name="settings_style_title">Tata letak Pengaturan &amp; ikon</string>
-    <string name="settings_style_summary">Ubah komposisi beranda Pengaturan dan bentuk latar ikon</string>
+    <string name="settings_style_summary">Halaman utama dan bentuk ikon</string>
     <string name="settings_style_subtitle">Sesuaikan tampilan Pengaturan dan Hub di seluruh sistem.</string>
     <string name="settings_style_icon_section">Bentuk latar ikon</string>
     <string name="icon_shape_scallop">Bintang</string>
@@ -335,7 +335,7 @@
 
     <!-- Per-App Device / GPU / CPU / Game Spoofing -->
     <string name="app_spoof_title">Spoof GPU &amp; CPU per aplikasi</string>
-    <string name="app_spoof_summary">Spoof SoC &amp; GPU flagship per game atau aplikasi</string>
+    <string name="app_spoof_summary">SoC flagship per game atau aplikasi</string>
     <string name="app_spoof_subtitle">Buka grafis &amp; FPS lebih tinggi dengan profil GPU/CPU flagship per aplikasi.</string>
     <string name="app_spoof_enable_title">Aktifkan spoof per aplikasi</string>
     <string name="app_spoof_enable_summary">%1$d aplikasi dikonfigurasi</string>
@@ -352,7 +352,7 @@
 
     <!-- Cloax / AppLocker shortcut -->
     <string name="cloax_title">Cloax &amp; Kunci Aplikasi</string>
-    <string name="cloax_summary">Kunci aplikasi, sembunyikan aplikasi, dan sandbox privasi</string>
+    <string name="cloax_summary">Kunci aplikasi, aplikasi tersembunyi, sandbox</string>
 
     <!-- Control Center HyperOS behavior -->
     <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
@@ -403,7 +403,7 @@
 
     <!-- Hub Master Style quick preset -->
     <string name="hub_master_style_title">Gaya sistem</string>
-    <string name="hub_master_style_subtitle">Terapkan satu gaya seragam ke Control Center, notifikasi, Dynamic Island &amp; lockscreen</string>
+    <string name="hub_master_style_subtitle">Satu gaya untuk Setelan Cepat, notifikasi, Dynamic Island, dan volume</string>
     <string name="hub_master_style_m3">M3 Expressive</string>
     <string name="hub_master_style_m3_tag">Tonal Monet</string>
     <string name="hub_master_style_glass">Liquid Glass</string>
@@ -458,7 +458,7 @@
 
     <!-- Volume Panel Styles -->
     <string name="vol_style_title">Gaya panel volume</string>
-    <string name="vol_style_summary">Ganti tampilan panel volume Stock, Expandable, One UI, MyUI, ColorOS, atau HyperOS</string>
+    <string name="vol_style_summary">Enam gaya, di kiri atau kanan</string>
     <string name="vol_style_stock">Stock</string>
     <string name="vol_style_stock_summary">Dialog volume bawaan Material 3 Expressive</string>
     <string name="vol_style_expandable">Expandable</string>
@@ -481,7 +481,7 @@
     <string name="vol_live_caption_title">Tombol Live Caption</string>
     <string name="vol_live_caption_summary">Tampilkan pintasan Live Caption di panel volume</string>
     <string name="home_status_bar_title">Bilah status</string>
-    <string name="home_status_bar_summary">Ikon, jam, baterai, dan indikator jaringan</string>
+    <string name="home_status_bar_summary">Ikon jam, baterai, dan jaringan</string>
     <string name="weather_title">Cuaca</string>
     <string name="weather_page_summary">Cuaca layar kunci dan widget layar utama</string>
     <string name="weather_on_lockscreen">Tampilkan cuaca di layar kunci</string>
@@ -493,7 +493,7 @@
 
     <!-- System Icon Packs -->
     <string name="icon_packs_title">Paket ikon sistem</string>
-    <string name="icon_packs_home_summary">Ubah gaya ikon sistem, bilah status, Setelan &amp; peluncur</string>
+    <string name="icon_packs_home_summary">Status bar, Setelan, dan launcher</string>
     <string name="colored_notif_icons_title">Ikon notifikasi berwarna</string>
     <string name="colored_notif_icons_summary">Tampilkan ikon aplikasi berwarna penuh di bilah status, seperti HyperOS</string>
     <string name="icon_packs_subtitle">Pratinjau dan ganti paket ikon sistem di bilah status, Quick Settings, dan Setelan.</string>
@@ -548,7 +548,7 @@
     <!-- Network speed indicator -->
     <string name="net_speed_title">Indikator kecepatan jaringan</string>
     <string name="net_speed_subtitle">Kecepatan transfer real-time di bilah status</string>
-    <string name="net_speed_home_summary">Meteran trafik bilah status &amp; batas sembunyi otomatis</string>
+    <string name="net_speed_home_summary">Meter lalu lintas dan sembunyi otomatis</string>
     <string name="net_speed_preview_label">Pratinjau bilah status</string>
     <string name="net_speed_state_off">Nonaktif</string>
     <string name="net_speed_state_auto">Sembunyi ≤ %1$d KB/s</string>
@@ -577,10 +577,10 @@
 
     <!-- Floating apps Sidebar (LMOFreeformSidebar) -->
     <string name="sidebar_title">Sidebar</string>
-    <string name="sidebar_summary">Bilah sisi untuk membuka aplikasi dalam jendela mengambang</string>
+    <string name="sidebar_summary">Dok tepi untuk jendela mengambang</string>
 
     <!-- ReVanced (YouTube & YouTube Music rootless bind-mount) -->
-    <string name="revanced_home_summary">YouTube &amp; YouTube Music patched tanpa root</string>
+    <string name="revanced_home_summary">YouTube yang dimodifikasi, tanpa root</string>
     <string name="revanced_subtitle">Patch sistem tanpa root untuk YouTube dan YouTube Music</string>
     <string name="revanced_hero_active">APK patch di-mount otomatis saat perangkat menyala</string>
     <string name="revanced_hero_disabled">YouTube &amp; YouTube Music standar akan dipakai setelah restart</string>
@@ -608,15 +608,15 @@
     <string name="home_section_privacy_apps">Privasi dan aplikasi</string>
     <string name="home_section_system">Sistem dan info</string>
     <string name="home_lockscreen_title">Layar kunci</string>
-    <string name="home_lockscreen_summary">Pintasan, jam, sampul media, dan visualizer pulse</string>
+    <string name="home_lockscreen_summary">Pintasan, jam, gambar media, pulse</string>
     <string name="home_notifications_title">Notifikasi</string>
-    <string name="home_notifications_summary">Banner heads-up, mode ringkas, lampu kilat, dan edge light</string>
+    <string name="home_notifications_summary">Pop-up, kilat, dan cahaya tepi</string>
     <string name="home_theme_colors_title">Tema dan warna</string>
-    <string name="home_theme_colors_summary">Monet engine, aksen kustom, luminans, dan gradien UI</string>
+    <string name="home_theme_colors_summary">Mesin Monet, aksen, gradien</string>
     <string name="home_misc_title">Lainnya</string>
-    <string name="home_misc_summary">Tweak dan perilaku sistem tambahan</string>
+    <string name="home_misc_summary">Jendela aman, pil gestur, senter</string>
     <string name="home_about_changelog_title">Tentang dan changelog</string>
-    <string name="home_about_changelog_summary">Versi, catatan rilis, info perangkat, dan kredit</string>
+    <string name="home_about_changelog_summary">Kredit dan catatan rilis</string>
     <string name="integrity_title">Play Integrity</string>
     <string name="integrity_gphotos_title">Google Photos</string>
     <string name="integrity_keybox_title">Keybox</string>
@@ -682,7 +682,7 @@
     <string name="about_build">Build</string>
     <string name="home_section_apps">Tampilan dan aplikasi</string>
     <string name="dual_apps_title">Aplikasi ganda</string>
-    <string name="dual_apps_summary">Jalankan salinan kedua sebuah aplikasi</string>
+    <string name="dual_apps_summary">Salinan kedua sebuah aplikasi</string>
     <string name="dual_apps_hint">Aktifkan aplikasi untuk mendapat salinan kedua dengan akun dan datanya sendiri.</string>
     <string name="dual_apps_working">Memproses…</string>
     <string name="dual_apps_failed">Tidak bisa membuat ruang aplikasi ganda.</string>
@@ -964,14 +964,14 @@
 
     <!-- ZeroOne Lock Studio -->
     <string name="lock_studio_title">Lock Studio</string>
-    <string name="lock_studio_home_summary">Clock Maker, shader kaca/metal AGSL, Efek Depth AI 3D &amp; paralaks</string>
+    <string name="lock_studio_home_summary">Pembuat jam, shader, kedalaman 3D</string>
     <string name="lock_studio_enable_title">Aktifkan Lock Studio</string>
     <string name="lock_studio_enable_summary">Ganti jam layar kunci bawaan dengan desain kustom &amp; efek depth</string>
 
     <!-- Auto-Brightness Curve Studio -->
     <string name="abc_title">Kurva Kecerahan Otomatis</string>
     <string name="abc_subtitle">Atur respons kecerahan layar terhadap cahaya sekitar</string>
-    <string name="abc_home_summary">Editor kurva lux-ke-nits kustom dengan sensor cahaya langsung</string>
+    <string name="abc_home_summary">Kurva kecerahan sendiri</string>
     <string name="abc_unsupported_device">Perangkat ini belum mendukung kurva kecerahan otomatis berbasis nits.</string>
     <string name="abc_sensor_waiting">Membaca sensor cahaya…</string>
     <string name="abc_auto_enable_title">Kecerahan adaptif</string>
@@ -1003,7 +1003,7 @@
     <!-- Haptics Strength Studio -->
     <string name="haptics_studio_title">Kekuatan Haptic</string>
     <string name="haptics_studio_subtitle">Atur intensitas getar granular per kategori dengan pad uji langsung</string>
-    <string name="haptics_studio_home_summary">Kontrol haptic 0–150% untuk sentuhan, keyboard, panggilan &amp; notifikasi</string>
+    <string name="haptics_studio_home_summary">Sentuhan, keyboard, panggilan, dan alarm</string>
     <string name="haptics_unsupported">Motor getar tidak terdeteksi di perangkat ini.</string>
     <string name="haptics_master_title">Gunakan getar &amp; haptic</string>
     <string name="haptics_master_summary">Saklar utama semua umpan balik sentuhan dan getar</string>
@@ -1036,7 +1036,7 @@
     <!-- Recents Corner Style Studio -->
     <string name="recents_style_title">Sudut kartu Recents</string>
     <string name="recents_style_subtitle">Pilih gaya lengkungan iOS, HyperOS, One UI, atau kustom</string>
-    <string name="recents_style_home_summary">Sudut kartu aplikasi Recents ala iOS, HyperOS, One UI, atau kustom</string>
+    <string name="recents_style_home_summary">Preset atau radius sendiri</string>
     <string name="recents_style_presets_title">Preset gaya sudut</string>
     <string name="recents_style_custom_slider_title">Radius sudut kustom</string>
     <string name="recents_style_custom_slider_desc">Geser untuk mengatur radius sudut kartu Recents secara presisi (otomatis beralih ke Kustom).</string>
@@ -1064,7 +1064,7 @@
     <!-- ZeroOne Profile Backup & Share -->
     <string name="profile_backup_title">Backup &amp; bagikan profil</string>
     <string name="profile_backup_subtitle">Ekspor, impor, dan bagikan setup ZeroOne Hub (.zoprofile)</string>
-    <string name="profile_backup_home_summary">Cadangkan atau bagikan seluruh setup Hub dalam file .zoprofile</string>
+    <string name="profile_backup_home_summary">Simpan atau pulihkan semua pilihan</string>
     <string name="profile_hero_title">Setup ZeroOne portabel</string>
     <string name="profile_hero_subtitle">Simpan seluruh tampilan, kurva kecerahan, haptik, dan animasi sebelum clean flash atau bagikan ke komunitas.</string>
     <string name="profile_export_title">Ekspor &amp; bagikan profil</string>
@@ -1099,7 +1099,7 @@
     <!-- Per-App Network Firewall & Ghost Mode -->
 
     <!-- Clipboard Privacy Guard -->
-    <string name="clip_guard_home_summary">Auto-hapus OTP/sandi dan blokir akses baca clipboard per app</string>
+    <string name="clip_guard_home_summary">Menghapus kode, memblokir pembacaan</string>
     <string name="clip_timeout_30s">30 dtk</string>
     <string name="clip_timeout_60s">60 dtk</string>
     <string name="clip_timeout_3m">3 mnt</string>
@@ -1126,7 +1126,7 @@
     <!-- Smart Notification Cooldown & Promo Filter -->
     <string name="nfilter_title">Cooldown pintar &amp; Filter promo</string>
     <string name="nfilter_subtitle">Redam spam notifikasi beruntun dan kata kunci promo secara otomatis</string>
-    <string name="nfilter_home_summary">Jeda anti-spam notifikasi dan filter senyap kata kunci promo</string>
+    <string name="nfilter_home_summary">Membisukan notifikasi berulang dan promosi</string>
     <string name="nfilter_cd_short">Cooldown</string>
     <string name="nfilter_kw_chip">%1$d kata kunci</string>
     <string name="nfilter_hero_title">Notifikasi tenang tanpa spam</string>
@@ -1148,7 +1148,7 @@
     <!-- Charging History -->
     <string name="ch_title">Riwayat Pengisian</string>
     <string name="ch_subtitle">Pantau daya pengisian, suhu baterai, dan durasi di setiap sesi cas terbaru</string>
-    <string name="ch_home_summary">Kurva daya watt, suhu baterai, batas termal, dan log sesi pengisian</string>
+    <string name="ch_home_summary">Daya, suhu, durasi</string>
     <string name="ch_today">Hari ini</string>
     <string name="ch_yesterday">Kemarin</string>
     <string name="ch_chip_charging_now">Sedang mengisi</string>
@@ -1219,7 +1219,7 @@
     <!-- 1. Idle Drain & Deep Sleep Monitor -->
     <string name="idle_title">Idle Drain &amp; Deep Sleep</string>
     <string name="idle_subtitle">Pantau konsumsi baterai saat layar mati, rasio deep sleep, dan waktu bangun</string>
-    <string name="idle_home_summary">Analitik drain %/jam saat tidur, rasio deep sleep, dan layar mati</string>
+    <string name="idle_home_summary">Pemakaian saat layar mati</string>
     <string name="idle_chip_session">Sesi idle</string>
     <string name="idle_chip_since_boot">Sejak boot</string>
     <string name="idle_chip_boot_sleep">Deep sleep boot: %1$d%%</string>
@@ -1240,7 +1240,7 @@
     <!-- 2. Sleep Mode -->
     <string name="sleep_title">Mode Tidur</string>
     <string name="sleep_subtitle">Hemat baterai otomatis saat tidur dan pulihkan jaringan saat bangun</string>
-    <string name="sleep_home_summary">Penghemat baterai terjadwal dengan pemulihan Wi-Fi, data, BT &amp; AOD otomatis</string>
+    <string name="sleep_home_summary">Jam tenang yang menghemat daya</string>
     <string name="sleep_tile_active">Aktif</string>
     <string name="sleep_tile_armed">Siaga</string>
     <string name="sleep_hero_title">Perisai Baterai Semalaman</string>
@@ -1261,7 +1261,7 @@
     <!-- 3. Smart 5G -->
     <string name="s5g_title">Smart 5G</string>
     <string name="s5g_subtitle">Turun otomatis ke 4G/LTE saat layar mati atau baterai rendah</string>
-    <string name="s5g_home_summary">Hemat baterai siaga dengan turun otomatis dari 5G ke 4G saat idle</string>
+    <string name="s5g_home_summary">Memakai 5G hanya saat berguna</string>
     <string name="s5g_status_4g">Mode hemat 4G aktif</string>
     <string name="s5g_status_active">Memantau</string>
     <string name="s5g_hero_title">Penghematan Daya 5G Cerdas</string>
@@ -1275,7 +1275,7 @@
     <!-- 4. Hotspot Guard -->
     <string name="hs_title">Hotspot Guard</string>
     <string name="hs_subtitle">Jaga kuota dengan batas data per sesi dan mati otomatis saat kosong</string>
-    <string name="hs_home_summary">Batas kuota hotspot, mati otomatis saat idle, &amp; daftar perangkat konek</string>
+    <string name="hs_home_summary">Batas dan perangkat terhubung</string>
     <string name="hs_status_active">Hotspot aktif</string>
     <string name="hs_status_standby">Siaga</string>
     <string name="hs_hero_title">Pengawas Hotspot Langsung</string>
@@ -1292,7 +1292,7 @@
     <!-- 6. ZeroFreeze -->
     <string name="freeze_title">ZeroFreeze</string>
     <string name="freeze_subtitle">Hibernasi otomatis aplikasi boros saat layar mati — tanpa root</string>
-    <string name="freeze_home_summary">Bekukan aplikasi latar belakang pilihan saat layar mati atau via QS Tile</string>
+    <string name="freeze_home_summary">Membekukan aplikasi saat layar mati</string>
     <string name="freeze_tile_count">%1$d aplikasi</string>
     <string name="freeze_tile_triggered">Membekukan %1$d app</string>
     <string name="freeze_tile_empty">Pilih aplikasi</string>
@@ -1313,7 +1313,7 @@
     <!-- 10. Notification Vault -->
     <string name="nvault_title">Brankas Notifikasi</string>
     <string name="nvault_subtitle">Arsip lokal notifikasi yang bisa dicari &amp; penangkap pesan terhapus</string>
-    <string name="nvault_home_summary">Lihat kembali notifikasi terlewat dan pesan chat yang ditarik/dihapus</string>
+    <string name="nvault_home_summary">Notifikasi dan pesan yang sudah terhapus</string>
     <string name="nvault_count_chip">%1$d tersimpan · %2$d dihapus</string>
     <string name="nvault_hero_title">Arsip Pesan &amp; Notifikasi Lokal</string>
     <string name="nvault_keep_days">Simpan %1$d hari</string>
@@ -1328,7 +1328,7 @@
     <!-- 11. Smart Clipboard History -->
     <string name="clip_hist_title">Riwayat Clipboard</string>
     <string name="clip_hist_subtitle">Tempel cepat salinan terbaru &amp; template disematkan tanpa simpan OTP/sandi</string>
-    <string name="clip_hist_home_summary">Riwayat salinan lokal, template teks favorit, &amp; QS Tile Tempel Cepat</string>
+    <string name="clip_hist_home_summary">Teks tersemat dan ubin Quick Paste</string>
     <string name="clip_hist_tile_label">Tempel Cepat</string>
     <string name="clip_hist_tile_sub_on">Buka brankas</string>
     <string name="clip_hist_count_chip">%1$d klip tersimpan</string>
@@ -1344,7 +1344,7 @@
     <!-- 12. Privacy Radar -->
     <string name="pradar_title">Radar Privasi</string>
     <string name="pradar_subtitle">Linimasa 24 jam akses kamera, mikrofon, lokasi, clipboard, kontak, dan SMS</string>
-    <string name="pradar_home_summary">Pantau aplikasi yang mengakses sensor sensitif &amp; batasi dalam 1 ketuk</string>
+    <string name="pradar_home_summary">Siapa yang memakai kamera, mikrofon, dan lokasi</string>
     <string name="pradar_count_chip">%1$d akses (24 jam)</string>
     <string name="pradar_hero_title">Radar Izin 24 Jam</string>
     <string name="pradar_hero_body">Audit langsung dari AppOps Android yang menampilkan akses izin sensitif terbaru beserta tombol blokir instan 1 ketuk.</string>
@@ -1360,12 +1360,12 @@
     <string name="pradar_blocked">Diblokir</string>
 
     <!-- Security & Privacy Guard Studio -->
-    <string name="sec_studio_home_summary">Kunci matikan daya, penjaga USB, saklar Private DNS, Wakelock Blocker, Sandbox &amp; bypass VPN</string>
+    <string name="sec_studio_home_summary">Kunci matikan daya, pelindung USB, DNS</string>
     <string name="sec_dns_title">Private DNS</string>
     <string name="sec_dns_auto">Otomatis</string>
 
     <!-- Display & AOD Studio -->
-    <string name="daod_home_summary">Jadwal AOD, Extra Dim, Battery Bar / Cincin Kamera, Smart Pixels &amp; kunci layar penuh</string>
+    <string name="daod_home_summary">Jadwal always-on, Extra Dim, Smart Pixels</string>
     <string name="daod_sp_title">Smart Pixels</string>
 
     <!-- Sound & Call Studio -->
@@ -1414,7 +1414,7 @@
     <string name="revanced_app_youtube">YouTube ReVanced</string>
     <string name="revanced_app_ytmusic">YouTube Music ReVanced</string>
     <string name="back_arrow_title">Panah kembali</string>
-    <string name="back_arrow_home_summary">16 gaya indikator gestur kembali &amp; warna kustom</string>
+    <string name="back_arrow_home_summary">16 gaya gestur dan warna</string>
     <string name="back_arrow_left_edge">Tepi kiri</string>
     <string name="back_arrow_right_edge">Tepi kanan</string>
     <string name="back_arrow_slow">Lambat</string>
@@ -1484,7 +1484,7 @@
     <string name="hub_interface_sec_statusbar">Status bar</string>
     <string name="hub_privacy_sec_privacy">Privasi &amp; keamanan</string>
     <string name="hub_privacy_sec_apps">Aplikasi &amp; multitasking</string>
-    <string name="bat_studio_home_summary">iOS, HyperOS, One UI, Prism, Segmen, Gauge, Squircle &amp; lainnya</string>
+    <string name="bat_studio_home_summary">Bentuk dan persentase</string>
     <string name="bat_sim_charging">Mengisi daya</string>
     <string name="bat_style_default">Bawaan</string>
     <string name="bat_style_ios">Kapsul iOS</string>
@@ -1740,7 +1740,7 @@
     <string name="sys2_sound">Suara dan kontrol</string>
     <string name="sys2_apps">Aplikasi dan jaringan</string>
     <string name="sys2_phone">Ponsel</string>
-    <string name="priv2_rules_sub">Firewall, sensor, autostart, refresh rate, dan lainnya per aplikasi</string>
+    <string name="priv2_rules_sub">Firewall, sensor, mulai otomatis, refresh rate</string>
     <string name="clip2_title">Papan klip</string>
     <string name="clip2_after">Hapus teks tersalin setelah</string>
     <string name="clip2_apps_sub">Blokir pembacaan untuk aplikasi tertentu</string>
@@ -2284,7 +2284,7 @@
 
     <!-- Ad blocking -->
     <string name="ab_title">Blokir iklan</string>
-    <string name="ab_home_summary">Iklan dan pelacak di semua aplikasi, tanpa VPN</string>
+    <string name="ab_home_summary">Iklan dan pelacak di semua aplikasi</string>
     <string name="ab_subtitle">Iklan dan pelacak di seluruh ponsel. Tanpa VPN dan tanpa perusahaan lain di tengahnya.</string>
     <string name="ab_paused">Dijeda</string>
     <string name="ab_paused_until">Dijeda sampai %1$s</string>
@@ -2409,4 +2409,32 @@
     <string name="root_error_no_lock">Pasang PIN, pola, atau kata sandi layar dulu. Tanpa itu, siapa pun bisa menyalakan root.</string>
     <string name="root_error_other">Sistem tidak menjawab. Coba lagi setelah restart.</string>
     <string name="about_root">Root di balik tombol Root</string>
+
+    <!-- The first page and the tabs -->
+    <string name="hub_stage_title">Ketuk bagian ponsel yang ingin diubah</string>
+    <string name="hub_scene_panels">Panel</string>
+    <string name="hub_scene_home">Layar utama</string>
+    <string name="hub_on_lock">Di layar kunci</string>
+    <string name="hub_on_panels">Di panel</string>
+    <string name="hub_on_home">Di layar utama</string>
+    <string name="hub_style_title">Gaya Setelan dan aplikasi ZeroOne</string>
+    <string name="hub_style_note">Hanya tampilannya yang berubah. Semua menu tetap di tempatnya.</string>
+    <string name="hub_background">Berjalan di latar belakang</string>
+    <string name="hub_save_failed">Gagal menyimpan. Setelan kembali seperti semula.</string>
+    <string name="hub_look_text">Semua yang terlihat di ponsel.</string>
+    <string name="hub_privacy_text">Apa yang boleh dilihat, dikirim, dan dilakukan aplikasi.</string>
+    <string name="hub_system_text">Cara ponsel bekerja dan terasa.</string>
+    <string name="hub_motion">Animasi</string>
+    <string name="hub_clip_notif">Papan klip dan notifikasi</string>
+    <string name="hub_network">Jaringan</string>
+    <string name="hub_qs_text">Gaya, ubin, header, dan animasi</string>
+    <string name="hub_island_text">Tema, peristiwa, dan gestur</string>
+    <string name="hub_anim_text">Buka dan tutup aplikasi, layar nyala dan mati</string>
+    <string name="hub_integrity_text">Untuk aplikasi bank dan Google Pay</string>
+    <string name="hub_dcolor_text">Profil warna dan mode baca</string>
+    <string name="hub_sound_text">Rekam panggilan, langkah volume, headphone</string>
+    <string name="hub_gesture_text">Tangkapan layar, senter, ketuk dua kali</string>
+    <string name="hub_care_text">Penyimpanan, memori, dan peringatan</string>
+    <string name="hub_boot_text">Yang diputar saat ponsel menyala</string>
+    <string name="hub_root_text">Hanya untuk aplikasi yang dipilih</string>
 </resources>

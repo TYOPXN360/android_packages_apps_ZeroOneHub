@@ -45,7 +45,6 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,9 +68,11 @@ import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
 
@@ -411,18 +412,8 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.haptics_studio_title),
-        subtitle = stringResource(R.string.haptics_studio_subtitle),
         onBack = onBack,
-    ) {
-        if (!hasVibrator) {
-            item(key = "haptics_unsupported") {
-                InfoBannerCard(summary = stringResource(R.string.haptics_unsupported))
-            }
-            return@HubPage
-        }
-
-        // 1. Hero Card with master switch + Live Test Pad
-        item(key = "haptics_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -465,11 +456,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                             fontWeight = FontWeight.SemiBold,
                             color = serene.heroOnContent,
                         )
-                        Text(
-                            text = stringResource(R.string.haptics_master_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = serene.heroOnContent.copy(alpha = 0.72f),
-                        )
+                        FieldText(stringResource(R.string.haptics_master_summary))
                     }
                     ExpressiveSwitch(
                         checked = masterVibrateOn,
@@ -533,6 +520,13 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                     }
                 }
             }
+        },
+    ) {
+        if (!hasVibrator) {
+            item(key = "haptics_unsupported") {
+                InfoBannerCard(summary = stringResource(R.string.haptics_unsupported))
+            }
+            return@HubPage
         }
 
         // 2. Quick Feel Presets
@@ -631,110 +625,44 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                 title = stringResource(R.string.haptics_channels_section),
                 icon = Icons.Rounded.Tune,
                 serene = serene,
+                rows = true,
+                modifier = Modifier.alpha(if (masterVibrateOn) 1f else 0.45f),
             ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.alpha(if (masterVibrateOn) 1f else 0.45f),
-                ) {
-                    HapticChannel.entries.forEach { channel ->
-                        val pct = channelValues[channel] ?: 100
-                        var sliderVal by remember(pct) { mutableIntStateOf(pct) }
+                HapticChannel.entries.forEach { channel ->
+                    val pct = channelValues[channel] ?: 100
+                    var sliderVal by remember(pct) { mutableIntStateOf(pct) }
 
-                        Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    HubSliderRow(
+                        title = stringResource(channel.titleRes),
+                        summary = stringResource(channel.summaryRes),
+                        icon = channel.icon,
+                        valueText = if (sliderVal == 0) stringResource(R.string.state_off) else "$sliderVal%",
+                        value = sliderVal.toFloat(),
+                        range = 0f..MAX_STRENGTH_PCT.toFloat(),
+                        enabled = masterVibrateOn,
+                        trailing = {
+                            IconButton(
+                                enabled = masterVibrateOn && sliderVal > 0,
+                                onClick = { playChannelTestPulse(context, channel) },
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Row(
-                                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    ) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = if (sliderVal > 0) colors.primaryContainer else colors.surfaceContainerHighest,
-                                            modifier = Modifier.size(34.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = channel.icon,
-                                                contentDescription = null,
-                                                tint = if (sliderVal > 0) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                                                modifier = Modifier.padding(8.dp),
-                                            )
-                                        }
-                                        Column {
-                                            Text(
-                                                text = stringResource(channel.titleRes),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = colors.onSurface,
-                                            )
-                                            Text(
-                                                text = stringResource(channel.summaryRes),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = colors.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                    ) {
-                                        Text(
-                                            text = if (sliderVal == 0) {
-                                                stringResource(R.string.state_off)
-                                            } else {
-                                                "$sliderVal%"
-                                            },
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (sliderVal == 0) colors.onSurfaceVariant else colors.primary,
-                                        )
-                                        IconButton(
-                                            enabled = masterVibrateOn && sliderVal > 0,
-                                            onClick = { playChannelTestPulse(context, channel) },
-                                            modifier = Modifier.size(32.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.PlayArrow,
-                                                contentDescription = stringResource(R.string.haptics_test_button),
-                                                tint = colors.primary,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Slider(
-                                    value = sliderVal.toFloat(),
-                                    onValueChange = { raw ->
-                                        sliderVal = ((raw / 5f).roundToInt() * 5).coerceIn(0, MAX_STRENGTH_PCT)
-                                    },
-                                    onValueChangeFinished = {
-                                        writeChannelStrength(cr, channel, sliderVal)
-                                        channelValues = channelValues + (channel to sliderVal)
-                                        customActive = true
-                                        if (sliderVal > 0) {
-                                            playChannelTestPulseDelayed(context, channel)
-                                        } else {
-                                            haptic(Haptic.TOGGLE_OFF)
-                                        }
-                                    },
-                                    valueRange = 0f..MAX_STRENGTH_PCT.toFloat(),
-                                    enabled = masterVibrateOn,
+                                Icon(
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = stringResource(R.string.haptics_test_button),
+                                    tint = colors.primary,
                                 )
                             }
-                        }
-                    }
+                        },
+                        onFinished = {
+                            writeChannelStrength(cr, channel, sliderVal)
+                            channelValues = channelValues + (channel to sliderVal)
+                            customActive = true
+                            if (sliderVal > 0) {
+                                playChannelTestPulseDelayed(context, channel)
+                            } else {
+                                haptic(Haptic.TOGGLE_OFF)
+                            }
+                        },
+                    ) { raw -> sliderVal = ((raw / 5f).roundToInt() * 5).coerceIn(0, MAX_STRENGTH_PCT) }
                 }
             }
         }

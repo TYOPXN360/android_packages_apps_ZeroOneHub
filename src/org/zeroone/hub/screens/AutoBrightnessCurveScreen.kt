@@ -44,7 +44,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,7 +85,9 @@ import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
 import org.zeroone.support.expressive.Haptic
+import org.zeroone.support.expressive.ZeroOneSlider
 import org.zeroone.support.expressive.rememberHaptic
 
 private const val CURVE_DESCRIPTION = "zeroone_custom_curve"
@@ -436,18 +437,8 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.abc_title),
-        subtitle = stringResource(R.string.abc_subtitle),
         onBack = onBack,
-    ) {
-        if (!initialModel.supported) {
-            item(key = "abc_unsupported") {
-                InfoBannerCard(summary = stringResource(R.string.abc_unsupported_device))
-            }
-            return@HubPage
-        }
-
-        // 1. Hero card with live ambient light telemetry + master adaptive toggle
-        item(key = "abc_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -496,11 +487,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                             fontWeight = FontWeight.SemiBold,
                             color = serene.heroOnContent,
                         )
-                        Text(
-                            text = applyStatus ?: stringResource(R.string.abc_auto_enable_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = serene.heroOnContent.copy(alpha = 0.72f),
-                        )
+                        FieldText(applyStatus ?: stringResource(R.string.abc_auto_enable_summary))
                     }
                     ExpressiveSwitch(
                         checked = autoBrightnessEnabled,
@@ -519,6 +506,13 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                     )
                 }
             }
+        },
+    ) {
+        if (!initialModel.supported) {
+            item(key = "abc_unsupported") {
+                InfoBannerCard(summary = stringResource(R.string.abc_unsupported_device))
+            }
+            return@HubPage
         }
 
         // 2. Reminder when Adaptive Brightness is currently off
@@ -641,7 +635,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                             )
                         }
                         val minNorm = nitsToNormalizedY(pointMin, initialModel.maxNits).coerceIn(0f, 0.98f)
-                        Slider(
+                        ZeroOneSlider(
                             value = nitsToNormalizedY(pointNits, initialModel.maxNits).coerceIn(minNorm, 1f),
                             onValueChange = { normY ->
                                 val desired = normalizedYToNits(normY, initialModel.maxNits)
@@ -753,7 +747,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                                 color = colors.primary,
                             )
                         }
-                        Slider(
+                        ZeroOneSlider(
                             value = globalShiftPct.toFloat(),
                             onValueChange = { raw ->
                                 val pct = ((raw / 5f).roundToInt() * 5).coerceIn(-35, 35)

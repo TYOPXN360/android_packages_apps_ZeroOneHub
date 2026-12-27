@@ -156,8 +156,10 @@ fun QsStyleScreen(
         look = next
     }
 
-    HubPage(title = stringResource(R.string.qs_style_title), onBack = onBack) {
-        item(key = "qs_hero") {
+    HubPage(
+        title = stringResource(R.string.qs_style_title),
+        onBack = onBack,
+        hero = {
             val serene = rememberHubSerenePalette()
             Surface(
                 shape = RoundedCornerShape(28.dp),
@@ -196,7 +198,8 @@ fun QsStyleScreen(
                     }
                 }
             }
-        }
+        },
+    ) {
         item(key = "qs_styles") {
             HubGroup(stringResource(R.string.qst_style)) {
                 Column(

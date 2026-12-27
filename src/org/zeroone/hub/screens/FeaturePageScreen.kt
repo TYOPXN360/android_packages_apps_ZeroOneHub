@@ -14,24 +14,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,9 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -59,8 +50,8 @@ import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.NavRow
-import org.zeroone.hub.ui.Pill
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
@@ -82,9 +73,8 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         if (scrolled || page == null || focus == null) return@LaunchedEffect
         val section = page.sections.indexOfFirst { s -> s.items.any { focusId(it) == focus } }
         if (section < 0) return@LaunchedEffect
-        // Items before the sections: the large title, then the page's extra card
-        val before = (if (title.isNotBlank()) 1 else 0) +
-            (if (pageId == "notifications") 1 else 0)
+        // Items before the sections: the page's field, then its extra card
+        val before = if (pageId == "notifications") 2 else 1
         scrolled = true
         listState.animateScrollToItem(before + section)
     }
@@ -158,7 +148,7 @@ private fun FeatureRow(item: Item, enabled: Boolean, onOpen: (String) -> Unit, o
         Type.SLIDER -> SliderRow(item, title, summary, enabled, onChanged)
         Type.LIST -> ListRow(item, title, summary, enabled, onChanged)
         Type.COLOR -> ColorRow(item, title, summary, enabled, onChanged)
-        Type.PAGE -> NavRow(Icons.Rounded.ChevronRight, title, summary, enabled = enabled) { item.page?.let(onOpen) }
+        Type.PAGE -> NavRow(null, title, summary, enabled = enabled) { item.page?.let(onOpen) }
     }
 }
 
@@ -169,43 +159,28 @@ private fun SliderRow(item: Item, title: String, summary: String?, enabled: Bool
     val haptic = rememberHaptic()
     var value by remember(item.key) { mutableIntStateOf(FeatureSpec.intValue(cr, item).coerceIn(item.min, item.max)) }
     var dragging by remember { mutableStateOf<Float?>(null) }
-    val shown = dragging?.let { snap(it, item) } ?: value
+    // Read when it is needed: taking a change back sets and saves in one go
+    fun shown(): Int = dragging?.let { snap(it, item) } ?: value
     val unit = FeatureSpec.text(context, item.unit).orEmpty()
-    Surface(
-        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.5f),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                    if (!summary.isNullOrEmpty()) {
-                        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-                Pill("$shown$unit")
+    HubSliderRow(
+        title = title,
+        summary = summary,
+        valueText = "${shown()}$unit",
+        value = dragging ?: value.toFloat(),
+        range = item.min.toFloat()..item.max.toFloat(),
+        steps = (((item.max - item.min) / item.step) - 1).coerceIn(0, 200),
+        enabled = enabled,
+        onFinished = finish@{
+            val v = shown()
+            dragging = null
+            if (FeatureSpec.putString(cr, item.ns ?: return@finish, item.key ?: return@finish, v.toString())) {
+                value = v
+                onChanged()
             }
-            Slider(
-                value = (dragging ?: value.toFloat()),
-                onValueChange = {
-                    if (snap(it, item) != shown) haptic(Haptic.CLICK)
-                    dragging = it
-                },
-                onValueChangeFinished = {
-                    val v = shown
-                    dragging = null
-                    if (FeatureSpec.putString(cr, item.ns ?: return@Slider, item.key ?: return@Slider, v.toString())) {
-                        value = v
-                        onChanged()
-                    }
-                },
-                valueRange = item.min.toFloat()..item.max.toFloat(),
-                steps = (((item.max - item.min) / item.step) - 1).coerceIn(0, 200),
-                enabled = enabled,
-            )
-        }
+        },
+    ) {
+        if (snap(it, item) != shown()) haptic(Haptic.CLICK)
+        dragging = it
     }
 }
 
@@ -220,7 +195,7 @@ private fun ListRow(item: Item, title: String, summary: String?, enabled: Boolea
     var current by remember(item.key) { mutableStateOf(FeatureSpec.listValue(cr, item)) }
     var open by remember { mutableStateOf(false) }
     val label = entries.getOrNull(item.values.indexOf(current))
-    NavRow(Icons.Rounded.Tune, title, summary ?: label, badge = label, enabled = enabled) { open = true }
+    NavRow(null, title, summary, badge = label, enabled = enabled) { open = true }
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
@@ -260,7 +235,7 @@ private fun ColorRow(item: Item, title: String, summary: String?, enabled: Boole
         mutableStateOf(FeatureSpec.getString(cr, item.ns ?: "system", item.key ?: "")?.let { parseColor(it) } ?: parseColor(item.default?.toString()))
     }
     var open by remember { mutableStateOf(false) }
-    NavRow(Icons.Rounded.Palette, title, summary, badge = color?.let { "#%06X".format(it and 0xFFFFFF) }, enabled = enabled) { open = true }
+    NavRow(null, title, summary, badge = color?.let { "#%06X".format(it and 0xFFFFFF) }, enabled = enabled) { open = true }
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },

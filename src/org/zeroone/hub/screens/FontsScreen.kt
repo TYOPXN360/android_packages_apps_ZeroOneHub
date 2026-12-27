@@ -56,6 +56,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -74,12 +75,11 @@ import org.zeroone.hub.data.FontImportResult
 import org.zeroone.hub.data.FontOperationResult
 import org.zeroone.hub.data.FontOverlayOption
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
 import org.zeroone.support.expressive.CookieIconBadge
 import org.zeroone.support.expressive.ExpressiveTone
-import org.zeroone.support.expressive.connectedItemShape
 import org.zeroone.support.expressive.rememberTonePair
 
 private sealed interface FontPreviewTarget {
@@ -293,9 +293,7 @@ fun FontsScreen(onBack: () -> Unit) {
         title = stringResource(R.string.fonts_title),
         subtitle = stringResource(R.string.fonts_subtitle),
         onBack = onBack,
-    ) {
-        // 1. Live Font Specimen Preview Card
-        item(key = "font_preview") {
+        hero = {
             val tone = rememberTonePair(if (isPreviewingDifferent) ExpressiveTone.PRIMARY else ExpressiveTone.TERTIARY)
             Surface(
                 shape = RoundedCornerShape(28.dp),
@@ -430,8 +428,8 @@ fun FontsScreen(onBack: () -> Unit) {
                     }
                 }
             }
-        }
-
+        },
+    ) {
         // 2. Import & Restore Actions
         item(key = "font_actions") {
             Row(
@@ -498,7 +496,7 @@ fun FontsScreen(onBack: () -> Unit) {
         if (preparedFonts.isNotEmpty()) {
             item(key = "font_imported") {
                 val colors = MaterialTheme.colorScheme
-                ConnectedGroup(label = stringResource(R.string.fonts_section_imported)) {
+                HubGroup(title = stringResource(R.string.fonts_section_imported)) {
                     preparedFonts.forEachIndexed { index, candidate ->
                         val isApplied = activeCustomFont != null &&
                             (activeCustomFont == candidate.displayName || activeCustomFont == candidate.postScriptName)
@@ -510,11 +508,11 @@ fun FontsScreen(onBack: () -> Unit) {
                                 haptic(Haptic.CLICK)
                                 previewTarget = FontPreviewTarget.Imported(candidate)
                             },
-                            shape = connectedItemShape(index, preparedFonts.size),
+                            shape = RoundedCornerShape(7.dp),
                             color = when {
                                 isApplied -> colors.primaryContainer
                                 isPreviewed -> colors.secondaryContainer
-                                else -> colors.surfaceContainerHigh
+                                else -> Color.Transparent
                             },
                             border = if (isPreviewed && !isApplied) {
                                 BorderStroke(1.5.dp, colors.primary)
@@ -655,7 +653,7 @@ fun FontsScreen(onBack: () -> Unit) {
             val showDefaultRow = filterQuery.isBlank() ||
                 defaultLabel.contains(filterQuery.trim(), ignoreCase = true)
             val totalRows = (if (showDefaultRow) 1 else 0) + filteredOverlays.size
-            ConnectedGroup(label = stringResource(R.string.fonts_section_builtin)) {
+            HubGroup(title = stringResource(R.string.fonts_section_builtin)) {
                 var rowIdx = 0
                 if (showDefaultRow) {
                     val isPreviewed = previewTarget is FontPreviewTarget.SystemDefault
@@ -733,11 +731,11 @@ private fun FontOverlayRow(
     val fontFamily = remember(typeface) { typeface?.let { FontFamily(it) } ?: FontFamily.Default }
     Surface(
         onClick = onPreview,
-        shape = connectedItemShape(index, count),
+        shape = RoundedCornerShape(7.dp),
         color = when {
             selected -> colors.primaryContainer
             previewed -> colors.secondaryContainer
-            else -> colors.surfaceContainerHigh
+            else -> Color.Transparent
         },
         border = if (previewed && !selected) {
             BorderStroke(1.5.dp, colors.primary)

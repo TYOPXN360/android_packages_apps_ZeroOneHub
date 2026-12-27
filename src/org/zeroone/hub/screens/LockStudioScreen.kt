@@ -85,7 +85,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -154,6 +153,7 @@ import org.zeroone.hub.data.LockStudioStore
 import org.zeroone.hub.ui.HubTopBarCircleButton
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
+import org.zeroone.support.expressive.ZeroOneSlider
 import org.zeroone.support.expressive.rememberHaptic
 
 private val STUDIO_SWATCHES = listOf(
@@ -2070,7 +2070,7 @@ private fun PreviewSection(
     SheetSwitch(stringResource(R.string.ls_preview_notification), stringResource(R.string.ls_preview_notification_summary), notif, onNotif)
     SheetSwitch(stringResource(R.string.ls_preview_tilt), stringResource(R.string.ls_preview_tilt_summary), manualTilt, onManualTilt)
     if (manualTilt) {
-        Slider(value = tilt, onValueChange = onTilt, valueRange = -1f..1f)
+        ZeroOneSlider(value = tilt, onValueChange = onTilt, valueRange = -1f..1f)
     }
 }
 
@@ -2162,7 +2162,7 @@ private fun SheetSlider(
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(valueText, fontSize = 14.sp, color = MUTED)
         }
-        Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range)
+        ZeroOneSlider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range)
     }
 }
 

@@ -20,13 +20,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,12 +65,9 @@ import androidx.compose.material.icons.rounded.Water
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.ZoomIn
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,6 +82,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -102,14 +98,16 @@ import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.ui.ChoiceGrid
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
+import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ConnectedSegmentedGroup
-import org.zeroone.support.expressive.connectedItemShape
 
 private enum class StudioTab(val labelRes: Int, val icon: ImageVector) {
     SCREEN(R.string.anim_tab_screen, Icons.Rounded.PowerSettingsNew),
@@ -347,30 +345,15 @@ fun AnimationsScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 StudioTab.entries.forEach { tab ->
                     val selected = activeTab == tab
-                    FilterChip(
+                    HubChip(
+                        label = stringResource(tab.labelRes),
                         selected = selected,
-                        onClick = {
-                            haptic(Haptic.CLICK)
-                            activeTab = tab
-                        },
-                        label = { Text(stringResource(tab.labelRes)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                        shape = CircleShape,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
+                        icon = tab.icon,
+                        onClick = { activeTab = tab },
                     )
                 }
             }
@@ -598,7 +581,7 @@ fun AnimationsScreen(onBack: () -> Unit) {
 
                 item(key = "sound_presets") {
                     val colors = MaterialTheme.colorScheme
-                    ConnectedGroup(label = stringResource(R.string.sound_section_presets)) {
+                    HubGroup(title = stringResource(R.string.sound_section_presets)) {
                         HubSettings.LOCK_SOUND_PRESETS.forEachIndexed { idx, sound ->
                             val selected = sound.key == activeSoundKey
                             Surface(
@@ -608,8 +591,8 @@ fun AnimationsScreen(onBack: () -> Unit) {
                                     }
                                     playPreviewAudio(sound.unlockPath, isUnlock = true)
                                 },
-                                shape = connectedItemShape(idx, HubSettings.LOCK_SOUND_PRESETS.size),
-                                color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+                                shape = RoundedCornerShape(7.dp),
+                                color = if (selected) colors.primaryContainer else Color.Transparent,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
@@ -722,63 +705,52 @@ fun AnimationsScreen(onBack: () -> Unit) {
                 }
 
                 item(key = "anim_speed") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            ScaleSliderRow(
-                                label = stringResource(R.string.hub_anim_speed),
-                                value = speed,
-                                onChange = { snapped ->
-                                    haptic(Haptic.CLICK)
-                                    speed = snapped
-                                    windowScale = snapped
-                                    transitionScale = snapped
-                                    animatorScale = snapped
-                                    mode = when {
-                                        snapped <= 0.01f -> AnimStyleMode.OFF
-                                        snapped <= 0.6f -> AnimStyleMode.SUBTLE
-                                        else -> AnimStyleMode.EXPRESSIVE
-                                    }
-                                    HubSettings.setAnimationScale(cr, snapped)
-                                },
-                            )
-                            ScaleSliderRow(
-                                label = stringResource(R.string.anim_scale_window),
-                                value = windowScale,
-                                onChange = { snapped ->
-                                    haptic(Haptic.CLICK)
-                                    windowScale = snapped
-                                    HubSettings.setWindowAnimationScale(cr, snapped)
-                                },
-                            )
-                            ScaleSliderRow(
-                                label = stringResource(R.string.anim_scale_transition),
-                                value = transitionScale,
-                                onChange = { snapped ->
-                                    haptic(Haptic.CLICK)
-                                    transitionScale = snapped
-                                    HubSettings.setTransitionAnimationScale(cr, snapped)
-                                },
-                            )
-                            ScaleSliderRow(
-                                label = stringResource(R.string.anim_scale_animator),
-                                value = animatorScale,
-                                onChange = { snapped ->
-                                    haptic(Haptic.CLICK)
-                                    animatorScale = snapped
-                                    speed = snapped
-                                    HubSettings.setAnimatorDurationScale(cr, snapped)
-                                },
-                            )
-                        }
+                    HubGroup(title = null) {
+                        ScaleSliderRow(
+                            label = stringResource(R.string.hub_anim_speed),
+                            value = speed,
+                            onChange = { snapped ->
+                                haptic(Haptic.CLICK)
+                                speed = snapped
+                                windowScale = snapped
+                                transitionScale = snapped
+                                animatorScale = snapped
+                                mode = when {
+                                    snapped <= 0.01f -> AnimStyleMode.OFF
+                                    snapped <= 0.6f -> AnimStyleMode.SUBTLE
+                                    else -> AnimStyleMode.EXPRESSIVE
+                                }
+                                HubSettings.setAnimationScale(cr, snapped)
+                            },
+                        )
+                        ScaleSliderRow(
+                            label = stringResource(R.string.anim_scale_window),
+                            value = windowScale,
+                            onChange = { snapped ->
+                                haptic(Haptic.CLICK)
+                                windowScale = snapped
+                                HubSettings.setWindowAnimationScale(cr, snapped)
+                            },
+                        )
+                        ScaleSliderRow(
+                            label = stringResource(R.string.anim_scale_transition),
+                            value = transitionScale,
+                            onChange = { snapped ->
+                                haptic(Haptic.CLICK)
+                                transitionScale = snapped
+                                HubSettings.setTransitionAnimationScale(cr, snapped)
+                            },
+                        )
+                        ScaleSliderRow(
+                            label = stringResource(R.string.anim_scale_animator),
+                            value = animatorScale,
+                            onChange = { snapped ->
+                                haptic(Haptic.CLICK)
+                                animatorScale = snapped
+                                speed = snapped
+                                HubSettings.setAnimatorDurationScale(cr, snapped)
+                            },
+                        )
                     }
                 }
 
@@ -804,39 +776,15 @@ fun AnimationsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun ScaleSliderRow(
-    label: String,
-    value: Float,
-    onChange: (Float) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = String.format("%.2g×", value),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Slider(
-            value = value,
-            onValueChange = { raw ->
-                val snapped = (raw * 4f).roundToInt() / 4f
-                if (snapped != value) onChange(snapped)
-            },
-            valueRange = 0f..2f,
-            steps = 7,
-        )
-    }
+private fun ScaleSliderRow(label: String, value: Float, onChange: (Float) -> Unit) = HubSliderRow(
+    title = label,
+    valueText = String.format("%.2g×", value),
+    value = value,
+    range = 0f..2f,
+    steps = 7,
+) { raw ->
+    val snapped = (raw * 4f).roundToInt() / 4f
+    if (snapped != value) onChange(snapped)
 }
 
 @Composable
@@ -903,7 +851,7 @@ private fun LiveAnimationStage(mode: AnimStyleMode, speed: Float) {
                 if (active) step = (step + 1) % 3
             },
         shape = RoundedCornerShape(32.dp),
-        color = colors.surfaceContainerLowest,
+        color = rememberHubSerenePalette().card,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Box(

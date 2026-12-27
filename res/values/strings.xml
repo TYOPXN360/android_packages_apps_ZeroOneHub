@@ -34,15 +34,15 @@
     <string name="home_section_privacy_apps">Privacy &amp; apps</string>
     <string name="home_section_system">System &amp; about</string>
     <string name="home_lockscreen_title">Lock screen</string>
-    <string name="home_lockscreen_summary">Shortcuts, clock, media art &amp; pulse visualizer</string>
+    <string name="home_lockscreen_summary">Shortcuts, clock, media art, pulse</string>
     <string name="home_notifications_title">Notifications</string>
-    <string name="home_notifications_summary">Heads-up banners, compact mode, flash &amp; edge light</string>
+    <string name="home_notifications_summary">Heads-up, flash and edge light</string>
     <string name="home_theme_colors_title">Theme &amp; colors</string>
-    <string name="home_theme_colors_summary">Monet engine, custom accent, luminance &amp; UI gradients</string>
+    <string name="home_theme_colors_summary">Monet engine, accent, gradients</string>
     <string name="home_misc_title">Miscellaneous</string>
-    <string name="home_misc_summary">Extra system tweaks &amp; behavior</string>
+    <string name="home_misc_summary">Secure windows, gesture pill, torch</string>
     <string name="home_about_changelog_title">About &amp; changelog</string>
-    <string name="home_about_changelog_summary">Version, release notes, device info &amp; credits</string>
+    <string name="home_about_changelog_summary">Credits and release notes</string>
 
     <!-- Boot animation -->
     <string name="bootanim_title">Boot animation</string>
@@ -263,7 +263,7 @@
     <!-- Dual apps -->
     <string name="home_section_apps">Look and apps</string>
     <string name="dual_apps_title">Dual apps</string>
-    <string name="dual_apps_summary">Run a second copy of an app</string>
+    <string name="dual_apps_summary">A second copy of an app</string>
     <string name="dual_apps_hint">Switch an app on to get a second copy with its own account and data.</string>
     <string name="dual_apps_working">Working…</string>
     <string name="dual_apps_failed">Could not create the dual apps space.</string>
@@ -387,7 +387,7 @@
 
     <!-- Custom fonts -->
     <string name="fonts_title">System fonts</string>
-    <string name="fonts_summary">Import custom .ttf / .otf fonts or switch system styles</string>
+    <string name="fonts_summary">System styles or your own file</string>
     <string name="fonts_subtitle">Change typography system-wide with live previews.</string>
     <string name="fonts_active_label">Active font</string>
     <string name="fonts_system_default">System default</string>
@@ -413,7 +413,7 @@
 
     <!-- Settings layout & icon badge shape -->
     <string name="settings_style_title">Settings layout &amp; icons</string>
-    <string name="settings_style_summary">Edit Settings homepage composition and icon shapes</string>
+    <string name="settings_style_summary">Home page and icon shapes</string>
     <string name="settings_style_subtitle">Customize how Settings and Hub look across the system.</string>
     <string name="settings_style_icon_section">Icon background shape</string>
     <string name="icon_shape_scallop">Star</string>
@@ -560,7 +560,7 @@
 
     <!-- Per-App Device / GPU / CPU / Game Spoofing -->
     <string name="app_spoof_title">Per-app GPU &amp; CPU spoof</string>
-    <string name="app_spoof_summary">Spoof flagship SoC &amp; GPU per game or app</string>
+    <string name="app_spoof_summary">Flagship SoC per game or app</string>
     <string name="app_spoof_subtitle">Unlock higher graphics &amp; frame rates by presenting flagship GPU/CPU profiles per app.</string>
     <string name="app_spoof_enable_title">Enable per-app spoofing</string>
     <string name="app_spoof_enable_summary">%1$d app(s) configured</string>
@@ -577,7 +577,7 @@
 
     <!-- Cloax / AppLocker shortcut -->
     <string name="cloax_title">Cloax &amp; App Lock</string>
-    <string name="cloax_summary">App lock, hidden apps, and per-app privacy sandbox</string>
+    <string name="cloax_summary">App lock, hidden apps, sandbox</string>
 
     <!-- Shade layout (Combined vs Split + Quick settings swipe zone) -->
 
@@ -690,7 +690,7 @@
 
     <!-- Volume Panel Styles -->
     <string name="vol_style_title">Volume panel style</string>
-    <string name="vol_style_summary">Switch between Stock, Expandable, One UI, MyUI, ColorOS, and HyperOS volume panels</string>
+    <string name="vol_style_summary">Six looks, left or right</string>
     <string name="vol_style_stock">Stock</string>
     <string name="vol_style_stock_summary">Default Material 3 expressive volume dialog</string>
     <string name="vol_style_expandable">Expandable</string>
@@ -713,7 +713,7 @@
     <string name="vol_live_caption_title">Live Caption button</string>
     <string name="vol_live_caption_summary">Show the Live Caption shortcut on the volume panel</string>
     <string name="home_status_bar_title">Status bar</string>
-    <string name="home_status_bar_summary">Icons, clock, battery and network indicators</string>
+    <string name="home_status_bar_summary">Clock, battery and network icons</string>
     <string name="weather_title">Weather</string>
     <string name="weather_page_summary">Lock screen weather and Home widgets</string>
     <string name="weather_on_lockscreen">Show weather on the lock screen</string>
@@ -725,7 +725,7 @@
 
     <!-- System Icon Packs -->
     <string name="icon_packs_title">System icon packs</string>
-    <string name="icon_packs_home_summary">Style system, status bar, Settings &amp; launcher icons</string>
+    <string name="icon_packs_home_summary">Status bar, Settings and launcher</string>
     <string name="colored_notif_icons_title">Colored notification icons</string>
     <string name="colored_notif_icons_summary">Show app icons in full color in the status bar, like HyperOS</string>
     <string name="icon_packs_subtitle">Preview and switch system icon packs across the status bar, Quick Settings, and Settings.</string>
@@ -780,7 +780,7 @@
     <!-- Network speed indicator -->
     <string name="net_speed_title">Network speed indicator</string>
     <string name="net_speed_subtitle">Real-time transfer rate in the status bar</string>
-    <string name="net_speed_home_summary">Status bar traffic meter &amp; auto-hide threshold</string>
+    <string name="net_speed_home_summary">Traffic meter and auto-hide</string>
     <string name="net_speed_preview_label">Status bar preview</string>
     <string name="net_speed_state_off">Disabled</string>
     <string name="net_speed_state_auto">Hide ≤ %1$d KB/s</string>
@@ -809,11 +809,11 @@
 
     <!-- Floating apps Sidebar (LMOFreeformSidebar) -->
     <string name="sidebar_title">Sidebar</string>
-    <string name="sidebar_summary">Edge dock for launching apps in floating windows</string>
+    <string name="sidebar_summary">Edge dock for floating windows</string>
 
     <!-- ReVanced (YouTube & YouTube Music rootless bind-mount) -->
     <string name="revanced_title" translatable="false">ReVanced</string>
-    <string name="revanced_home_summary">Rootless patched YouTube &amp; YouTube Music</string>
+    <string name="revanced_home_summary">Patched YouTube, no root</string>
     <string name="revanced_subtitle">System-level rootless patches for YouTube and YouTube Music</string>
     <string name="revanced_hero_title" translatable="false">YouTube &amp; YT Music ReVanced</string>
     <string name="revanced_hero_active">Patched APKs are bind-mounted automatically at boot</string>
@@ -835,7 +835,7 @@
 
     <!-- Back arrow style studio -->
     <string name="back_arrow_title">Back arrow</string>
-    <string name="back_arrow_home_summary">16 gesture back indicator styles &amp; custom colors</string>
+    <string name="back_arrow_home_summary">16 gesture styles and colors</string>
     <string name="back_arrow_left_edge">Left edge</string>
     <string name="back_arrow_right_edge">Right edge</string>
     <string name="back_arrow_slow">Slow</string>
@@ -1062,14 +1062,14 @@
 
     <!-- ZeroOne Lock Studio -->
     <string name="lock_studio_title">Lock Studio</string>
-    <string name="lock_studio_home_summary">Clock Maker, AGSL glass/metal shaders, AI 3D Depth &amp; parallax</string>
+    <string name="lock_studio_home_summary">Clock Maker, shaders, 3D depth</string>
     <string name="lock_studio_enable_title">Enable Lock Studio</string>
     <string name="lock_studio_enable_summary">Replace default lockscreen clock with your custom design &amp; depth layer</string>
 
     <!-- Auto-Brightness Curve Studio -->
     <string name="abc_title">Auto-Brightness Curve</string>
     <string name="abc_subtitle">Fine-tune how screen brightness responds to ambient light</string>
-    <string name="abc_home_summary">Custom lux-to-nits curve editor with live light sensor</string>
+    <string name="abc_home_summary">Your own brightness curve</string>
     <string name="abc_unsupported_device">This device does not expose a nits-based auto-brightness spline curve.</string>
     <string name="abc_sensor_waiting">Reading light sensor…</string>
     <string name="abc_auto_enable_title">Adaptive brightness</string>
@@ -1101,7 +1101,7 @@
     <!-- Haptics Strength Studio -->
     <string name="haptics_studio_title">Haptics Strength</string>
     <string name="haptics_studio_subtitle">Granular per-category vibration tuning with live test pad</string>
-    <string name="haptics_studio_home_summary">Fine-grained 0–150% haptic control for touch, keyboard, calls &amp; alerts</string>
+    <string name="haptics_studio_home_summary">Touch, keys, calls and alarms</string>
     <string name="haptics_unsupported">No vibration motor detected on this device.</string>
     <string name="haptics_master_title">Use vibration &amp; haptics</string>
     <string name="haptics_master_summary">Master switch for all tactile feedback and alerts</string>
@@ -1134,7 +1134,7 @@
     <!-- Recents Corner Style Studio -->
     <string name="recents_style_title">Recents card corners</string>
     <string name="recents_style_subtitle">Choose iOS, HyperOS, One UI, or custom corner curvature</string>
-    <string name="recents_style_home_summary">iOS, HyperOS, One UI, Pixel, or custom app card corners</string>
+    <string name="recents_style_home_summary">Presets or your own radius</string>
     <string name="recents_style_presets_title">Corner style presets</string>
     <string name="recents_style_custom_slider_title">Custom corner radius</string>
     <string name="recents_style_custom_slider_desc">Drag for exact visual corner radius on Recents app cards (switches to Custom automatically).</string>
@@ -1162,7 +1162,7 @@
     <!-- ZeroOne Profile Backup & Share -->
     <string name="profile_backup_title">Profile backup &amp; share</string>
     <string name="profile_backup_subtitle">Export, import, and share your ZeroOne Hub setup (.zoprofile)</string>
-    <string name="profile_backup_home_summary">Backup or share your complete Hub setup as a .zoprofile file</string>
+    <string name="profile_backup_home_summary">Save or restore every choice</string>
     <string name="profile_hero_title">Portable ZeroOne setups</string>
     <string name="profile_hero_subtitle">Save your full UI, display, haptic, and animation configuration before a clean flash or share it with the community.</string>
     <string name="profile_export_title">Export &amp; share profile</string>
@@ -1197,7 +1197,7 @@
     <!-- Per-App Network Firewall & Ghost Mode -->
 
     <!-- Clipboard Privacy Guard -->
-    <string name="clip_guard_home_summary">Auto-clear OTPs/passwords and block per-app clipboard reads</string>
+    <string name="clip_guard_home_summary">Clears codes, blocks reads</string>
     <string name="clip_timeout_30s">30 sec</string>
     <string name="clip_timeout_60s">60 sec</string>
     <string name="clip_timeout_3m">3 min</string>
@@ -1224,7 +1224,7 @@
     <!-- Smart Notification Cooldown & Promo Filter -->
     <string name="nfilter_title">Smart cooldown &amp; Promo filter</string>
     <string name="nfilter_subtitle">Silence notification bursts and promo keywords automatically</string>
-    <string name="nfilter_home_summary">Anti-spam cooldown timer and promo keyword mute filter</string>
+    <string name="nfilter_home_summary">Mutes repeats and promotions</string>
     <string name="nfilter_cd_short">Cooldown</string>
     <string name="nfilter_kw_chip">%1$d keywords</string>
     <string name="nfilter_hero_title">Calm, clutter-free alerts</string>
@@ -1246,7 +1246,7 @@
     <!-- Charging History -->
     <string name="ch_title">Charging History</string>
     <string name="ch_subtitle">Track power delivery, battery temperature, and duration across recent charges</string>
-    <string name="ch_home_summary">Power delivery, battery temperature curves, and session logs</string>
+    <string name="ch_home_summary">Power, temperature, duration</string>
     <string name="ch_today">Today</string>
     <string name="ch_yesterday">Yesterday</string>
     <string name="ch_chip_charging_now">Charging now</string>
@@ -1317,7 +1317,7 @@
     <!-- 1. Idle Drain & Deep Sleep Monitor -->
     <string name="idle_title">Idle Drain &amp; Deep Sleep</string>
     <string name="idle_subtitle">Monitor screen-off battery drain, overnight deep sleep ratio, and wake time</string>
-    <string name="idle_home_summary">Overnight drain %/hr, deep sleep ratio, and screen-off awake analytics</string>
+    <string name="idle_home_summary">Drain with the screen off</string>
     <string name="idle_chip_session">Idle session</string>
     <string name="idle_chip_since_boot">Since boot</string>
     <string name="idle_chip_boot_sleep">Boot deep sleep: %1$d%%</string>
@@ -1338,7 +1338,7 @@
     <!-- 2. Sleep Mode -->
     <string name="sleep_title">Sleep Mode</string>
     <string name="sleep_subtitle">Automatically save battery overnight and restore your radios when you wake</string>
-    <string name="sleep_home_summary">Scheduled deep-idle power saver with automatic radio &amp; AOD restore</string>
+    <string name="sleep_home_summary">Quiet hours that save power</string>
     <string name="sleep_tile_active">Active</string>
     <string name="sleep_tile_armed">Armed</string>
     <string name="sleep_hero_title">Overnight Battery Shield</string>
@@ -1359,7 +1359,7 @@
     <!-- 3. Smart 5G -->
     <string name="s5g_title">Smart 5G</string>
     <string name="s5g_subtitle">Automatically drop to 4G/LTE when screen is off or battery runs low</string>
-    <string name="s5g_home_summary">Save standby battery by downshifting 5G to 4G on idle or low battery</string>
+    <string name="s5g_home_summary">Uses 5G only when it helps</string>
     <string name="s5g_status_4g">4G saver active</string>
     <string name="s5g_status_active">Monitoring</string>
     <string name="s5g_hero_title">Intelligent 5G Power Saving</string>
@@ -1373,7 +1373,7 @@
     <!-- 4. Hotspot Guard -->
     <string name="hs_title">Hotspot Guard</string>
     <string name="hs_subtitle">Protect your data plan with per-session limits and automatic idle turn-off</string>
-    <string name="hs_home_summary">Hotspot data cap, idle auto-off, and connected client monitor</string>
+    <string name="hs_home_summary">Limits and connected devices</string>
     <string name="hs_status_active">Hotspot active</string>
     <string name="hs_status_standby">Standby</string>
     <string name="hs_hero_title">Live Tethering Guard</string>
@@ -1390,7 +1390,7 @@
     <!-- 6. ZeroFreeze -->
     <string name="freeze_title">ZeroFreeze</string>
     <string name="freeze_subtitle">Auto-hibernate power-hungry apps when the screen turns off — no root needed</string>
-    <string name="freeze_home_summary">Auto-freeze chosen background apps on screen off or 1-tap QS tile</string>
+    <string name="freeze_home_summary">Freezes apps when the screen turns off</string>
     <string name="freeze_tile_count">%1$d apps</string>
     <string name="freeze_tile_triggered">Froze %1$d apps</string>
     <string name="freeze_tile_empty">Select apps</string>
@@ -1411,7 +1411,7 @@
     <!-- 10. Notification Vault -->
     <string name="nvault_title">Notification Vault</string>
     <string name="nvault_subtitle">Searchable local archive of notifications and retracted/deleted messages</string>
-    <string name="nvault_home_summary">Recover dismissed notifications and deleted chat messages locally</string>
+    <string name="nvault_home_summary">Dismissed and deleted messages</string>
     <string name="nvault_count_chip">%1$d saved · %2$d deleted</string>
     <string name="nvault_hero_title">Local Message &amp; Alert Archive</string>
     <string name="nvault_keep_days">Keep %1$d days</string>
@@ -1426,7 +1426,7 @@
     <!-- 11. Smart Clipboard History -->
     <string name="clip_hist_title">Clipboard History</string>
     <string name="clip_hist_subtitle">Quick-paste recent clips and pinned templates while skipping passwords &amp; OTPs</string>
-    <string name="clip_hist_home_summary">Local clip history, pinned text templates, and Quick Paste QS tile</string>
+    <string name="clip_hist_home_summary">Pinned texts and Quick Paste tile</string>
     <string name="clip_hist_tile_label">Quick Paste</string>
     <string name="clip_hist_tile_sub_on">Open vault</string>
     <string name="clip_hist_count_chip">%1$d clips saved</string>
@@ -1442,7 +1442,7 @@
     <!-- 12. Privacy Radar -->
     <string name="pradar_title">Privacy Radar</string>
     <string name="pradar_subtitle">24-hour timeline of camera, mic, location, clipboard, contacts, and SMS access</string>
-    <string name="pradar_home_summary">See which apps accessed sensitive sensors &amp; revoke with 1 tap</string>
+    <string name="pradar_home_summary">Who used camera, mic and location</string>
     <string name="pradar_count_chip">%1$d accesses (24h)</string>
     <string name="pradar_hero_title">24-Hour Permission Radar</string>
     <string name="pradar_hero_body">Live audit from Android AppOps showing recent sensitive permission accesses across your apps with instant 1-tap restriction.</string>
@@ -1458,12 +1458,12 @@
     <string name="pradar_blocked">Blocked</string>
 
     <!-- Security & Privacy Guard Studio -->
-    <string name="sec_studio_home_summary">Power-off lock, USB guard, Private DNS switcher, Wakelock Blocker, Sandbox &amp; VPN bypass</string>
+    <string name="sec_studio_home_summary">Power-off lock, USB guard, DNS</string>
     <string name="sec_dns_title">Private DNS</string>
     <string name="sec_dns_auto">Auto</string>
 
     <!-- Display & AOD Studio -->
-    <string name="daod_home_summary">AOD schedules, Extra Dim, Battery Bar / Punch-Hole Ring, Smart Pixels &amp; Cutout lock</string>
+    <string name="daod_home_summary">Always-on schedule, Extra Dim, Smart Pixels</string>
     <string name="daod_sp_title">Smart Pixels</string>
 
     <!-- Sound & Call Studio -->
@@ -1509,7 +1509,7 @@
     <!-- QS Studio v2 (Pinned Preview + 4 Tabs) -->
 
     <!-- Battery Icon Style Studio -->
-    <string name="bat_studio_home_summary">iOS, HyperOS, One UI, Prism, Segmented, Gauge, Squircle &amp; more</string>
+    <string name="bat_studio_home_summary">Shape and percentage</string>
     <string name="bat_sim_charging">Charging</string>
     <string name="bat_style_default">Default</string>
     <string name="bat_style_ios">iOS capsule</string>
@@ -1766,7 +1766,7 @@
     <string name="sys2_sound">Sound and controls</string>
     <string name="sys2_apps">Apps and network</string>
     <string name="sys2_phone">Phone</string>
-    <string name="priv2_rules_sub">Firewall, sensors, autostart, refresh rate and more for one app</string>
+    <string name="priv2_rules_sub">Firewall, sensors, autostart, refresh rate</string>
     <string name="clip2_title">Clipboard</string>
     <string name="clip2_after">Clear copied text after</string>
     <string name="clip2_apps_sub">Block reading for single apps</string>
@@ -2312,7 +2312,7 @@
 
     <!-- Ad blocking -->
     <string name="ab_title">Ad blocking</string>
-    <string name="ab_home_summary">Ads and trackers in every app, without a VPN</string>
+    <string name="ab_home_summary">Ads and trackers in every app</string>
     <string name="ab_subtitle">Ads and trackers on the whole phone. No VPN, and no other company in between.</string>
     <string name="ab_paused">Paused</string>
     <string name="ab_paused_until">Paused until %1$s</string>
@@ -2437,4 +2437,32 @@
     <string name="root_error_no_lock">Set a PIN, pattern or password for the screen first. Without one anybody could turn on root.</string>
     <string name="root_error_other">The system did not answer. Try again after a restart.</string>
     <string name="about_root">The root behind the root switch</string>
+
+    <!-- The first page and the tabs -->
+    <string name="hub_stage_title">Tap a part of the phone to change it</string>
+    <string name="hub_scene_panels">Panels</string>
+    <string name="hub_scene_home">Home screen</string>
+    <string name="hub_on_lock">On the lock screen</string>
+    <string name="hub_on_panels">In the panels</string>
+    <string name="hub_on_home">On the home screen</string>
+    <string name="hub_style_title">Style of Settings and ZeroOne apps</string>
+    <string name="hub_style_note">Only the look changes. Every menu stays where it is.</string>
+    <string name="hub_background">Running in the background</string>
+    <string name="hub_save_failed">Could not save. It is back to how it was.</string>
+    <string name="hub_look_text">Everything you can see on the phone.</string>
+    <string name="hub_privacy_text">What apps may see, send and do.</string>
+    <string name="hub_system_text">How the phone runs and feels.</string>
+    <string name="hub_motion">Motion</string>
+    <string name="hub_clip_notif">Clipboard and notifications</string>
+    <string name="hub_network">Network</string>
+    <string name="hub_qs_text">Style, tiles, header and motion</string>
+    <string name="hub_island_text">Theme, events and gestures</string>
+    <string name="hub_anim_text">Opening and closing apps, screen on and off</string>
+    <string name="hub_integrity_text">For banking apps and Google Pay</string>
+    <string name="hub_dcolor_text">Color profile and paper look</string>
+    <string name="hub_sound_text">Call recording, volume steps, headphones</string>
+    <string name="hub_gesture_text">Screenshots, torch, double tap</string>
+    <string name="hub_care_text">Storage, memory and alerts</string>
+    <string name="hub_boot_text">What plays at start</string>
+    <string name="hub_root_text">Only for apps you pick</string>
 </resources>

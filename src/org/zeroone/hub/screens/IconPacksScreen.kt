@@ -87,15 +87,17 @@ import org.zeroone.hub.data.IconApplyScope
 import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.IconPackOption
 import org.zeroone.hub.data.IconPackSource
-import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.data.StoreCatalogResult
 import org.zeroone.hub.data.StoreInstallResult
 import org.zeroone.hub.data.StoreThemeItem
 import org.zeroone.hub.data.ThemeStoreRepository
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
+import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.CookieIconBadge
 import org.zeroone.support.expressive.ExpressiveChip
 import org.zeroone.support.expressive.ExpressiveTone
@@ -299,16 +301,14 @@ fun IconPacksScreen(onBack: () -> Unit) {
         title = stringResource(R.string.icon_packs_title),
         subtitle = stringResource(R.string.icon_packs_subtitle),
         onBack = onBack,
-    ) {
-        // 1. Live Status Bar + System Active Preview Hero
-        item(key = "icon_packs_hero") {
+        hero = {
             ActiveStatusBarHeroCard(
                 summary = activeSummary,
                 busy = busyId != null,
                 onResetAll = ::resetAll,
             )
-        }
-
+        },
+    ) {
         // Colored (app) notification icons in the status bar, like HyperOS
         item(key = "icon_packs_colored_notif") {
             SettingSwitch(
@@ -326,7 +326,7 @@ fun IconPacksScreen(onBack: () -> Unit) {
             val colors = MaterialTheme.colorScheme
             Surface(
                 shape = CircleShape,
-                color = colors.surfaceContainerHigh,
+                color = rememberHubSerenePalette().card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
@@ -368,7 +368,7 @@ fun IconPacksScreen(onBack: () -> Unit) {
                 // Section A: 5 Built-in ZeroOne Status Bar Icon Packs
                 if (zeroOnePacks.isNotEmpty()) {
                     item(key = "zeroone_builtin_section") {
-                        ConnectedGroup(label = stringResource(R.string.theme_store_section_zeroone_statusbar)) {
+                        HubGroup(title = stringResource(R.string.theme_store_section_zeroone_statusbar)) {
                             PackGrid(
                                 packs = zeroOnePacks,
                                 busyId = busyId,
@@ -382,7 +382,7 @@ fun IconPacksScreen(onBack: () -> Unit) {
                 // Section B: Downloaded Store Packs (if any)
                 if (storeInstalledPacks.isNotEmpty()) {
                     item(key = "store_installed_section") {
-                        ConnectedGroup(label = stringResource(R.string.theme_store_section_downloaded, storeInstalledPacks.size)) {
+                        HubGroup(title = stringResource(R.string.theme_store_section_downloaded, storeInstalledPacks.size)) {
                             PackGrid(
                                 packs = storeInstalledPacks,
                                 busyId = busyId,
@@ -397,7 +397,7 @@ fun IconPacksScreen(onBack: () -> Unit) {
                 // Section C: Built-in ROM System Icon Packs (17 RRO families)
                 if (rroPacks.isNotEmpty()) {
                     item(key = "rro_packs_section") {
-                        ConnectedGroup(label = stringResource(R.string.icon_packs_section_gallery, rroPacks.size)) {
+                        HubGroup(title = stringResource(R.string.icon_packs_section_gallery, rroPacks.size)) {
                             PackGrid(
                                 packs = rroPacks,
                                 busyId = busyId,
@@ -446,8 +446,8 @@ fun IconPacksScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         listOf(
                             STORE_FILTER_ALL to R.string.theme_store_filter_all,
@@ -456,22 +456,13 @@ fun IconPacksScreen(onBack: () -> Unit) {
                             STORE_FILTER_INSTALLED to R.string.theme_store_filter_installed,
                         ).forEach { (id, labelRes) ->
                             val selected = storeFilter == id
-                            Surface(
+                            HubChip(
+                                label = stringResource(labelRes),
+                                selected = selected,
                                 onClick = {
-                                    haptic(Haptic.CLICK)
                                     storeFilter = id
                                 },
-                                shape = CircleShape,
-                                color = if (selected) colors.primary else colors.surfaceContainerHigh,
-                            ) {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -487,7 +478,7 @@ fun IconPacksScreen(onBack: () -> Unit) {
                 item(key = "store_error") {
                     Surface(
                         shape = RoundedCornerShape(26.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = rememberHubSerenePalette().card,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -749,9 +740,9 @@ private fun PackGrid(
     onSelect: (IconPackOption) -> Unit,
     onUninstall: ((IconPackOption) -> Unit)? = null,
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
         val columns = if (maxWidth >= 600.dp) 3 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             packs.chunked(columns).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -799,7 +790,7 @@ private fun IconPackGalleryCard(
         enabled = enabled,
         interactionSource = interactionSource,
         shape = shape,
-        color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+        color = if (selected) colors.primaryContainer else rememberHubSerenePalette().well,
         border = if (selected) BorderStroke(2.dp, colors.primary) else null,
         modifier = modifier.graphicsLayer {
             scaleX = scale
@@ -920,7 +911,7 @@ private fun StoreCatalogCard(
 
     Surface(
         shape = RoundedCornerShape(26.dp),
-        color = colors.surfaceContainerHigh,
+        color = rememberHubSerenePalette().card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(

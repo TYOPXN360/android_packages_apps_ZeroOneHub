@@ -42,6 +42,7 @@ import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSereneWellRow
 import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.expressive.FieldText
 
 private data class Credit(val name: String, val what: String)
 
@@ -84,9 +85,10 @@ fun AboutScreen(
     val middleStatValue = maintainer.ifBlank { Build.VERSION.RELEASE }
     val middleStatLabel = if (maintainer.isNotBlank()) stringResource(R.string.about_maintainer) else "Android"
 
-    HubPage(title = "", onBack = onBack, showLargeTitle = false) {
-        // 1. Serene Silk-Wave '0ne' Wordmark Hero + 3 Frosted Glass Stat Tiles
-        item(key = "about_hero") {
+    HubPage(
+        title = stringResource(R.string.home_about_changelog_title),
+        onBack = onBack,
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Column(
                     modifier = Modifier
@@ -121,11 +123,7 @@ fun AboutScreen(
                         color = serene.heroOnContent,
                     )
                     Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = stringResource(R.string.hub_about_version_line, version, Build.VERSION.RELEASE),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = serene.heroOnContent.copy(alpha = 0.72f),
-                    )
+                    FieldText(stringResource(R.string.hub_about_version_line, version, Build.VERSION.RELEASE))
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -154,14 +152,15 @@ fun AboutScreen(
                     )
                 }
             }
-        }
-
+        },
+    ) {
         // 2. Release notes / Changelog
         item(key = "about_changelog") {
             HubSereneSectionCard(
                 title = stringResource(R.string.about_changelog_section),
                 icon = Icons.Rounded.NewReleases,
                 serene = serene,
+                rows = true,
             ) {
                 HubSereneWellRow(
                     title = stringResource(R.string.changelog_title),
@@ -179,34 +178,33 @@ fun AboutScreen(
                 title = stringResource(R.string.about_this_build),
                 icon = Icons.Rounded.Code,
                 serene = serene,
+                rows = true,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    HubSereneWellRow(
-                        title = stringResource(R.string.about_version),
-                        summary = HubSettings.displayVersion(context),
-                        icon = null,
-                        serene = serene,
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.about_device),
-                        summary = HubSettings.device(),
-                        icon = null,
-                        serene = serene,
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.about_base),
-                        summary = stringResource(R.string.about_base_value),
-                        icon = null,
-                        serene = serene,
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.about_build),
-                        summary = HubSettings.buildVersion(),
-                        icon = null,
-                        monoSummary = true,
-                        serene = serene,
-                    )
-                }
+                HubSereneWellRow(
+                    title = stringResource(R.string.about_version),
+                    summary = HubSettings.displayVersion(context),
+                    icon = null,
+                    serene = serene,
+                )
+                HubSereneWellRow(
+                    title = stringResource(R.string.about_device),
+                    summary = HubSettings.device(),
+                    icon = null,
+                    serene = serene,
+                )
+                HubSereneWellRow(
+                    title = stringResource(R.string.about_base),
+                    summary = stringResource(R.string.about_base_value),
+                    icon = null,
+                    serene = serene,
+                )
+                HubSereneWellRow(
+                    title = stringResource(R.string.about_build),
+                    summary = HubSettings.buildVersion(),
+                    icon = null,
+                    monoSummary = true,
+                    serene = serene,
+                )
             }
         }
 
@@ -217,16 +215,15 @@ fun AboutScreen(
                 icon = Icons.Rounded.Favorite,
                 badge = CREDITS.size.toString(),
                 serene = serene,
+                rows = true,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    CREDITS.forEach { credit ->
-                        HubSereneWellRow(
-                            title = credit.name,
-                            summary = credit.what,
-                            icon = null,
-                            serene = serene,
-                        )
-                    }
+                CREDITS.forEach { credit ->
+                    HubSereneWellRow(
+                        title = credit.name,
+                        summary = credit.what,
+                        icon = null,
+                        serene = serene,
+                    )
                 }
             }
         }

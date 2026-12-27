@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,11 +36,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,9 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import lineageos.providers.LineageSettings
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
@@ -71,7 +66,7 @@ import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 
-private const val KEY_VOLUME_PANEL_STYLE = "zeroone_volume_panel_style"
+internal const val KEY_VOLUME_PANEL_STYLE = "zeroone_volume_panel_style"
 
 private data class VolumeStyleOption(
     val id: Int,
@@ -95,6 +90,9 @@ private val StageGradient = Brush.linearGradient(
         Color(0xFF1F3894),
     ),
 )
+
+@StringRes
+internal fun volumeStyleTitle(id: Int): Int = VOLUME_STYLES.firstOrNull { it.id == id }?.title ?: R.string.vol_style_stock
 
 @Composable
 fun VolumePanelStyleScreen(onBack: () -> Unit) {
@@ -134,9 +132,10 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
 
     val activeOption = VOLUME_STYLES.firstOrNull { it.id == selectedStyle } ?: VOLUME_STYLES.first()
 
-    HubPage(title = stringResource(R.string.vol_style_title), onBack = onBack) {
-        // 1. Large Hero Visual Stage (matches Screenshot 2)
-        item(key = "vol_hero") {
+    HubPage(
+        title = stringResource(R.string.vol_style_title),
+        onBack = onBack,
+        hero = {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -153,11 +152,11 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
                     },
                     label = "vol_hero_style",
                 ) { styleId ->
-                    VolumeStyleGlyph(styleId = styleId, large = true)
+                    VolumeStyleGlyph(styleId = styleId, scale = 1f)
                 }
             }
-        }
-
+        },
+    ) {
         // 2. Horizontal Selectable Style Gallery Row
         item(key = "vol_gallery") {
             LazyRow(
@@ -194,7 +193,7 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
-                            VolumeStyleGlyph(styleId = opt.id, large = false)
+                            VolumeStyleGlyph(styleId = opt.id, scale = 0.42f)
                         }
                         Text(
                             text = stringResource(opt.title),
@@ -216,27 +215,13 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
 
         // 3. Active Style Summary Card
         item(key = "vol_summary") {
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.vol_style_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "${stringResource(activeOption.title)} — ${stringResource(activeOption.summary)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Text(stringResource(activeOption.title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = stringResource(activeOption.summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
@@ -260,7 +245,6 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
                         }
                     },
                 )
-                Spacer(Modifier.height(4.dp))
                 SettingSwitch(
                     title = stringResource(R.string.vol_style_left_title),
                     subtitle = stringResource(R.string.vol_style_left_summary),
@@ -312,8 +296,7 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun VolumeStyleGlyph(styleId: Int, large: Boolean) {
-    val scale = if (large) 1f else 0.42f
+internal fun VolumeStyleGlyph(styleId: Int, scale: Float) {
     when (styleId) {
         0 -> StockGlyph(scale)
         1 -> ExpandableGlyph(scale)

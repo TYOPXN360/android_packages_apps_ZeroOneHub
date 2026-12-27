@@ -85,6 +85,7 @@ import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.hub.ui.rememberHubSerenePalette
 
 internal const val KEY_BACK_ARROW_STYLE = "zeroone_back_arrow_style"
 internal const val KEY_BACK_ARROW_COLOR_MODE = "zeroone_back_arrow_color_mode"
@@ -313,9 +314,10 @@ fun BackArrowStyleScreen(onBack: () -> Unit) {
         }
     }
 
-    HubPage(title = stringResource(R.string.back_arrow_title), onBack = onBack) {
-        // 1. Live Interactive Preview Stage
-        item(key = "back_arrow_hero") {
+    HubPage(
+        title = stringResource(R.string.back_arrow_title),
+        onBack = onBack,
+        hero = {
             BackArrowLiveStage(
                 style = activeStyle,
                 palette = palette,
@@ -323,8 +325,8 @@ fun BackArrowStyleScreen(onBack: () -> Unit) {
                 progress = previewProgress,
                 isActive = previewActive,
             )
-        }
-
+        },
+    ) {
         // 2. Stage Preview Controls
         item(key = "back_arrow_stage_controls") {
             FlowRow(
@@ -428,8 +430,8 @@ fun BackArrowStyleScreen(onBack: () -> Unit) {
         // 5. Color Studio Card
         item(key = "back_arrow_color_studio") {
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(28.dp),
+                color = rememberHubSerenePalette().card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -557,8 +559,8 @@ fun BackArrowStyleScreen(onBack: () -> Unit) {
         // 6. Live Hint & Reset Footer
         item(key = "back_arrow_footer") {
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(28.dp),
+                color = rememberHubSerenePalette().card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(

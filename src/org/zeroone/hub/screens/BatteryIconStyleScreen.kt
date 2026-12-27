@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +70,7 @@ import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.expressive.ZeroOneSlider
 
 /** The values of STATUS_BAR_BATTERY_STYLE, best first. */
 private val BATTERY_STYLES = listOf(
@@ -121,8 +121,10 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
     var level by remember { mutableIntStateOf(72) }
     var state by remember { mutableStateOf(PreviewState.NORMAL) }
 
-    HubPage(title = stringResource(R.string.bat2_title), onBack = onBack) {
-        item(key = "bat_preview") {
+    HubPage(
+        title = stringResource(R.string.bat2_title),
+        onBack = onBack,
+        hero = {
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = Color(0xFF1C2A31),
@@ -154,7 +156,7 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
                         }
                     }
                     val levelName = stringResource(R.string.bat2_level)
-                    Slider(
+                    ZeroOneSlider(
                         value = level.toFloat(),
                         onValueChange = { level = it.roundToInt() },
                         valueRange = 1f..100f,
@@ -162,7 +164,7 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            stringResource(styleTitle(style)),
+                            stringResource(batteryStyleTitle(style)),
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.weight(1f),
                         )
@@ -170,7 +172,8 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
                     }
                 }
             }
-        }
+        },
+    ) {
         item(key = "bat_gallery") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BATTERY_STYLES.chunked(3).forEach { row ->
@@ -253,7 +256,7 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
     }
 }
 
-private fun styleTitle(style: Int) =
+internal fun batteryStyleTitle(style: Int) =
     BATTERY_STYLES.firstOrNull { it.first == style }?.second ?: R.string.bat_style_default
 
 /** Draws the icon as the status bar does, enlarged, so text and strokes keep their proportions. */
@@ -269,7 +272,7 @@ private fun Modifier.scaled(factor: Float) = layout { measurable, constraints ->
 }
 
 @Composable
-private fun BatteryPreviewIcon(
+internal fun BatteryPreviewIcon(
     styleId: Int,
     level: Int,
     showInside: Boolean,

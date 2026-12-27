@@ -87,6 +87,7 @@ import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.hub.ui.squishable
 import org.zeroone.support.expressive.LocalAnimationsEnabled
 
@@ -345,8 +346,8 @@ private fun BootBackgroundSelectorCard(
         HubSettings.BOOTANIM_THEME_LIGHT to R.string.bootanim_bg_light,
     )
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = colors.surfaceContainerLow,
+        shape = RoundedCornerShape(28.dp),
+        color = rememberHubSerenePalette().card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -362,7 +363,7 @@ private fun BootBackgroundSelectorCard(
             )
             Surface(
                 shape = CircleShape,
-                color = colors.surfaceContainerHigh,
+                color = rememberHubSerenePalette().well,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
@@ -411,8 +412,8 @@ private fun CustomBootZipCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = colors.surfaceContainerLow,
+        shape = RoundedCornerShape(28.dp),
+        color = rememberHubSerenePalette().card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(

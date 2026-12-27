@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,12 +68,14 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
-import org.zeroone.support.expressive.ExpressiveSwitch
-import org.zeroone.support.expressive.connectedItemShape
+import org.zeroone.support.expressive.ZeroOneSlider
 
 private val TIMEOUT_OPTIONS = listOf(
     2000 to "2s",
@@ -286,115 +288,46 @@ fun HeadsUpScreen(onBack: () -> Unit) {
 
         // 1. Core Switches
         item(key = "headsup_core") {
-            ConnectedGroup(label = stringResource(R.string.headsup_section_general)) {
-                Surface(
-                    shape = connectedItemShape(0, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.headsup_enable_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.headsup_enable_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
+            HubGroup(title = stringResource(R.string.headsup_section_general)) {
+                HubToggleRow(
+                    title = stringResource(R.string.headsup_enable_title),
+                    summary = stringResource(R.string.headsup_enable_summary),
+                    checked = enabled,
+                    onChange = { v ->
+                        enabled = v
+                        runCatching {
+                            Settings.Global.putInt(
+                                cr,
+                                Settings.Global.HEADS_UP_NOTIFICATIONS_ENABLED,
+                                if (v) 1 else 0,
                             )
                         }
-                        ExpressiveSwitch(
-                            checked = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                enabled = v
-                                runCatching {
-                                    Settings.Global.putInt(
-                                        cr,
-                                        Settings.Global.HEADS_UP_NOTIFICATIONS_ENABLED,
-                                        if (v) 1 else 0,
-                                    )
-                                }
-                            },
-                        )
-                    }
-                }
-                Surface(
-                    shape = connectedItemShape(1, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.headsup_less_boring_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.headsup_less_boring_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
+                    },
+                )
+                HubToggleRow(
+                    title = stringResource(R.string.headsup_less_boring_title),
+                    summary = stringResource(R.string.headsup_less_boring_summary),
+                    checked = lessBoring,
+                    enabled = enabled,
+                    onChange = { v ->
+                        lessBoring = v
+                        runCatching {
+                            Settings.System.putInt(cr, Settings.System.LESS_BORING_HEADS_UP, if (v) 1 else 0)
                         }
-                        ExpressiveSwitch(
-                            checked = lessBoring,
-                            enabled = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                lessBoring = v
-                                runCatching {
-                                    Settings.System.putInt(cr, Settings.System.LESS_BORING_HEADS_UP, if (v) 1 else 0)
-                                }
-                            },
-                        )
-                    }
-                }
-                Surface(
-                    shape = connectedItemShape(2, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.headsup_compact_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.headsup_compact_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
+                    },
+                )
+                HubToggleRow(
+                    title = stringResource(R.string.headsup_compact_title),
+                    summary = stringResource(R.string.headsup_compact_summary),
+                    checked = compactHeadsUp,
+                    enabled = enabled,
+                    onChange = { v ->
+                        compactHeadsUp = v
+                        runCatching {
+                            SystemProperties.set(PROP_COMPACT_HEADS_UP, if (v) "true" else "false")
                         }
-                        ExpressiveSwitch(
-                            checked = compactHeadsUp,
-                            enabled = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                compactHeadsUp = v
-                                runCatching {
-                                    SystemProperties.set(PROP_COMPACT_HEADS_UP, if (v) "true" else "false")
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                )
             }
         }
 
@@ -407,145 +340,72 @@ fun HeadsUpScreen(onBack: () -> Unit) {
                     headsUpBlurOpacity != DEFAULT_OPACITY ||
                     headsUpCornerRadius != DEFAULT_CORNER_RADIUS_DP
 
-            ConnectedGroup(label = stringResource(R.string.headsup_section_appearance)) {
-                Surface(
-                    shape = connectedItemShape(0, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled && globalBlursEnabled) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.headsup_blur_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (globalBlursEnabled) R.string.headsup_blur_summary
-                                    else R.string.headsup_blur_global_off,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
+            HubGroup(title = stringResource(R.string.headsup_section_appearance)) {
+                HubToggleRow(
+                    title = stringResource(R.string.headsup_blur_title),
+                    summary = stringResource(
+                        if (globalBlursEnabled) R.string.headsup_blur_summary
+                        else R.string.headsup_blur_global_off,
+                    ),
+                    checked = headsUpBlur && globalBlursEnabled,
+                    enabled = enabled && globalBlursEnabled,
+                    onChange = { v ->
+                        headsUpBlur = v
+                        runCatching {
+                            Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR, if (v) 1 else 0)
+                        }
+                    },
+                )
+
+                HubSliderRow(
+                    title = stringResource(R.string.headsup_blur_intensity_title),
+                    valueText = "${headsUpBlurIntensity}%",
+                    value = headsUpBlurIntensity.toFloat(),
+                    range = 0f..200f,
+                    enabled = blurControlsEnabled,
+                    onFinished = {
+                        runCatching {
+                            Settings.System.putInt(
+                                cr,
+                                Settings.System.HEADS_UP_BLUR_INTENSITY,
+                                headsUpBlurIntensity,
                             )
                         }
-                        ExpressiveSwitch(
-                            checked = headsUpBlur && globalBlursEnabled,
-                            enabled = enabled && globalBlursEnabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                headsUpBlur = v
-                                runCatching {
-                                    Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR, if (v) 1 else 0)
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                    onChange = { raw ->
+                        headsUpBlurIntensity = ((raw / 5f).roundToInt() * 5).coerceIn(0, 200)
+                    },
+                )
 
-                Surface(
-                    shape = connectedItemShape(1, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (blurControlsEnabled) 1f else 0.48f),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.headsup_blur_intensity_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = "${headsUpBlurIntensity}%",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.primary,
-                            )
+                HubSliderRow(
+                    title = stringResource(R.string.headsup_blur_opacity_title),
+                    valueText = if (headsUpBlurOpacity < 0) {
+                        stringResource(R.string.headsup_default_label)
+                    } else {
+                        "${headsUpBlurOpacity}%"
+                    },
+                    value = (if (headsUpBlurOpacity < 0) DEFAULT_HEADSUP_OPACITY_UI else headsUpBlurOpacity).toFloat(),
+                    range = 0f..100f,
+                    enabled = blurControlsEnabled,
+                    onFinished = {
+                        if (headsUpBlurOpacity >= 0) {
+                            runCatching {
+                                Settings.System.putInt(
+                                    cr,
+                                    Settings.System.HEADS_UP_BLUR_OPACITY,
+                                    headsUpBlurOpacity,
+                                )
+                            }
                         }
-                        Slider(
-                            value = headsUpBlurIntensity.toFloat(),
-                            onValueChange = { raw ->
-                                headsUpBlurIntensity = ((raw / 5f).roundToInt() * 5).coerceIn(0, 200)
-                            },
-                            onValueChangeFinished = {
-                                runCatching {
-                                    Settings.System.putInt(
-                                        cr,
-                                        Settings.System.HEADS_UP_BLUR_INTENSITY,
-                                        headsUpBlurIntensity,
-                                    )
-                                }
-                            },
-                            valueRange = 0f..200f,
-                            enabled = blurControlsEnabled,
-                        )
-                    }
-                }
+                    },
+                    onChange = { raw ->
+                        headsUpBlurOpacity = ((raw / 5f).roundToInt() * 5).coerceIn(0, 100)
+                    },
+                )
 
                 Surface(
-                    shape = connectedItemShape(2, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (blurControlsEnabled) 1f else 0.48f),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.headsup_blur_opacity_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = if (headsUpBlurOpacity < 0) {
-                                    stringResource(R.string.headsup_default_label)
-                                } else {
-                                    "${headsUpBlurOpacity}%"
-                                },
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.primary,
-                            )
-                        }
-                        Slider(
-                            value = (if (headsUpBlurOpacity < 0) DEFAULT_HEADSUP_OPACITY_UI else headsUpBlurOpacity).toFloat(),
-                            onValueChange = { raw ->
-                                headsUpBlurOpacity = ((raw / 5f).roundToInt() * 5).coerceIn(0, 100)
-                            },
-                            onValueChangeFinished = {
-                                if (headsUpBlurOpacity >= 0) {
-                                    runCatching {
-                                        Settings.System.putInt(
-                                            cr,
-                                            Settings.System.HEADS_UP_BLUR_OPACITY,
-                                            headsUpBlurOpacity,
-                                        )
-                                    }
-                                }
-                            },
-                            valueRange = 0f..100f,
-                            enabled = blurControlsEnabled,
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = connectedItemShape(3, 4),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
                 ) {
                     Column(
@@ -614,7 +474,7 @@ fun HeadsUpScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
-                        Slider(
+                        ZeroOneSlider(
                             value = (if (headsUpCornerRadius < 0) DEFAULT_CORNER_RADIUS_UI else headsUpCornerRadius).toFloat(),
                             onValueChange = { raw ->
                                 headsUpCornerRadius = raw.roundToInt().coerceIn(0, MAX_CORNER_RADIUS_DP)
@@ -640,10 +500,10 @@ fun HeadsUpScreen(onBack: () -> Unit) {
 
         // 2. Timeout & Snooze
         item(key = "headsup_timing") {
-            ConnectedGroup(label = stringResource(R.string.headsup_section_timing)) {
+            HubGroup(title = stringResource(R.string.headsup_section_timing)) {
                 Surface(
-                    shape = connectedItemShape(0, 2),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
                 ) {
                     Column(
@@ -656,39 +516,30 @@ fun HeadsUpScreen(onBack: () -> Unit) {
                             color = colors.onSurface,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             TIMEOUT_OPTIONS.forEach { (ms, label) ->
                                 val selected = timeoutMs == ms
-                                Surface(
+                                HubChip(
+                                    label = label,
+                                    selected = selected,
                                     enabled = enabled,
                                     onClick = {
-                                        haptic(Haptic.CLICK)
                                         timeoutMs = ms
                                         runCatching {
                                             Settings.System.putInt(cr, Settings.System.HEADS_UP_TIMEOUT, ms)
                                         }
                                     },
-                                    shape = CircleShape,
-                                    color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    )
-                                }
+                                )
                             }
                         }
                     }
                 }
 
                 Surface(
-                    shape = connectedItemShape(1, 2),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
                 ) {
                     Column(
@@ -706,15 +557,16 @@ fun HeadsUpScreen(onBack: () -> Unit) {
                             color = colors.onSurfaceVariant,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             SNOOZE_OPTIONS.forEach { (ms, label) ->
                                 val selected = snoozeMs == ms
-                                Surface(
+                                HubChip(
+                                    label = if (ms == 0) stringResource(R.string.hu_snooze_off) else label,
+                                    selected = selected,
                                     enabled = enabled,
                                     onClick = {
-                                        haptic(Haptic.CLICK)
                                         snoozeMs = ms
                                         runCatching {
                                             Settings.System.putInt(
@@ -724,17 +576,7 @@ fun HeadsUpScreen(onBack: () -> Unit) {
                                             )
                                         }
                                     },
-                                    shape = CircleShape,
-                                    color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                                ) {
-                                    Text(
-                                        text = if (ms == 0) stringResource(R.string.hu_snooze_off) else label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    )
-                                }
+                                )
                             }
                         }
                     }
@@ -799,10 +641,10 @@ internal fun AppPackageFilterCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
-    ConnectedGroup(label = sectionLabel) {
+    HubGroup(title = sectionLabel) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = colors.surfaceContainerHigh,
+            shape = RoundedCornerShape(7.dp),
+            color = Color.Transparent,
             modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
         ) {
             Column(

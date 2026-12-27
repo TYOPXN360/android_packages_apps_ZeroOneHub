@@ -6,44 +6,35 @@
 package org.zeroone.hub.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,21 +44,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
-import org.zeroone.support.expressive.CookieIconBadge
-import org.zeroone.support.expressive.ExpressiveSectionLabel
-import org.zeroone.support.expressive.ExpressiveSwitch
-import org.zeroone.support.expressive.ExpressiveTone
 import org.zeroone.support.expressive.LocalAnimationsEnabled
-import org.zeroone.support.expressive.connectedItemShape
+import org.zeroone.support.expressive.LocalSegments
+import org.zeroone.support.expressive.Section
+import org.zeroone.support.expressive.SectionTitle
+import org.zeroone.support.expressive.ZeroOneBarButton
+import org.zeroone.support.expressive.ZeroOnePage
+import org.zeroone.support.expressive.ZeroOneRow
 import org.zeroone.support.expressive.expressiveSpring
 import org.zeroone.support.expressive.expressiveSquish
-import org.zeroone.support.expressive.rememberTonePair
+import org.zeroone.support.expressive.rememberGrounds
+import org.zeroone.support.expressive.rememberUndoable
+import org.zeroone.support.expressive.rowSummaryStyle
 
 // --- Re-exported feedback primitives from ZeroOneExpressiveUI --------------------------------
 
@@ -85,264 +80,81 @@ fun Modifier.squishable(enabled: Boolean = true, scaleDown: Float = 0.96f): Modi
 
 // --- Page chrome -----------------------------------------------------------------------------
 
-/** Circular tonal top-bar icon button matching ZeroOne Serene Editorial chrome. */
+/** A round button of the bar above a page. */
 @Composable
 fun HubTopBarCircleButton(
     icon: ImageVector,
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val serene = rememberHubSerenePalette()
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = if (serene.isDark) serene.well else serene.card,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier
-            .size(40.dp)
-            .squishable(scaleDown = 0.92f),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(19.dp),
-            )
-        }
-    }
-}
+) = ZeroOneBarButton(icon, contentDescription, modifier, onClick = onClick)
 
-/** Expressive Hub page: clean circular back arrow, optional eyebrow + large header + subtitle, and scrollable content. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * A page of the Hub: the bar with the way back, the field with what matters most on this page, then
+ * groups of rows. [hero] is what the field shows; without it, [subtitle].
+ */
 @Composable
 fun HubPage(
     title: String,
     onBack: (() -> Unit)?,
     subtitle: String? = null,
-    eyebrow: String? = null,
-    showLargeTitle: Boolean = true,
+    hero: (@Composable ColumnScope.() -> Unit)? = null,
+    heroFlush: Boolean = false,
     bottomContentPadding: Dp = 28.dp,
     listState: LazyListState = rememberLazyListState(),
     actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
-) {
-    val serene = rememberHubSerenePalette()
-    val background = serene.canvas
-    Scaffold(
-        containerColor = background,
-        topBar = {
-            TopAppBar(
-                title = {
-                    if (!showLargeTitle && title.isNotBlank()) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
-                navigationIcon = {
-                    if (onBack != null) {
-                        Box(modifier = Modifier.padding(start = 12.dp)) {
-                            HubTopBarCircleButton(
-                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.navigate_up),
-                                onClick = onBack,
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    Row(
-                        modifier = Modifier.padding(end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        content = actions,
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = background,
-                    scrolledContainerColor = background,
-                ),
-            )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 4.dp,
-                bottom = padding.calculateBottomPadding() + bottomContentPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (showLargeTitle && title.isNotBlank()) {
-                item(key = "__header__") {
-                    Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
-                        if (!eyebrow.isNullOrBlank()) {
-                            Text(
-                                text = eyebrow.uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                        }
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (!subtitle.isNullOrBlank()) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-            content()
-        }
-    }
-}
+) = ZeroOnePage(
+    title = title,
+    onBack = onBack,
+    backLabel = stringResource(R.string.navigate_up),
+    subtitle = subtitle,
+    hero = hero,
+    heroFlush = heroFlush,
+    bottomPadding = bottomContentPadding,
+    listState = listState,
+    actions = actions,
+    content = content,
+)
 
-// --- Expressive cards & rows (shared by feature sub-pages) -----------------------------------
+// --- Groups and rows (shared by feature sub-pages) --------------------------------------------
 
+/** A group of rows, each child on its own ground. [panel] puts all children on one instead. */
 @Composable
 fun SettingsCard(
     title: String?,
-    icon: ImageVector? = null,
+    @Suppress("UNUSED_PARAMETER") icon: ImageVector? = null,
     modifier: Modifier = Modifier,
+    panel: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (!panel) {
+        Section(title = title, modifier = modifier, trailing = trailing, content = content)
+        return
+    }
     Column(modifier = modifier.fillMaxWidth()) {
-        if (!title.isNullOrBlank()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                trailing?.invoke()
-            }
-            Spacer(Modifier.height(4.dp))
-        }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = if (isSystemInDarkTheme()) {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLowest
-            },
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                content = content,
-            )
-        }
+        if (!title.isNullOrBlank() || trailing != null) SectionTitle(title.orEmpty(), trailing = trailing)
+        HubPanel(content = content)
     }
 }
 
 @Composable
 fun NavRow(
-    icon: ImageVector,
+    icon: ImageVector?,
     title: String,
     summary: String?,
     badge: String? = null,
     enabled: Boolean = true,
     onClick: () -> Unit,
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    val tone = rememberTonePair(ExpressiveTone.PRIMARY)
-    Surface(
-        onClick = {
-            haptic(Haptic.CLICK)
-            onClick()
-        },
-        enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.48f)
-            .squishable(enabled, 0.97f),
-        shape = RoundedCornerShape(20.dp),
-        color = colors.surfaceContainerLow,
-    ) {
-        Row(
-            modifier = Modifier
-                .defaultMinSize(minHeight = 60.dp)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CookieIconBadge(
-                icon = icon,
-                containerColor = tone.container,
-                iconTint = tone.onContainer,
-                lobes = 8,
-                size = 38.dp,
-                iconSize = 19.dp,
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (badge != null) {
-                        Spacer(Modifier.width(8.dp))
-                        Pill(badge)
-                    }
-                }
-                if (!summary.isNullOrEmpty()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        summary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
+) = ZeroOneRow(
+    title = title,
+    summary = summary,
+    icon = icon,
+    value = badge,
+    enabled = enabled,
+    onClick = onClick,
+)
 
 @Composable
 fun Pill(
@@ -353,12 +165,11 @@ fun Pill(
     Surface(shape = CircleShape, color = container) {
         Text(
             text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelMedium,
             color = content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
         )
     }
 }
@@ -371,59 +182,14 @@ fun SettingSwitch(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    val animationsEnabled = LocalAnimationsEnabled.current
-    val on = checked && enabled
-    val container by animateColorAsState(
-        targetValue = if (on) colors.primaryContainer.copy(alpha = 0.45f) else colors.surfaceContainerLow,
-        animationSpec = expressiveSpring(animationsEnabled),
-        label = "switch_row",
-    )
-    val toggle = { value: Boolean ->
-        haptic(if (value) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-        onCheckedChange(value)
-    }
-    Surface(
-        onClick = { toggle(!checked) },
-        enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.48f)
-            .squishable(enabled, 0.98f),
-        shape = RoundedCornerShape(20.dp),
-        color = container,
-    ) {
-        Row(
-            modifier = Modifier
-                .defaultMinSize(minHeight = 60.dp)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (icon != null) {
-                CookieIconBadge(
-                    icon = icon,
-                    containerColor = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
-                    iconTint = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    lobes = 8,
-                    size = 38.dp,
-                    iconSize = 19.dp,
-                )
-                Spacer(Modifier.width(12.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
-                if (!subtitle.isNullOrEmpty()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            ExpressiveSwitch(checked = checked, enabled = enabled, onCheckedChange = toggle)
-        }
-    }
-}
+) = HubToggleRow(
+    title = title,
+    checked = checked,
+    icon = icon,
+    summary = subtitle,
+    enabled = enabled,
+    onChange = onCheckedChange,
+)
 
 data class ChoiceItem<T>(
     val value: T,
@@ -432,6 +198,7 @@ data class ChoiceItem<T>(
     val icon: ImageVector? = null,
 )
 
+/** The chosen item says so with its color, its shape and a check mark, never with color alone. */
 @Composable
 fun <T> ChoiceList(
     choices: List<ChoiceItem<T>>,
@@ -442,80 +209,64 @@ fun <T> ChoiceList(
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val animationsEnabled = LocalAnimationsEnabled.current
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        choices.forEachIndexed { index, choice ->
+    val pick = rememberUndoable(
+        value = selected,
+        text = { value -> choices.firstOrNull { it.value == value }?.title.orEmpty() },
+        set = onSelect,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(if (LocalSegments.current != null) 6.dp else 0.dp)
+            .selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        choices.forEach { choice ->
             val isSelected = choice.value == selected
             val can = enabled(choice.value)
             val container by animateColorAsState(
-                targetValue = if (isSelected) colors.primaryContainer else colors.surfaceContainerLow,
+                targetValue = if (isSelected) colors.primary else colors.primary.copy(alpha = 0f),
                 animationSpec = expressiveSpring(animationsEnabled),
                 label = "choice_bg",
             )
-            val ink by animateColorAsState(
-                targetValue = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
-                animationSpec = expressiveSpring(animationsEnabled),
-                label = "choice_ink",
-            )
-            val shape = connectedItemShape(index, choices.size, outer = 22.dp, inner = 8.dp)
-            Surface(
-                onClick = {
-                    if (!isSelected) {
-                        haptic(Haptic.CLICK)
-                        onSelect(choice.value)
-                    }
-                },
-                enabled = can,
+            val ink = if (isSelected) colors.onPrimary else colors.onSurface
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .alpha(if (can) 1f else 0.48f)
-                    .squishable(can, 0.98f),
-                shape = shape,
-                color = container,
-                border = if (isSelected) BorderStroke(1.5.dp, colors.primary) else null,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 56.dp)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (choice.icon != null) {
-                        CookieIconBadge(
-                            icon = choice.icon,
-                            containerColor = if (isSelected) colors.primary else colors.surfaceContainerHigh,
-                            iconTint = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
-                            lobes = 8,
-                            size = 36.dp,
-                            iconSize = 18.dp,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            choice.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = ink,
-                        )
-                        if (!choice.summary.isNullOrEmpty()) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                choice.summary,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isSelected) colors.onPrimaryContainer.copy(alpha = 0.82f)
-                                else colors.onSurfaceVariant,
-                            )
+                    .alpha(if (can) 1f else 0.45f)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(container)
+                    .selectable(selected = isSelected, enabled = can, role = Role.RadioButton) {
+                        if (!isSelected) {
+                            haptic(Haptic.CLICK)
+                            pick(choice.value)
                         }
                     }
-                    if (isSelected) {
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(20.dp),
+                    .defaultMinSize(minHeight = 54.dp)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                if (choice.icon != null) {
+                    Icon(
+                        choice.icon,
+                        contentDescription = null,
+                        tint = if (isSelected) ink else colors.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(choice.title, style = MaterialTheme.typography.titleMedium, color = ink)
+                    if (!choice.summary.isNullOrEmpty()) {
+                        Text(
+                            choice.summary,
+                            style = rowSummaryStyle(),
+                            color = if (isSelected) ink.copy(alpha = 0.86f) else colors.onSurfaceVariant,
                         )
                     }
+                }
+                if (isSelected) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
                 }
             }
         }
@@ -526,69 +277,66 @@ fun <T> ChoiceList(
 fun <T> ChoiceGrid(choices: List<ChoiceItem<T>>, selected: T, onSelect: (T) -> Unit) {
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
+    val well = rememberGrounds().well
     val animationsEnabled = LocalAnimationsEnabled.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val pick = rememberUndoable(
+        value = selected,
+        text = { value -> choices.firstOrNull { it.value == value }?.title.orEmpty() },
+        set = onSelect,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(if (LocalSegments.current != null) 12.dp else 0.dp)
+            .selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         choices.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 row.forEach { choice ->
                     val isSelected = choice.value == selected
                     val bg by animateColorAsState(
-                        targetValue = if (isSelected) colors.primaryContainer else colors.surfaceContainerLow,
+                        targetValue = if (isSelected) colors.primary else well,
                         animationSpec = expressiveSpring(animationsEnabled),
                         label = "grid_bg",
                     )
-                    Surface(
-                        onClick = {
-                            if (!isSelected) {
-                                haptic(Haptic.CLICK)
-                                onSelect(choice.value)
-                            }
-                        },
+                    val corner by animateDpAsState(
+                        targetValue = if (isSelected) 28.dp else 12.dp,
+                        animationSpec = expressiveSpring(animationsEnabled),
+                        label = "grid_corner",
+                    )
+                    val ink = if (isSelected) colors.onPrimary else colors.onSurface
+                    Column(
                         modifier = Modifier
                             .weight(1f)
-                            .defaultMinSize(minHeight = 84.dp)
-                            .squishable(true, 0.96f),
-                        shape = RoundedCornerShape(22.dp),
-                        color = bg,
-                        border = if (isSelected) BorderStroke(1.5.dp, colors.primary) else null,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (choice.icon != null) {
-                                    CookieIconBadge(
-                                        icon = choice.icon,
-                                        containerColor = if (isSelected) colors.primary else colors.surfaceContainerHigh,
-                                        iconTint = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
-                                        lobes = 8,
-                                        size = 34.dp,
-                                        iconSize = 17.dp,
-                                    )
-                                }
-                                if (isSelected) {
-                                    Icon(
-                                        Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = colors.primary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(corner.coerceAtLeast(0.dp)))
+                            .background(bg)
+                            .selectable(selected = isSelected, role = Role.RadioButton) {
+                                if (!isSelected) {
+                                    haptic(Haptic.CLICK)
+                                    pick(choice.value)
                                 }
                             }
-                            Text(
-                                choice.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            .defaultMinSize(minHeight = 84.dp)
+                            .padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                    ) {
+                        if (choice.icon != null) {
+                            Icon(choice.icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
                         }
+                        Text(
+                            choice.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = ink,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -597,69 +345,44 @@ fun <T> ChoiceGrid(choices: List<ChoiceItem<T>>, selected: T, onSelect: (T) -> U
     }
 }
 
+/** A fact: what it is called and what it is. */
 @Composable
 fun InfoRow(label: String, value: String, mono: Boolean = false) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(2.dp))
-            Text(
-                value,
-                style = if (mono) {
-                    MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                },
-                fontWeight = if (mono) FontWeight.Normal else FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
+    val inRows = LocalSegments.current != null
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (inRows) 16.dp else 4.dp, vertical = if (inRows) 11.dp else 6.dp)) {
+        Text(label, style = rowSummaryStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            style = if (mono) {
+                MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+            } else {
+                MaterialTheme.typography.titleMedium
+            },
+        )
     }
 }
 
+/** Something to know before going on. */
 @Composable
 fun InfoBannerCard(summary: String, title: String? = null, icon: ImageVector = Icons.Rounded.Info) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        color = colors.secondaryContainer.copy(alpha = 0.72f),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(colors.secondaryContainer)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-            CookieIconBadge(
-                icon = icon,
-                containerColor = colors.secondary.copy(alpha = 0.16f),
-                iconTint = colors.onSecondaryContainer,
-                lobes = 8,
-                size = 36.dp,
-                iconSize = 18.dp,
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).padding(top = if (title == null) 6.dp else 0.dp)) {
-                if (title != null) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSecondaryContainer,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                }
-                Text(
-                    summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSecondaryContainer.copy(alpha = 0.88f),
-                )
+        Icon(icon, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(24.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (title != null) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSecondaryContainer)
             }
+            Text(summary, style = rowSummaryStyle(), color = colors.onSecondaryContainer)
         }
     }
 }
 
 @Composable
-fun GroupTitle(text: String) {
-    ExpressiveSectionLabel(text = text)
-}
+fun GroupTitle(text: String) = SectionTitle(text)

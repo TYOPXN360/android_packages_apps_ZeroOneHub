@@ -5,19 +5,14 @@
 
 package org.zeroone.hub.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bedtime
@@ -31,7 +26,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,14 +47,18 @@ import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.data.writeSysInt
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSerenePalette
 import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 
 private const val KEY_SLEEP_ENABLED = "zeroone_sleep_mode_enabled"
 private const val KEY_SLEEP_ACTIVE = "zeroone_sleep_mode_active"
@@ -108,11 +106,8 @@ fun SleepModeScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.sleep_title),
-        subtitle = stringResource(R.string.sleep_subtitle),
         onBack = onBack,
-    ) {
-        // Hero Card
-        item(key = "sleep_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -148,21 +143,12 @@ fun SleepModeScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.sleep_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.sleep_hero_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.78f),
-                )
+                FieldTitle(stringResource(R.string.sleep_hero_title))
+                Spacer(Modifier.height(8.dp))
+                FieldText(stringResource(R.string.sleep_hero_body))
             }
-        }
-
+        },
+    ) {
         // Schedule Presets
         item(key = "sleep_schedule") {
             HubSereneSectionCard(
@@ -178,30 +164,19 @@ fun SleepModeScreen(onBack: () -> Unit) {
                     "01:00-07:30" to "01:00 – 07:30",
                 )
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     presets.forEach { (value, label) ->
                         val selected = schedule == value
-                        Surface(
+                        HubChip(
+                            label = label,
+                            selected = selected,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 schedule = value
                                 writeSysString(context, KEY_SLEEP_SCHEDULE, value)
                             },
-                            shape = CircleShape,
-                            color = if (selected) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (selected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                            )
-                        }
+                        )
                     }
                 }
 
@@ -216,25 +191,14 @@ fun SleepModeScreen(onBack: () -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0, 3, 5, 10, 15).forEach { m ->
                         val sel = delayMin == m
-                        Surface(
+                        HubChip(
+                            label = if (m == 0) stringResource(R.string.sleep_delay_instant) else "${m}m",
+                            selected = sel,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 delayMin = m
                                 persistConfig()
                             },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = if (m == 0) stringResource(R.string.sleep_delay_instant) else "${m}m",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -246,29 +210,28 @@ fun SleepModeScreen(onBack: () -> Unit) {
                 title = stringResource(R.string.sleep_sec_actions),
                 icon = Icons.Rounded.Tune,
                 serene = serene,
+                rows = true,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SleepToggleRow(Icons.Rounded.Wifi, stringResource(R.string.sleep_opt_wifi), wifi, serene) {
-                        wifi = it; persistConfig()
-                    }
-                    SleepToggleRow(Icons.Rounded.SignalCellularAlt, stringResource(R.string.sleep_opt_data), data, serene) {
-                        data = it; persistConfig()
-                    }
-                    SleepToggleRow(Icons.Rounded.Bluetooth, stringResource(R.string.sleep_opt_bt), bt, serene) {
-                        bt = it; persistConfig()
-                    }
-                    SleepToggleRow(Icons.Rounded.BrightnessLow, stringResource(R.string.sleep_opt_aod), aod, serene) {
-                        aod = it; persistConfig()
-                    }
-                    SleepToggleRow(Icons.Rounded.Sync, stringResource(R.string.sleep_opt_sync), sync, serene) {
-                        sync = it; persistConfig()
-                    }
-                    SleepToggleRow(Icons.Rounded.BatterySaver, stringResource(R.string.sleep_opt_saver), saver, serene) {
-                        saver = it; persistConfig()
-                    }
-                    SleepToggleRow(Icons.Rounded.Power, stringResource(R.string.sleep_opt_pause_charging), pauseCharging, serene) {
-                        pauseCharging = it; persistConfig()
-                    }
+                SleepToggleRow(Icons.Rounded.Wifi, stringResource(R.string.sleep_opt_wifi), wifi, serene) {
+                    wifi = it; persistConfig()
+                }
+                SleepToggleRow(Icons.Rounded.SignalCellularAlt, stringResource(R.string.sleep_opt_data), data, serene) {
+                    data = it; persistConfig()
+                }
+                SleepToggleRow(Icons.Rounded.Bluetooth, stringResource(R.string.sleep_opt_bt), bt, serene) {
+                    bt = it; persistConfig()
+                }
+                SleepToggleRow(Icons.Rounded.BrightnessLow, stringResource(R.string.sleep_opt_aod), aod, serene) {
+                    aod = it; persistConfig()
+                }
+                SleepToggleRow(Icons.Rounded.Sync, stringResource(R.string.sleep_opt_sync), sync, serene) {
+                    sync = it; persistConfig()
+                }
+                SleepToggleRow(Icons.Rounded.BatterySaver, stringResource(R.string.sleep_opt_saver), saver, serene) {
+                    saver = it; persistConfig()
+                }
+                SleepToggleRow(Icons.Rounded.Power, stringResource(R.string.sleep_opt_pause_charging), pauseCharging, serene) {
+                    pauseCharging = it; persistConfig()
                 }
             }
         }
@@ -280,52 +243,7 @@ internal fun SleepToggleRow(
     icon: ImageVector,
     title: String,
     checked: Boolean,
-    serene: HubSerenePalette,
+    @Suppress("UNUSED_PARAMETER") serene: HubSerenePalette,
     subtitle: String? = null,
     onChange: (Boolean) -> Unit,
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = {
-            haptic(if (!checked) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-            onChange(!checked)
-        },
-        shape = RoundedCornerShape(16.dp),
-        color = serene.well,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.onSurface,
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-            }
-            ExpressiveSwitch(
-                checked = checked,
-                onCheckedChange = {
-                    haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                    onChange(it)
-                },
-            )
-        }
-    }
-}
+) = HubToggleRow(title, checked, icon = icon, summary = subtitle, onChange = onChange)

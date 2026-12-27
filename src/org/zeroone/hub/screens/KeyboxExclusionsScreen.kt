@@ -8,6 +8,7 @@ package org.zeroone.hub.screens
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -27,6 +29,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,11 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
@@ -49,19 +56,12 @@ import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.ui.GroupTitle
+import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.squishable
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 
 private class AppEntry(
     val pkg: String,
@@ -186,22 +186,22 @@ private fun AppRow(label: String, pkg: String, icon: ImageBitmap?, checked: Bool
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
-        if (checked) colors.primaryContainer.copy(alpha = 0.55f) else colors.surfaceContainerHigh.copy(alpha = 0.7f),
+        if (checked) colors.primaryContainer.copy(alpha = 0.55f) else colors.primaryContainer.copy(alpha = 0f),
         label = "app",
     )
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .squishable(true, 0.98f)
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(7.dp))
             .toggleable(value = checked, role = Role.Checkbox) {
                 haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
                 onChange(it)
             },
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(7.dp),
         color = container,
     ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
                 if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(40.dp))
             }

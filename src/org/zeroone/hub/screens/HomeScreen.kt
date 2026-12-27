@@ -5,278 +5,196 @@
 
 package org.zeroone.hub.screens
 
-import android.content.ComponentName
+import android.content.ContentResolver
 import android.content.Context
-import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SwipeLeft
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.zeroone.hub.R
-import org.zeroone.hub.data.HubSettings
-import org.zeroone.hub.data.Integrity
-import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.data.AdBlock
+import org.zeroone.hub.data.FeatureSpec
+import org.zeroone.hub.data.KEY_FREEZE_PACKAGES
+import org.zeroone.hub.data.readSysString
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.hub.ui.HubSerenePalette
-import org.zeroone.hub.ui.HubSereneSectionCard
-import org.zeroone.hub.ui.HubSereneWellRow
-import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.HubTopBarCircleButton
-import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.hub.ui.HubValueRow
+import org.zeroone.hub.ui.switchText
+import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.Haptic
-import org.zeroone.support.expressive.rememberExpressiveCardShape
+import org.zeroone.support.expressive.LocalField
+import org.zeroone.support.expressive.LocalZeroOneStyle
+import org.zeroone.support.expressive.LocalZeroOneToast
+import org.zeroone.support.expressive.NAV_BAR_ROOM
+import org.zeroone.support.expressive.SectionNote
+import org.zeroone.support.expressive.SectionTitle
+import org.zeroone.support.expressive.SlashFieldShape
+import org.zeroone.support.expressive.ZeroOneChip
+import org.zeroone.support.expressive.ZeroOneStyle
+import org.zeroone.support.expressive.ZeroOneSwitchRow
+import org.zeroone.support.expressive.rememberGrounds
 import org.zeroone.support.expressive.rememberHaptic
+import org.zeroone.support.expressive.rememberUndoable
 
-private data class ActiveStatusTileModel(
-    val route: String,
-    val label: String,
-    val value: String,
-    val icon: ImageVector,
-    val isActiveGreen: Boolean = false,
+private const val KEY_LOCK_MEDIA = "ax_dynamic_bar_lockscreen_media_enabled"
+private const val KEY_PUSH_KEEPALIVE = "zeroone_push_keepalive"
+
+/** One look for Quick Settings, notifications, the island, the volume panel and lock screen media. */
+private class SystemLook(val name: Int, val panel: Int, val shade: Int, val island: Int, val volume: Int, val media: Int) {
+    fun write(cr: ContentResolver): Boolean =
+        listOf(
+            KEY_QS_CC_STYLE to panel,
+            KEY_NOTIF_SHADE_STYLE to shade,
+            KEY_DYNAMIC_BAR_THEME to island,
+            KEY_VOLUME_PANEL_STYLE to volume,
+            KEY_LOCK_MEDIA to media,
+        ).map { (key, value) ->
+            runCatching { Settings.Secure.putInt(cr, key, value) }.getOrDefault(false)
+        }.all { it }
+
+    companion object {
+        /** What is set now, so that it can be put back. */
+        fun read(cr: ContentResolver): SystemLook {
+            fun int(key: String) = runCatching { Settings.Secure.getInt(cr, key, 0) }.getOrDefault(0)
+            return SystemLook(
+                name = 0,
+                panel = int(KEY_QS_CC_STYLE),
+                shade = int(KEY_NOTIF_SHADE_STYLE),
+                island = int(KEY_DYNAMIC_BAR_THEME),
+                volume = int(KEY_VOLUME_PANEL_STYLE),
+                media = int(KEY_LOCK_MEDIA),
+            )
+        }
+    }
+}
+
+private val SYSTEM_LOOKS = listOf(
+    SystemLook(R.string.hub_master_style_m3, panel = 7, shade = 0, island = 2, volume = 0, media = 0),
+    SystemLook(R.string.hub_master_style_glass, panel = 10, shade = 1, island = 1, volume = 1, media = 1),
+    SystemLook(R.string.hub_master_style_acrylic, panel = 11, shade = 4, island = 6, volume = 4, media = 1),
 )
 
-private data class HubCategoryFolderModel(
-    val route: String,
-    val title: String,
-    val summary: String,
-    val count: Int,
-    val icon: ImageVector,
-)
+private fun frozenApps(context: Context): Int =
+    readSysString(context, KEY_FREEZE_PACKAGES).split(",").count { it.isNotBlank() }
 
-private data class MasterStyleChoice(
-    val id: Int,
-    val titleRes: Int,
-    val tagRes: Int,
-    val descRes: Int,
-)
+/** The look in use, or -1 when its parts were set one by one. */
+private fun activeLook(now: SystemLook): Int = SYSTEM_LOOKS.indexOfFirst {
+    val panel = now.panel == it.panel || (it.panel == 7 && now.panel == 0)
+    panel && now.shade == it.shade && now.island == it.island
+}
 
+/**
+ * The Hub's first page: the phone as it is set up now. Touch what should change, or pick it by name
+ * under the phone; both lead to the same page.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val cr = context.contentResolver
-    val lifecycleOwner = LocalLifecycleOwner.current
     val haptic = rememberHaptic()
-    val serene = rememberHubSerenePalette()
-
-    var resumeTick by remember { mutableIntStateOf(0) }
-    var qsPreset by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0)) }
-    var notifStyle by remember {
-        mutableIntStateOf(runCatching { Settings.Secure.getInt(cr, KEY_NOTIF_SHADE_STYLE, 0) }.getOrDefault(0))
+    val toast = LocalZeroOneToast.current
+    var scene by rememberSaveable { mutableStateOf(Scene.LOCK) }
+    var look by remember { mutableStateOf(StageLook.read(context)) }
+    var system by remember { mutableStateOf(SystemLook.read(cr)) }
+    var freezing by remember { mutableStateOf(frozenApps(context)) }
+    fun refresh() {
+        look = StageLook.read(context)
+        system = SystemLook.read(cr)
+        freezing = frozenApps(context)
     }
-    var diTheme by remember {
-        mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6))
+    // Read again after a page has changed something, but not right after the first time
+    val fresh = remember { booleanArrayOf(true) }
+    LifecycleResumeEffect(Unit) {
+        if (!fresh[0]) refresh()
+        fresh[0] = false
+        onPauseOrDispose { }
     }
-
-    DisposableEffect(lifecycleOwner, cr) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                qsPreset = runCatching { Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0) }.getOrDefault(0)
-                notifStyle = runCatching { Settings.Secure.getInt(cr, KEY_NOTIF_SHADE_STYLE, 0) }.getOrDefault(0)
-                diTheme = runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0) }
-                    .getOrDefault(0).coerceIn(0, 6)
-                resumeTick++
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val qsChip = stringResource(zeroOneCcPresetTitleRes(qsPreset))
-    val islandEnabled = remember(resumeTick) {
-        Settings.System.getInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1
-    }
-    val barEnabled = remember(resumeTick) {
-        Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1
-    }
-    val diChip = if (islandEnabled || barEnabled) {
-        stringResource(dynamicIslandThemeTitleRes(diTheme))
-    } else {
-        stringResource(R.string.state_off)
-    }
-
-    val activeMasterStyle = when {
-        qsPreset == 11 && notifStyle == 4 && diTheme == 6 -> 2 // Liquid Acrylic
-        qsPreset == 10 && notifStyle == 1 && diTheme == 1 -> 1 // Liquid Glass
-        (qsPreset == 7 || qsPreset == 0) && notifStyle == 0 && diTheme == 2 -> 0 // M3 Expressive
-        else -> -1
-    }
-
-    fun applyMasterStyle(styleId: Int) {
-        haptic(Haptic.CLICK)
-        when (styleId) {
-            0 -> { // M3 Expressive
-                qsPreset = 7
-                notifStyle = 0
-                diTheme = 2
-                runCatching {
-                    Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, 7)
-                    Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, 0)
-                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, 2)
-                    Settings.Secure.putInt(cr, "zeroone_volume_panel_style", 0)
-                    Settings.Secure.putInt(cr, "ax_dynamic_bar_lockscreen_media_enabled", 0)
-                }
-            }
-            1 -> { // Liquid Glass
-                qsPreset = 10
-                notifStyle = 1
-                diTheme = 1
-                runCatching {
-                    Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, 10)
-                    Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, 1)
-                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, 1)
-                    Settings.Secure.putInt(cr, "zeroone_volume_panel_style", 1)
-                    Settings.Secure.putInt(cr, "ax_dynamic_bar_lockscreen_media_enabled", 1)
-                }
-            }
-            2 -> { // Liquid Acrylic
-                qsPreset = 11
-                notifStyle = 4
-                diTheme = 6
-                runCatching {
-                    Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, 11)
-                    Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, 4)
-                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, 6)
-                    Settings.Secure.putInt(cr, "zeroone_volume_panel_style", 4)
-                    Settings.Secure.putInt(cr, "ax_dynamic_bar_lockscreen_media_enabled", 1)
-                }
-            }
-        }
-    }
-
-    val animScale = remember(resumeTick) { HubSettings.animationScale(cr) }
-    val animPresetItem = remember(resumeTick) { animPreset(HubSettings.animationPreset(cr)) }
-    val spoof = remember(resumeTick) { HubSettings.propSwitch(HubSettings.PROP_PI_SPOOF) }
-    val keybox = remember(resumeTick) { Integrity.storedKeybox(cr) }
-
-    val integrityActive = spoof && keybox != null
-    val integrityChip = when {
-        !spoof -> stringResource(R.string.state_off)
-        keybox != null -> stringResource(R.string.hub_integrity_active)
-        else -> stringResource(R.string.hub_integrity_not_checked)
-    }
-    val animChip = when {
-        animScale <= 0.01f -> stringResource(R.string.hub_anim_mode_off)
-        animScale <= 0.6f -> stringResource(R.string.hub_anim_mode_subtle)
-        animPresetItem.key == HubSettings.PRESET_DEFAULT -> stringResource(R.string.hub_anim_mode_expressive)
-        else -> stringResource(animPresetItem.title)
-    }
-
-    val interfaceCount = remember(context) { countInterfaceItems(context) }
-    val privacyCount = remember(context) { countPrivacyItems(context) }
-    val systemCount = 19
-    val totalCount = interfaceCount + privacyCount + systemCount
-
-    val activeTiles = listOf(
-        ActiveStatusTileModel(
-            route = Routes.QS_STYLE,
-            label = stringResource(R.string.qs_style_title),
-            value = qsChip,
-            icon = Icons.Rounded.Dashboard,
-        ),
-        ActiveStatusTileModel(
-            route = Routes.DYNAMIC_ISLAND_STYLE,
-            label = stringResource(R.string.di_nav_title),
-            value = diChip,
-            icon = Icons.Rounded.RadioButtonChecked,
-        ),
-        ActiveStatusTileModel(
-            route = Routes.ANIMATIONS,
-            label = stringResource(R.string.anim_title),
-            value = animChip,
-            icon = Icons.Rounded.Animation,
-        ),
-        ActiveStatusTileModel(
-            route = Routes.INTEGRITY,
-            label = stringResource(R.string.integrity_title),
-            value = integrityChip,
-            icon = Icons.Rounded.VerifiedUser,
-            isActiveGreen = integrityActive,
-        ),
-    )
-
-    val categories = listOf(
-        HubCategoryFolderModel(
-            route = Routes.CAT_INTERFACE,
-            title = stringResource(R.string.home_section_interface),
-            summary = stringResource(R.string.hub_cat_interface_summary),
-            count = interfaceCount,
-            icon = Icons.Rounded.Palette,
-        ),
-        HubCategoryFolderModel(
-            route = Routes.CAT_PRIVACY,
-            title = stringResource(R.string.home_section_privacy_apps),
-            summary = stringResource(R.string.hub_cat_privacy_summary),
-            count = privacyCount,
-            icon = Icons.Rounded.Lock,
-        ),
-        HubCategoryFolderModel(
-            route = Routes.CAT_SYSTEM,
-            title = stringResource(R.string.home_section_system),
-            summary = stringResource(R.string.hub_cat_system_summary),
-            count = systemCount,
-            icon = Icons.Rounded.Tune,
-        ),
-    )
+    val failed = stringResource(R.string.hub_save_failed)
+    val on = stringResource(R.string.state_on)
+    val off = stringResource(R.string.state_off)
 
     HubPage(
         title = stringResource(R.string.hub_app_name),
-        subtitle = stringResource(R.string.hub_hero_subtitle),
         onBack = onBack,
-        showLargeTitle = true,
-        bottomContentPadding = 112.dp,
+        heroFlush = true,
+        hero = {
+            FieldTitle(stringResource(R.string.hub_stage_title))
+            Spacer(Modifier.height(14.dp))
+            val field = LocalField.current
+            FlowRow(
+                modifier = Modifier.selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Scene.entries.forEach { place ->
+                    ZeroOneChip(
+                        label = stringResource(place.label),
+                        selected = scene == place,
+                        ground = field?.content?.copy(alpha = 0.10f) ?: rememberGrounds().well,
+                        accent = field?.content ?: MaterialTheme.colorScheme.primary,
+                        onAccent = field?.container ?: MaterialTheme.colorScheme.onPrimary,
+                    ) { scene = place }
+                }
+            }
+            PhoneStage(scene, look, onOpen, Modifier.padding(top = 16.dp))
+        },
+        bottomContentPadding = NAV_BAR_ROOM,
         actions = {
             HubTopBarCircleButton(
                 icon = Icons.Rounded.Search,
@@ -288,317 +206,245 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
             )
         },
     ) {
-        // 1. Serene Silk-Wave System Look Hero with 1-tap mini wireframe presets
-        item(key = "hub_master_style") {
-            MasterSystemStyleSilkHero(
-                activeStyle = activeMasterStyle,
-                serene = serene,
-                onSelect = ::applyMasterStyle,
-            )
+        item(key = "hub_parts") {
+            HubGroup(stringResource(scene.heading)) {
+                val island = if (look.islandOn) stringResource(dynamicIslandThemeTitleRes(look.islandTheme)) else off
+                val battery = stringResource(batteryStyleTitle(look.batteryStyle))
+                @Composable
+                fun part(title: Int, value: String?, icon: ImageVector, route: String) =
+                    HubValueRow(stringResource(title), value = value, icon = icon) { onOpen(route) }
+                when (scene) {
+                    Scene.LOCK -> {
+                        part(R.string.lock_studio_title, if (look.lock.enabled) on else off, Icons.Rounded.AutoAwesome, Routes.LOCK_STUDIO)
+                        part(R.string.di_nav_title, island, Icons.Rounded.RadioButtonChecked, Routes.DYNAMIC_ISLAND_STYLE)
+                        part(R.string.bat2_title, battery, Icons.Rounded.BatteryFull, Routes.BATTERY_ICON_STYLE)
+                        part(
+                            R.string.f_charging_animation_title,
+                            null,
+                            Icons.Rounded.Bolt,
+                            "feature/lockscreen?focus=charging_animation_style",
+                        )
+                    }
+                    Scene.PANELS -> {
+                        part(
+                            R.string.qs_style_title,
+                            stringResource(zeroOneCcPresetTitleRes(look.panel.style)),
+                            Icons.Rounded.Dashboard,
+                            Routes.QS_STYLE,
+                        )
+                        part(R.string.home_notifications_title, null, Icons.Rounded.NotificationsActive, Routes.feature("notifications"))
+                        part(
+                            R.string.vol_style_title,
+                            stringResource(volumeStyleTitle(look.volumeStyle)),
+                            Icons.Rounded.VolumeUp,
+                            Routes.VOLUME_PANEL_STYLE,
+                        )
+                        part(R.string.di_nav_title, island, Icons.Rounded.RadioButtonChecked, Routes.DYNAMIC_ISLAND_STYLE)
+                        part(R.string.bat2_title, battery, Icons.Rounded.BatteryFull, Routes.BATTERY_ICON_STYLE)
+                    }
+                    Scene.HOME -> {
+                        part(R.string.icon_packs_title, look.iconPack, Icons.Rounded.GridView, Routes.ICON_PACKS)
+                        part(
+                            R.string.back_arrow_title,
+                            stringResource(backArrowStyleTitleRes(look.backArrow)),
+                            Icons.Rounded.SwipeLeft,
+                            Routes.BACK_ARROW_STYLE,
+                        )
+                        part(
+                            R.string.recents_style_title,
+                            stringResource(recentsCornerStyleTitleRes(look.recents)),
+                            Icons.Rounded.ViewCarousel,
+                            Routes.RECENTS_STYLE,
+                        )
+                        part(R.string.di_nav_title, island, Icons.Rounded.RadioButtonChecked, Routes.DYNAMIC_ISLAND_STYLE)
+                        part(R.string.bat2_title, battery, Icons.Rounded.BatteryFull, Routes.BATTERY_ICON_STYLE)
+                    }
+                }
+            }
         }
 
-        // 2. Active Now 2x2 Serene tonal grid inside a borderless 28dp card
-        item(key = "hub_active_now") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.hub_active_now),
-                icon = Icons.Rounded.AutoAwesome,
-                serene = serene,
-            ) {
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 680.dp) 4 else 2
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        activeTiles.chunked(columns).forEach { row ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                row.forEach { tile ->
-                                    ActiveStatusTile(
-                                        model = tile,
-                                        serene = serene,
-                                        onClick = {
-                                            haptic(Haptic.CLICK)
-                                            onOpen(tile.route)
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                    )
+        item(key = "hub_look") {
+            val title = stringResource(R.string.hub_master_style_title)
+            val names = SYSTEM_LOOKS.map { stringResource(it.name) }
+            val active = activeLook(system)
+            Column {
+                SectionTitle(title)
+                PictureChoices {
+                    SYSTEM_LOOKS.forEachIndexed { index, choice ->
+                        PictureChoice(names[index], active == index, Modifier.weight(1f), onClick = {
+                            if (active != index) {
+                                val before = SystemLook.read(cr)
+                                if (choice.write(cr)) {
+                                    toast?.show("$title: ${names[index]}") {
+                                        before.write(cr)
+                                        refresh()
+                                    }
+                                } else {
+                                    before.write(cr)
+                                    toast?.show(failed)
                                 }
-                                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                                refresh()
                             }
-                        }
+                        }) { MasterStyleWireframePreview(styleId = index, isDark = isSystemInDarkTheme()) }
                     }
                 }
+                SectionNote(stringResource(R.string.hub_master_style_subtitle))
             }
         }
 
-        // 3. All Hub Settings grouped inside a borderless 28dp Serene card
-        item(key = "hub_all_categories") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.hub_all_settings),
-                icon = Icons.Rounded.GridView,
-                badge = totalCount.toString(),
-                serene = serene,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    categories.forEach { folder ->
-                        HubSereneWellRow(
-                            title = folder.title,
-                            summary = folder.summary,
-                            icon = folder.icon,
-                            countBadge = folder.count.toString(),
-                            serene = serene,
-                            onClick = { onOpen(folder.route) },
-                        )
+        item(key = "hub_style") {
+            val style = LocalZeroOneStyle.current
+            val title = stringResource(R.string.hub_style_title)
+            Column {
+                SectionTitle(title)
+                PictureChoices {
+                    listOf(
+                        ZeroOneStyle.ZEROONE to "ZeroOne",
+                        ZeroOneStyle.EXPRESSIVE to stringResource(R.string.hub_master_style_m3),
+                    ).forEach { (choice, name) ->
+                        PictureChoice(name, style == choice, Modifier.weight(1f), onClick = {
+                            if (style != choice) {
+                                if (ZeroOneStyle.write(context, choice)) {
+                                    toast?.show("$title: $name") { ZeroOneStyle.write(context, style) }
+                                } else {
+                                    toast?.show(failed)
+                                }
+                            }
+                        }) { AppStylePicture(choice) }
                     }
                 }
+                SectionNote(stringResource(R.string.hub_style_note))
+            }
+        }
+
+        item(key = "hub_background") {
+            HubGroup(stringResource(R.string.hub_background)) {
+                PushRow(context, cr)
+                val block by remember { AdBlock.state(context) }.collectAsState()
+                val blocking = block?.on == true
+                val adTitle = stringResource(R.string.ab_title)
+                ZeroOneSwitchRow(
+                    title = adTitle,
+                    summary = stringResource(R.string.ab_home_summary),
+                    icon = Icons.Rounded.Shield,
+                    checked = blocking,
+                    onCheckedChange = rememberUndoable(blocking, { switchText(adTitle, it) }) { AdBlock.setOn(context, it) },
+                    onOpen = { onOpen(Routes.AD_BLOCK) },
+                )
+                HubValueRow(
+                    title = stringResource(R.string.freeze_title),
+                    summary = stringResource(R.string.freeze_home_summary),
+                    value = if (freezing == 0) off else stringResource(R.string.rules_apps_count, freezing),
+                    icon = Icons.Rounded.AcUnit,
+                ) { onOpen(Routes.ZERO_FREEZE) }
             }
         }
     }
 }
 
-internal fun countInterfaceItems(context: Context): Int {
-    val tunerIntent = Intent("com.android.settings.action.STATUS_BAR_TUNER")
-        .setPackage("com.android.systemui")
-    val hasTuner = tunerIntent.resolveActivity(context.packageManager) != null
-    return if (hasTuner) 15 else 14
-}
-
-internal fun countPrivacyItems(context: Context): Int {
-    val hasSidebar = Intent().setComponent(
-        ComponentName(
-            "com.libremobileos.sidebar",
-            "com.libremobileos.sidebar.ui.sidebar.SidebarSettingsActivity",
-        ),
-    ).resolveActivity(context.packageManager) != null
-    val hasCloax = runCatching {
-        context.packageManager.getLaunchIntentForPackage("com.android.axion.sandbox") != null
-    }.getOrDefault(false)
-    val hasRevanced = HubSettings.revancedInstalled()
-    return 9 + (if (hasSidebar) 1 else 0) + (if (hasCloax) 1 else 0) + (if (hasRevanced) 1 else 0)
-}
-
+/** On-time notifications on Wi-Fi; nothing on a system that does not have it. */
 @Composable
-private fun ActiveStatusTile(
-    model: ActiveStatusTileModel,
-    serene: HubSerenePalette,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val interactionSource = remember { MutableInteractionSource() }
-    val (shape, scale) = rememberExpressiveCardShape(interactionSource, baseRadius = 22.dp)
-    val tileBg = if (model.isActiveGreen) serene.tonalActive else serene.well
-    val orbBg = if (model.isActiveGreen) colors.primary else serene.wellElevated
-    val orbFg = if (model.isActiveGreen) colors.onPrimary else colors.primary
-
-    Surface(
-        onClick = onClick,
-        interactionSource = interactionSource,
-        shape = shape,
-        color = tileBg,
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .semantics {
-                contentDescription = "${model.label}, ${model.value}"
-            },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 96.dp)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(orbBg),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = model.icon,
-                    contentDescription = null,
-                    tint = orbFg,
-                    modifier = Modifier.size(17.dp),
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = model.label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (model.isActiveGreen) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(serene.okDot),
-                        )
-                    }
-                    Text(
-                        text = model.value,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
+private fun PushRow(context: Context, cr: ContentResolver) {
+    val item = remember {
+        FeatureSpec.page(context, "notifications")?.sections.orEmpty()
+            .flatMap { it.items }
+            .firstOrNull { it.key == KEY_PUSH_KEEPALIVE }
+    } ?: return
+    var on by remember { mutableStateOf(FeatureSpec.switchValue(cr, item)) }
+    HubToggleRow(
+        title = FeatureSpec.text(context, item.title).orEmpty(),
+        summary = FeatureSpec.text(context, item.summary),
+        icon = Icons.Rounded.NotificationsActive,
+        checked = on,
+    ) { if (FeatureSpec.setSwitch(cr, item, it)) on = it }
 }
 
+/** Choices next to each other, each with a small picture of what it looks like. */
 @Composable
-private fun MasterSystemStyleSilkHero(
-    activeStyle: Int,
-    serene: HubSerenePalette,
-    onSelect: (Int) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val choices = listOf(
-        MasterStyleChoice(
-            id = 0,
-            titleRes = R.string.hub_master_style_m3,
-            tagRes = R.string.hub_master_style_m3_tag,
-            descRes = R.string.hub_master_style_m3_desc,
-        ),
-        MasterStyleChoice(
-            id = 1,
-            titleRes = R.string.hub_master_style_glass,
-            tagRes = R.string.hub_master_style_glass_tag,
-            descRes = R.string.hub_master_style_glass_desc,
-        ),
-        MasterStyleChoice(
-            id = 2,
-            titleRes = R.string.hub_master_style_acrylic,
-            tagRes = R.string.hub_master_style_acrylic_tag,
-            descRes = R.string.hub_master_style_acrylic_desc,
-        ),
+private fun PictureChoices(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
     )
-    val current = choices.firstOrNull { it.id == activeStyle }
-    val heroTitle = current?.let { stringResource(it.titleRes) }
-        ?: stringResource(R.string.hub_master_style_custom)
-    val heroDesc = current?.let { stringResource(it.descRes) }
-        ?: stringResource(R.string.hub_master_style_subtitle)
-    val heroTag = current?.let { stringResource(it.tagRes) }
-        ?: stringResource(R.string.hub_master_style_custom)
+}
 
-    HubSilkHeroCard(serene = serene) {
-        // Top glass chips row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HubGlassChip(serene = serene) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_zeroone_mark),
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(14.dp),
-                )
-                Text(
-                    text = stringResource(R.string.hub_master_style_title),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
+@Composable
+private fun PictureChoice(
+    name: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    picture: @Composable () -> Unit,
+) {
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(if (selected) 26.dp else 14.dp)
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(shape)
+            .background(if (selected) colors.primary else rememberGrounds().row)
+            .selectable(selected = selected, role = Role.RadioButton) {
+                haptic(Haptic.CLICK)
+                onClick()
             }
-            HubGlassChip(serene = serene) {
-                Text(
-                    text = heroTag,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        // Active system look title & calm description
+            .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        Box(Modifier.clip(RoundedCornerShape(if (selected) 18.dp else 10.dp))) { picture() }
         Text(
-            text = heroTitle,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = serene.heroOnContent,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = heroDesc,
-            style = MaterialTheme.typography.bodySmall,
-            color = serene.heroOnContent.copy(alpha = 0.72f),
+            text = name,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) colors.onPrimary else colors.onSurface,
+            textAlign = TextAlign.Center,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
+    }
+}
 
-        Spacer(Modifier.height(16.dp))
-
-        // 3 translucent frosted mini-wireframe preset cards inside the Silk Hero
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            choices.forEach { choice ->
-                val selected = activeStyle == choice.id
-                Surface(
-                    onClick = { onSelect(choice.id) },
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (selected) serene.heroCardSelectedBg else serene.heroCardBg,
-                    contentColor = serene.heroOnContent,
-                    border = if (selected) BorderStroke(1.6.dp, colors.primary) else null,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(9.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        MasterStyleWireframePreview(styleId = choice.id, isDark = serene.isDark)
-                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            Text(
-                                text = stringResource(choice.titleRes),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (selected && !serene.isDark) colors.onSurface else serene.heroOnContent,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = stringResource(choice.tagRes),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = (if (selected && !serene.isDark) colors.onSurface else serene.heroOnContent)
-                                    .copy(alpha = 0.66f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
+/** A page in miniature: the field on top, then rows. */
+@Composable
+private fun AppStylePicture(style: ZeroOneStyle) {
+    val colors = MaterialTheme.colorScheme
+    val expressive = style == ZeroOneStyle.EXPRESSIVE
+    val slash = remember { SlashFieldShape(12.dp) }
+    Column(
+        modifier = Modifier.fillMaxWidth().height(84.dp).background(rememberGrounds().page),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (expressive) {
+            Box(
+                Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp).fillMaxWidth().height(30.dp)
+                    .background(colors.primaryContainer, RoundedCornerShape(12.dp)),
+            )
+        } else {
+            Box(Modifier.fillMaxWidth().height(38.dp).clip(slash).background(colors.primaryContainer))
+        }
+        listOf(colors.primary, colors.tertiary).forEach { tone ->
+            Row(
+                modifier = Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(16.dp)
+                    .background(rememberGrounds().row, RoundedCornerShape(5.dp))
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Dot(if (expressive) tone else colors.primaryContainer, 10.dp)
+                Box(Modifier.width(34.dp).height(4.dp).background(colors.onSurfaceVariant, RoundedCornerShape(2.dp)))
             }
         }
     }
+}
+
+@Composable
+private fun Dot(color: Color, size: Dp) {
+    Box(Modifier.width(size).height(size).background(color, RoundedCornerShape(size / 2)))
 }
 
 /** Mini QS-style preview thumbnail visually differentiating M3 Expressive, Liquid Glass & Liquid Acrylic. */
 @Composable
-private fun MasterStyleWireframePreview(styleId: Int, isDark: Boolean) {
+internal fun MasterStyleWireframePreview(styleId: Int, isDark: Boolean) {
     val colors = MaterialTheme.colorScheme
     val previewShape = RoundedCornerShape(12.dp)
 

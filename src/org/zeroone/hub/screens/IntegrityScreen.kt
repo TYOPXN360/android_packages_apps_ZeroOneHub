@@ -102,6 +102,7 @@ import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.data.PifProfiles
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubNoteRow
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSerenePalette
 import org.zeroone.hub.ui.HubSereneSectionCard
@@ -113,6 +114,8 @@ import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.hub.ui.squishable
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.WavyLinearProgressBar
 
 private const val MAX_IMPORT_BYTES = 256 * 1024
@@ -381,9 +384,10 @@ fun IntegrityScreen(
         }
     }
 
-    HubPage(title = stringResource(R.string.integrity_title), onBack = onBack, showLargeTitle = false) {
-        // 1. Serene Silk-Wave Status Hero Card + 3 Frosted Glass Stat Tiles
-        item(key = "integrity_hero") {
+    HubPage(
+        title = stringResource(R.string.integrity_title),
+        onBack = onBack,
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -408,17 +412,8 @@ fun IntegrityScreen(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        Text(
-                            text = heroTitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = serene.heroOnContent,
-                        )
-                        Text(
-                            text = heroDetail,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = serene.heroOnContent.copy(alpha = 0.78f),
-                        )
+                        FieldTitle(heroTitle)
+                        FieldText(heroDetail)
                     }
                 }
 
@@ -457,8 +452,8 @@ fun IntegrityScreen(
                     )
                 }
             }
-        }
-
+        },
+    ) {
         // 2. Quick Actions Bar: Primary Check/Refresh + One-tap Restart Play Services
         item(key = "integrity_quick_actions") {
             Row(
@@ -557,30 +552,24 @@ fun IntegrityScreen(
                 icon = Icons.Rounded.VerifiedUser,
                 serene = serene,
                 badge = stringResource(if (pi) R.string.state_on else R.string.state_off),
+                note = stringResource(R.string.integrity_spoof_subtitle),
+                rows = true,
             ) {
-                Text(
-                    text = stringResource(R.string.integrity_spoof_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp),
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingSwitch(
-                        stringResource(R.string.integrity_pi_title),
-                        stringResource(R.string.integrity_pi_summary),
-                        pi,
-                        icon = Icons.Rounded.VerifiedUser,
-                    ) { on ->
-                        if (HubSettings.setPropSwitch(context, HubSettings.PROP_PI_SPOOF, on)) pi = on
-                    }
-                    SettingSwitch(
-                        stringResource(R.string.integrity_gphotos_title),
-                        stringResource(R.string.integrity_gphotos_summary),
-                        gphotos,
-                        icon = Icons.Rounded.PhotoLibrary,
-                    ) { on ->
-                        if (HubSettings.setPropSwitch(context, HubSettings.PROP_GPHOTOS_SPOOF, on)) gphotos = on
-                    }
+                SettingSwitch(
+                    stringResource(R.string.integrity_pi_title),
+                    stringResource(R.string.integrity_pi_summary),
+                    pi,
+                    icon = Icons.Rounded.VerifiedUser,
+                ) { on ->
+                    if (HubSettings.setPropSwitch(context, HubSettings.PROP_PI_SPOOF, on)) pi = on
+                }
+                SettingSwitch(
+                    stringResource(R.string.integrity_gphotos_title),
+                    stringResource(R.string.integrity_gphotos_summary),
+                    gphotos,
+                    icon = Icons.Rounded.PhotoLibrary,
+                ) { on ->
+                    if (HubSettings.setPropSwitch(context, HubSettings.PROP_GPHOTOS_SPOOF, on)) gphotos = on
                 }
             }
         }
@@ -592,13 +581,9 @@ fun IntegrityScreen(
                 icon = Icons.Rounded.Fingerprint,
                 serene = serene,
                 badge = pifSourceLabel,
+                note = stringResource(R.string.integrity_pif_subtitle),
+                rows = true,
             ) {
-                Text(
-                    text = stringResource(R.string.integrity_pif_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp),
-                )
                 HubSereneWellRow(
                     title = stringResource(R.string.pif_device),
                     summary = when (selection.mode) {
@@ -622,63 +607,47 @@ fun IntegrityScreen(
                 )
 
                 if (pif.model != null || pif.securityPatch != null || pif.fingerprint != null) {
-                    Spacer(Modifier.height(10.dp))
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = serene.well,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
+                    pif.model?.let { InfoRow(stringResource(R.string.pif_model), it) }
+                    pif.securityPatch?.let { InfoRow(stringResource(R.string.pif_patch), it) }
+                    pif.fingerprint?.let { fp ->
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            pif.model?.let { InfoRow(stringResource(R.string.pif_model), it) }
-                            pif.securityPatch?.let { InfoRow(stringResource(R.string.pif_patch), it) }
-                            pif.fingerprint?.let { fp ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .clickable {
-                                            haptic(Haptic.CLICK)
-                                            copyToClipboard(context, "Fingerprint", fp)
-                                        }
-                                        .padding(vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = stringResource(R.string.pif_fingerprint),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = colors.onSurfaceVariant,
-                                        )
-                                        Text(
-                                            text = fp,
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                fontFamily = FontFamily.Monospace,
-                                            ),
-                                            color = colors.onSurface,
-                                        )
-                                    }
-                                    Icon(
-                                        imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = null,
-                                        tint = colors.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp),
-                                    )
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    haptic(Haptic.CLICK)
+                                    copyToClipboard(context, "Fingerprint", fp)
                                 }
+                                .padding(horizontal = 16.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.pif_fingerprint),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = fp,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                    ),
+                                    color = colors.onSurface,
+                                )
                             }
+                            Icon(
+                                imageVector = Icons.Rounded.ContentCopy,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -750,13 +719,9 @@ fun IntegrityScreen(
                 icon = Icons.Rounded.AutoMode,
                 serene = serene,
                 badge = rkpBadge,
+                note = stringResource(R.string.integrity_rkp_subtitle),
+                rows = true,
             ) {
-                Text(
-                    text = stringResource(R.string.integrity_rkp_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp),
-                )
                 SettingSwitch(
                     stringResource(R.string.duck_rkp_switch_title),
                     stringResource(
@@ -779,7 +744,6 @@ fun IntegrityScreen(
                 }
 
                 if (rkpState.busy) {
-                    Spacer(Modifier.height(10.dp))
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = serene.tonalActive,
@@ -809,72 +773,51 @@ fun IntegrityScreen(
 
                 val showRkpDetails = rkpState.enabled || rkpState.active || rkpState.error.isNotEmpty()
                 if (showRkpDetails && !rkpState.busy) {
-                    Spacer(Modifier.height(10.dp))
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = serene.well,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            val statusText = when {
-                                rkpState.active -> stringResource(R.string.duck_rkp_status_active)
-                                rkpState.waitingForNetwork -> stringResource(R.string.duck_rkp_status_waiting_network)
-                                rkpState.automaticPaused -> stringResource(R.string.duck_rkp_status_paused)
-                                else -> stringResource(R.string.duck_rkp_status_idle)
-                            }
-                            InfoRow(stringResource(R.string.duck_rkp_status), statusText)
-                            if (rkpState.expiresAt > 0L) {
-                                InfoRow(
-                                    stringResource(R.string.duck_rkp_expires),
-                                    formatDateWithCountdown(context, rkpState.expiresAt),
-                                )
-                            }
-                            val nextAuto = if (rkpState.nextAutomaticAt > 0L) rkpState.nextAutomaticAt else rkpState.renewAt
-                            if (rkpState.enabled && nextAuto > 0L) {
-                                InfoRow(
-                                    stringResource(R.string.duck_rkp_next_renew),
-                                    formatDateTime(context, nextAuto),
-                                )
-                            }
-                            if (rkpState.error.isNotEmpty()) {
-                                val isTeeNotRegistered = rkpState.error == "http_error" && rkpState.detail == 444
-                                val errText = when {
-                                    isTeeNotRegistered -> stringResource(R.string.duck_rkp_error_444)
-                                    rkpState.error == "network_error" -> stringResource(R.string.duck_rkp_error_network)
-                                    rkpState.error == "timeout" -> stringResource(R.string.duck_rkp_error_timeout)
-                                    rkpState.detail != 0 -> "${rkpState.error} (${rkpState.detail})"
-                                    else -> rkpState.error
-                                }
-                                InfoRow(
-                                    stringResource(R.string.duck_rkp_error),
-                                    errText,
-                                    mono = !isTeeNotRegistered &&
-                                        rkpState.error != "network_error" &&
-                                        rkpState.error != "timeout",
-                                )
-                            }
-                            if (rkpState.enabled && rkpState.active && rkpState.error.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.duck_rkp_auto_active_note),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 4.dp),
-                                )
-                            }
+                    val statusText = when {
+                        rkpState.active -> stringResource(R.string.duck_rkp_status_active)
+                        rkpState.waitingForNetwork -> stringResource(R.string.duck_rkp_status_waiting_network)
+                        rkpState.automaticPaused -> stringResource(R.string.duck_rkp_status_paused)
+                        else -> stringResource(R.string.duck_rkp_status_idle)
+                    }
+                    InfoRow(stringResource(R.string.duck_rkp_status), statusText)
+                    if (rkpState.expiresAt > 0L) {
+                        InfoRow(
+                            stringResource(R.string.duck_rkp_expires),
+                            formatDateWithCountdown(context, rkpState.expiresAt),
+                        )
+                    }
+                    val nextAuto = if (rkpState.nextAutomaticAt > 0L) rkpState.nextAutomaticAt else rkpState.renewAt
+                    if (rkpState.enabled && nextAuto > 0L) {
+                        InfoRow(
+                            stringResource(R.string.duck_rkp_next_renew),
+                            formatDateTime(context, nextAuto),
+                        )
+                    }
+                    if (rkpState.error.isNotEmpty()) {
+                        val isTeeNotRegistered = rkpState.error == "http_error" && rkpState.detail == 444
+                        val errText = when {
+                            isTeeNotRegistered -> stringResource(R.string.duck_rkp_error_444)
+                            rkpState.error == "network_error" -> stringResource(R.string.duck_rkp_error_network)
+                            rkpState.error == "timeout" -> stringResource(R.string.duck_rkp_error_timeout)
+                            rkpState.detail != 0 -> "${rkpState.error} (${rkpState.detail})"
+                            else -> rkpState.error
                         }
+                        InfoRow(
+                            stringResource(R.string.duck_rkp_error),
+                            errText,
+                            mono = !isTeeNotRegistered &&
+                                rkpState.error != "network_error" &&
+                                rkpState.error != "timeout",
+                        )
+                    }
+                    if (rkpState.enabled && rkpState.active && rkpState.error.isEmpty()) {
+                        HubNoteRow(stringResource(R.string.duck_rkp_auto_active_note))
                     }
                 }
 
                 if (rkpState.available) {
-                    Spacer(Modifier.height(12.dp))
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -926,104 +869,78 @@ fun IntegrityScreen(
                 icon = Icons.Rounded.Key,
                 serene = serene,
                 badge = keyboxBadge,
+                note = stringResource(R.string.integrity_keybox_subtitle),
+                rows = true,
             ) {
-                Text(
-                    text = stringResource(R.string.integrity_keybox_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp),
-                )
 
                 if (info == null) {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = serene.well,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.fillMaxWidth(),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 15.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row(
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 15.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(serene.tonalActive),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(serene.tonalActive),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = if (keyboxStored.present) Icons.Rounded.Warning else Icons.Rounded.PhoneAndroid,
-                                    contentDescription = null,
-                                    tint = if (keyboxStored.present) colors.error else colors.primary,
-                                    modifier = Modifier.size(19.dp),
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
+                            Icon(
+                                imageVector = if (keyboxStored.present) Icons.Rounded.Warning else Icons.Rounded.PhoneAndroid,
+                                contentDescription = null,
+                                tint = if (keyboxStored.present) colors.error else colors.primary,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(
+                                    if (keyboxStored.present) R.string.keybox_stored_invalid
+                                    else R.string.keybox_device_default_title,
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.onSurface,
+                            )
+                            if (!keyboxStored.present) {
+                                Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = stringResource(
-                                        if (keyboxStored.present) R.string.keybox_stored_invalid
-                                        else R.string.keybox_device_default_title,
-                                    ),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.onSurface,
+                                    text = stringResource(R.string.keybox_device_default_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
                                 )
-                                if (!keyboxStored.present) {
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = stringResource(R.string.keybox_device_default_summary),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.onSurfaceVariant,
-                                    )
-                                }
                             }
                         }
                     }
                 } else {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = serene.well,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            val sourceStr = stringResource(
-                                if (rkpState.active) R.string.keybox_source_rkp else R.string.keybox_source_custom,
-                            )
-                            val loadedAt = formatStoredTimestamp(context, keyboxStored.timestamp)
-                            InfoRow(
-                                stringResource(R.string.keybox_source_label),
-                                if (loadedAt.isNotEmpty()) "$sourceStr · $loadedAt" else sourceStr,
-                            )
-                            InfoRow(stringResource(R.string.keybox_algorithms), info.algorithms.joinToString(" + "))
-                            InfoRow(stringResource(R.string.keybox_certificates), info.certificates.size.toString())
-                            info.certificates.minByOrNull { it.notAfter }?.let { earliest ->
-                                InfoRow(
-                                    stringResource(R.string.keybox_expires),
-                                    formatDateWithCountdown(context, earliest.notAfter.time),
-                                )
-                            }
-                            val crlText = when {
-                                info.expired -> stringResource(R.string.keybox_expired)
-                                revocation == Integrity.Revocation.VALID -> stringResource(R.string.keybox_valid)
-                                revocation == Integrity.Revocation.REVOKED -> stringResource(R.string.keybox_revoked)
-                                revocation == Integrity.Revocation.UNKNOWN -> stringResource(R.string.keybox_check_failed)
-                                else -> stringResource(R.string.hub_integrity_not_checked)
-                            }
-                            InfoRow(stringResource(R.string.hub_integrity_row_crl), crlText)
-                        }
+                    val sourceStr = stringResource(
+                        if (rkpState.active) R.string.keybox_source_rkp else R.string.keybox_source_custom,
+                    )
+                    val loadedAt = formatStoredTimestamp(context, keyboxStored.timestamp)
+                    InfoRow(
+                        stringResource(R.string.keybox_source_label),
+                        if (loadedAt.isNotEmpty()) "$sourceStr · $loadedAt" else sourceStr,
+                    )
+                    InfoRow(stringResource(R.string.keybox_algorithms), info.algorithms.joinToString(" + "))
+                    InfoRow(stringResource(R.string.keybox_certificates), info.certificates.size.toString())
+                    info.certificates.minByOrNull { it.notAfter }?.let { earliest ->
+                        InfoRow(
+                            stringResource(R.string.keybox_expires),
+                            formatDateWithCountdown(context, earliest.notAfter.time),
+                        )
                     }
+                    val crlText = when {
+                        info.expired -> stringResource(R.string.keybox_expired)
+                        revocation == Integrity.Revocation.VALID -> stringResource(R.string.keybox_valid)
+                        revocation == Integrity.Revocation.REVOKED -> stringResource(R.string.keybox_revoked)
+                        revocation == Integrity.Revocation.UNKNOWN -> stringResource(R.string.keybox_check_failed)
+                        else -> stringResource(R.string.hub_integrity_not_checked)
+                    }
+                    InfoRow(stringResource(R.string.hub_integrity_row_crl), crlText)
 
-                    Spacer(Modifier.height(8.dp))
                     HubSereneWellRow(
                         title = stringResource(R.string.keybox_inspect_title),
                         summary = stringResource(R.string.keybox_inspect_summary, info.certificates.size),
@@ -1033,9 +950,8 @@ fun IntegrityScreen(
                     )
                 }
 
-                Spacer(Modifier.height(12.dp))
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -1110,30 +1026,24 @@ fun IntegrityScreen(
                 title = stringResource(R.string.integrity_rules_section),
                 icon = Icons.Rounded.AppsOutage,
                 serene = serene,
+                note = stringResource(R.string.integrity_rules_subtitle),
+                rows = true,
             ) {
-                Text(
-                    text = stringResource(R.string.integrity_rules_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp),
+                HubSereneWellRow(
+                    title = stringResource(R.string.exclusions_title),
+                    summary = stringResource(R.string.exclusions_summary),
+                    icon = Icons.Rounded.AppsOutage,
+                    serene = serene,
+                    trailingValue = stringResource(R.string.integrity_excluded_count, excludedCount),
+                    onClick = onOpenExclusions,
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HubSereneWellRow(
-                        title = stringResource(R.string.exclusions_title),
-                        summary = stringResource(R.string.exclusions_summary),
-                        icon = Icons.Rounded.AppsOutage,
-                        serene = serene,
-                        trailingValue = stringResource(R.string.integrity_excluded_count, excludedCount),
-                        onClick = onOpenExclusions,
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.app_spoof_title),
-                        summary = stringResource(R.string.app_spoof_summary),
-                        icon = Icons.Rounded.Memory,
-                        serene = serene,
-                        onClick = onOpenAppSpoof,
-                    )
-                }
+                HubSereneWellRow(
+                    title = stringResource(R.string.app_spoof_title),
+                    summary = stringResource(R.string.app_spoof_summary),
+                    icon = Icons.Rounded.Memory,
+                    serene = serene,
+                    onClick = onOpenAppSpoof,
+                )
             }
         }
 

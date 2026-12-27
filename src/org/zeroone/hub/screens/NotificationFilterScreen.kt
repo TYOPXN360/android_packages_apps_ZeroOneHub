@@ -57,6 +57,8 @@ import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
 
@@ -124,12 +126,8 @@ fun NotificationFilterScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.nfilter_title),
-        subtitle = stringResource(R.string.nfilter_subtitle),
         onBack = onBack,
-        bottomContentPadding = 112.dp,
-    ) {
-        // 1. Hero
-        item(key = "nf_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HubGlassChip(serene = serene) {
@@ -156,21 +154,13 @@ fun NotificationFilterScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(
-                    text = stringResource(R.string.nfilter_hero_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = stringResource(R.string.nfilter_hero_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.72f),
-                )
+                FieldTitle(stringResource(R.string.nfilter_hero_title))
+                Spacer(Modifier.height(8.dp))
+                FieldText(stringResource(R.string.nfilter_hero_subtitle))
             }
-        }
-
+        },
+        bottomContentPadding = 112.dp,
+    ) {
         // 2. Cooldown Window Card
         item(key = "nf_cooldown") {
             HubSereneSectionCard(

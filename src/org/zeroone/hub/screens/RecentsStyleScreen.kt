@@ -41,7 +41,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +70,7 @@ import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
+import org.zeroone.support.expressive.ZeroOneSlider
 import org.zeroone.support.expressive.rememberHaptic
 
 internal const val KEY_RECENTS_CORNER_STYLE = "zeroone_recents_corner_style"
@@ -157,6 +157,10 @@ internal fun recentsCornerStyleTitleRes(style: Int): Int =
     RECENTS_CORNER_PRESETS.firstOrNull { it.id == style }?.titleRes
         ?: R.string.recents_corner_system
 
+/** The corner a recents card gets, in dp. */
+internal fun recentsCornerDp(style: Int, customDp: Int): Int =
+    if (style == RECENTS_STYLE_CUSTOM) customDp else RECENTS_CORNER_PRESETS.firstOrNull { it.id == style }?.previewDp ?: 24
+
 @Composable
 fun RecentsStyleScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -228,10 +232,7 @@ fun RecentsStyleScreen(onBack: () -> Unit) {
         title = stringResource(R.string.recents_style_title),
         subtitle = stringResource(R.string.recents_style_subtitle),
         onBack = onBack,
-        bottomContentPadding = 112.dp,
-    ) {
-        // 1. Live Interactive Recents Deck Preview
-        item(key = "recents_preview_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -294,8 +295,9 @@ fun RecentsStyleScreen(onBack: () -> Unit) {
                     onSurfaceColor = colors.onSurface,
                 )
             }
-        }
-
+        },
+        bottomContentPadding = 112.dp,
+    ) {
         // 2. Style Presets Grid
         item(key = "recents_presets") {
             HubSereneSectionCard(
@@ -376,7 +378,7 @@ fun RecentsStyleScreen(onBack: () -> Unit) {
                     color = colors.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                Slider(
+                ZeroOneSlider(
                     value = effectivePreviewDp.toFloat(),
                     onValueChange = { raw ->
                         val dp = raw.roundToInt().coerceIn(0, 48)
@@ -587,7 +589,7 @@ private fun RecentsPresetTile(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val container = if (selected) colors.primaryContainer else colors.surfaceContainerLow
+    val container = if (selected) colors.primaryContainer else rememberHubSerenePalette().well
     val content = if (selected) colors.onPrimaryContainer else colors.onSurface
     val border = if (selected) {
         BorderStroke(1.5.dp, colors.primary)

@@ -29,17 +29,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
-import org.zeroone.support.expressive.ExpressiveSwitch
-import org.zeroone.support.expressive.connectedItemShape
 
 private val TRANSLATION_TARGETS = listOf(
     "system" to R.string.lyrics_lang_system,
@@ -115,46 +116,23 @@ fun LyricsScreen(onBack: () -> Unit) {
     ) {
         // 1. Master & Display Options
         item(key = "lyrics_main") {
-            ConnectedGroup(label = stringResource(R.string.lyrics_section_display)) {
-                Surface(
-                    shape = connectedItemShape(0, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.lyrics_enable_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.lyrics_enable_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
+            HubGroup(title = stringResource(R.string.lyrics_section_display)) {
+                HubToggleRow(
+                    title = stringResource(R.string.lyrics_enable_title),
+                    summary = stringResource(R.string.lyrics_enable_summary),
+                    checked = enabled,
+                    onChange = { v ->
+                        enabled = v
+                        runCatching {
+                            Settings.Secure.putInt(cr, Settings.Secure.STATUS_BAR_SHOW_LYRIC, if (v) 1 else 0)
                         }
-                        ExpressiveSwitch(
-                            checked = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                enabled = v
-                                runCatching {
-                                    Settings.Secure.putInt(cr, Settings.Secure.STATUS_BAR_SHOW_LYRIC, if (v) 1 else 0)
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                )
 
                 // Position (Left / Right of Clock)
                 Surface(
-                    shape = connectedItemShape(1, 3),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
                 ) {
                     Column(
@@ -203,139 +181,72 @@ fun LyricsScreen(onBack: () -> Unit) {
                 }
 
                 // Word-by-word karaoke timing
-                Surface(
-                    shape = connectedItemShape(2, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.lyrics_word_timing_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.lyrics_word_timing_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
+                HubToggleRow(
+                    title = stringResource(R.string.lyrics_word_timing_title),
+                    summary = stringResource(R.string.lyrics_word_timing_summary),
+                    checked = wordTiming,
+                    enabled = enabled,
+                    onChange = { v ->
+                        wordTiming = v
+                        runCatching {
+                            Settings.Secure.putInt(
+                                cr,
+                                Settings.Secure.STATUS_BAR_LYRIC_WORD_TIMING,
+                                if (v) 1 else 0,
                             )
                         }
-                        ExpressiveSwitch(
-                            checked = wordTiming,
-                            enabled = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                wordTiming = v
-                                runCatching {
-                                    Settings.Secure.putInt(
-                                        cr,
-                                        Settings.Secure.STATUS_BAR_LYRIC_WORD_TIMING,
-                                        if (v) 1 else 0,
-                                    )
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                )
             }
         }
 
         if (position == 1) {
             item(key = "lyrics_clock_right_icon") {
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.lyrics_hide_icon_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.lyrics_hide_icon_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = hideIconClockRight,
-                            enabled = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                hideIconClockRight = v
-                                runCatching {
-                                    Settings.Secure.putInt(
-                                        cr,
-                                        Settings.Secure.STATUS_BAR_LYRIC_HIDE_ICON_CLOCK_RIGHT,
-                                        if (v) 1 else 0,
-                                    )
-                                }
-                            },
-                        )
-                    }
+                HubGroup(title = null) {
+                    HubToggleRow(
+                        title =                         stringResource(R.string.lyrics_hide_icon_title),
+                        summary =                         stringResource(R.string.lyrics_hide_icon_summary),
+                        checked =                         hideIconClockRight,
+                        enabled =                         enabled,
+                        onChange = { v ->
+                            hideIconClockRight = v
+                            runCatching {
+                                Settings.Secure.putInt(
+                                    cr,
+                                    Settings.Secure.STATUS_BAR_LYRIC_HIDE_ICON_CLOCK_RIGHT,
+                                    if (v) 1 else 0,
+                                )
+                            }
+                        },
+                    )
                 }
             }
         }
 
         // 2. Auto Translation
         item(key = "lyrics_translation") {
-            ConnectedGroup(label = stringResource(R.string.lyrics_section_translation)) {
-                Surface(
-                    shape = connectedItemShape(0, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.lyrics_translate_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.lyrics_translate_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
+            HubGroup(title = stringResource(R.string.lyrics_section_translation)) {
+                HubToggleRow(
+                    title = stringResource(R.string.lyrics_translate_title),
+                    summary = stringResource(R.string.lyrics_translate_summary),
+                    checked = showTranslation,
+                    enabled = enabled,
+                    onChange = { v ->
+                        showTranslation = v
+                        runCatching {
+                            Settings.Secure.putInt(
+                                cr,
+                                Settings.Secure.STATUS_BAR_LYRIC_SHOW_TRANSLATION,
+                                if (v) 1 else 0,
                             )
                         }
-                        ExpressiveSwitch(
-                            checked = showTranslation,
-                            enabled = enabled,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                showTranslation = v
-                                runCatching {
-                                    Settings.Secure.putInt(
-                                        cr,
-                                        Settings.Secure.STATUS_BAR_LYRIC_SHOW_TRANSLATION,
-                                        if (v) 1 else 0,
-                                    )
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                )
 
                 // Target Language
                 Surface(
-                    shape = connectedItemShape(1, 3),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth().alpha(if (enabled && showTranslation) 1f else 0.48f),
                 ) {
                     Column(
@@ -348,15 +259,16 @@ fun LyricsScreen(onBack: () -> Unit) {
                             color = colors.onSurface,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             TRANSLATION_TARGETS.forEach { (code, labelRes) ->
                                 val selected = targetLang == code
-                                Surface(
+                                HubChip(
+                                    label = stringResource(labelRes),
+                                    selected = selected,
                                     enabled = enabled && showTranslation,
                                     onClick = {
-                                        haptic(Haptic.CLICK)
                                         targetLang = code
                                         runCatching {
                                             Settings.Secure.putString(
@@ -366,62 +278,29 @@ fun LyricsScreen(onBack: () -> Unit) {
                                             )
                                         }
                                     },
-                                    shape = CircleShape,
-                                    color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                                ) {
-                                    Text(
-                                        text = stringResource(labelRes),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    )
-                                }
+                                )
                             }
                         }
                     }
                 }
 
                 // Wi-Fi Only
-                Surface(
-                    shape = connectedItemShape(2, 3),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().alpha(if (enabled && showTranslation) 1f else 0.48f),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.lyrics_wifi_only_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.lyrics_wifi_only_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
+                HubToggleRow(
+                    title = stringResource(R.string.lyrics_wifi_only_title),
+                    summary = stringResource(R.string.lyrics_wifi_only_summary),
+                    checked = wifiOnly,
+                    enabled = enabled && showTranslation,
+                    onChange = { v ->
+                        wifiOnly = v
+                        runCatching {
+                            Settings.Secure.putInt(
+                                cr,
+                                Settings.Secure.STATUS_BAR_LYRIC_TRANSLATION_WIFI_ONLY,
+                                if (v) 1 else 0,
                             )
                         }
-                        ExpressiveSwitch(
-                            checked = wifiOnly,
-                            enabled = enabled && showTranslation,
-                            onCheckedChange = { v ->
-                                haptic(if (v) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                wifiOnly = v
-                                runCatching {
-                                    Settings.Secure.putInt(
-                                        cr,
-                                        Settings.Secure.STATUS_BAR_LYRIC_TRANSLATION_WIFI_ONLY,
-                                        if (v) 1 else 0,
-                                    )
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                )
             }
         }
     }

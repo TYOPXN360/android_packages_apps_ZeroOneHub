@@ -49,7 +49,6 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -97,6 +96,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.LockStudioAiSegmenter
+import org.zeroone.support.expressive.ZeroOneSlider
 
 private const val TOOL_SMART = 0
 private const val TOOL_KEEP = 1
@@ -470,7 +470,7 @@ fun DepthMaskEditorDialog(
                         if (activeTool != TOOL_TAP_REMOVE) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.ls_brush_size), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                Slider(
+                                ZeroOneSlider(
                                     value = brushRadius,
                                     onValueChange = { brushRadius = it },
                                     valueRange = 8f..80f,

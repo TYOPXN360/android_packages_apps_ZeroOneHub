@@ -5,7 +5,6 @@
 
 package org.zeroone.hub.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -56,6 +54,7 @@ import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.data.writeSysInt
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSereneSectionCard
@@ -63,6 +62,8 @@ import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 
 private const val KEY_SMART5G_ENABLED = "zeroone_smart_5g_enabled"
 private const val KEY_SMART5G_DOWNSHIFTED = "zeroone_smart_5g_downshifted"
@@ -98,10 +99,8 @@ fun Smart5gScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.s5g_title),
-        subtitle = stringResource(R.string.s5g_subtitle),
         onBack = onBack,
-    ) {
-        item(key = "s5g_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -136,21 +135,12 @@ fun Smart5gScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.s5g_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.s5g_hero_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.78f),
-                )
+                FieldTitle(stringResource(R.string.s5g_hero_title))
+                Spacer(Modifier.height(8.dp))
+                FieldText(stringResource(R.string.s5g_hero_body))
             }
-        }
-
+        },
+    ) {
         item(key = "s5g_rules") {
             HubSereneSectionCard(
                 title = stringResource(R.string.s5g_sec_rules),
@@ -165,30 +155,19 @@ fun Smart5gScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     listOf(0, 1, 2, 5, 10).forEach { m ->
                         val sel = screenOffMin == m
-                        Surface(
+                        HubChip(
+                            label = if (m == 0) stringResource(R.string.sleep_delay_instant) else "${m}m",
+                            selected = sel,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 screenOffMin = m
                                 saveCfg()
                             },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = if (m == 0) stringResource(R.string.sleep_delay_instant) else "${m}m",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
-                            )
-                        }
+                        )
                     }
                 }
 
@@ -201,30 +180,19 @@ fun Smart5gScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     listOf(0, 15, 20, 25, 30, 40).forEach { pct ->
                         val sel = lowBatteryPct == pct
-                        Surface(
+                        HubChip(
+                            label = if (pct == 0) stringResource(R.string.state_off) else "≤ $pct%",
+                            selected = sel,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 lowBatteryPct = pct
                                 saveCfg()
                             },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = if (pct == 0) stringResource(R.string.state_off) else "≤ $pct%",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
-                            )
-                        }
+                        )
                     }
                 }
 
@@ -277,10 +245,8 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.hs_title),
-        subtitle = stringResource(R.string.hs_subtitle),
         onBack = onBack,
-    ) {
-        item(key = "hs_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 HubGlassChip(serene = serene) {
                     Icon(
@@ -299,12 +265,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.hs_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
+                FieldTitle(stringResource(R.string.hs_hero_title))
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -322,12 +283,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                                 style = MaterialTheme.typography.labelSmall,
                                 color = serene.heroOnContent.copy(alpha = 0.72f),
                             )
-                            Text(
-                                text = "${live.clientCount}",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = serene.heroOnContent,
-                            )
+                            FieldTitle("${live.clientCount}")
                         }
                     }
                     Surface(
@@ -352,8 +308,8 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                     }
                 }
             }
-        }
-
+        },
+    ) {
         // Data limit
         item(key = "hs_data_limit") {
             HubSereneSectionCard(
@@ -370,30 +326,19 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                     5120 to "5 GB",
                 )
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     options.forEach { (mb, label) ->
                         val sel = dataLimitMb == mb
-                        Surface(
+                        HubChip(
+                            label = label,
+                            selected = sel,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 dataLimitMb = mb
                                 saveCfg()
                             },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -407,30 +352,19 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                 serene = serene,
             ) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     listOf(0, 3, 5, 10, 15, 30).forEach { m ->
                         val sel = idleOffMin == m
-                        Surface(
+                        HubChip(
+                            label = if (m == 0) stringResource(R.string.state_off) else "${m} min",
+                            selected = sel,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 idleOffMin = m
                                 saveCfg()
                             },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = if (m == 0) stringResource(R.string.state_off) else "${m} min",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                            )
-                        }
+                        )
                     }
                 }
             }

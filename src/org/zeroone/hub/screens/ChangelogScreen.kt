@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -100,7 +98,7 @@ fun ChangelogScreen(onBack: () -> Unit) {
                 item {
                     SettingsCard(
                         title = release.title,
-                        icon = Icons.Rounded.NewReleases,
+                        panel = true,
                         trailing = if (installedDate != null && release.title == installedDate) {
                             { Pill(stringResource(R.string.changelog_installed)) }
                         } else {

@@ -70,13 +70,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import org.zeroone.hub.R
+import org.zeroone.hub.ui.rememberHubSerenePalette
 
 internal enum class AppPreviewMode { OPEN, CLOSE, ACTIVITY }
 
@@ -124,7 +124,7 @@ internal fun ScreenPowerPreviewStage(
             .clip(RoundedCornerShape(30.dp))
             .clickable(onClick = onReplay),
         shape = RoundedCornerShape(30.dp),
-        color = colors.surfaceContainerLowest,
+        color = rememberHubSerenePalette().card,
     ) {
         Column(
             modifier = Modifier.padding(vertical = 18.dp, horizontal = 16.dp),
@@ -654,7 +654,7 @@ internal fun AppTransitionPreviewStage(
             .clip(RoundedCornerShape(30.dp))
             .clickable(onClick = onReplay),
         shape = RoundedCornerShape(30.dp),
-        color = colors.surfaceContainerLowest,
+        color = rememberHubSerenePalette().card,
     ) {
         Column(
             modifier = Modifier.padding(vertical = 18.dp, horizontal = 16.dp),
@@ -1034,7 +1034,7 @@ internal fun ScrollingPreviewStage(
             .clip(RoundedCornerShape(30.dp))
             .clickable(onClick = onReplay),
         shape = RoundedCornerShape(30.dp),
-        color = colors.surfaceContainerLowest,
+        color = rememberHubSerenePalette().card,
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -1192,7 +1192,7 @@ internal fun SoundPreviewStage(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(30.dp),
-        color = colors.surfaceContainerLowest,
+        color = rememberHubSerenePalette().card,
     ) {
         Column(
             modifier = Modifier.padding(18.dp),

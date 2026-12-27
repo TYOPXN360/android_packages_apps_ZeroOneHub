@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,6 +61,7 @@ import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
+import org.zeroone.support.expressive.ZeroOneSlider
 import org.zeroone.support.expressive.rememberHaptic
 
 internal const val KEY_COLOR_RGB = "zeroone_color_rgb"
@@ -151,10 +151,7 @@ fun DisplayColorScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
         title = stringResource(R.string.dcolor_title),
         subtitle = stringResource(R.string.dcolor_subtitle),
         onBack = onBack,
-        bottomContentPadding = 112.dp,
-    ) {
-        // 1. Hero with Color Reference Swatches
-        item(key = "dcolor_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -248,8 +245,9 @@ fun DisplayColorScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                         ),
                 )
             }
-        }
-
+        },
+        bottomContentPadding = 112.dp,
+    ) {
         // 2. Presets + RGB & Saturation Sliders
         item(key = "dcolor_calibration") {
             HubSereneSectionCard(
@@ -334,7 +332,7 @@ fun DisplayColorScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                         color = colors.primary,
                     )
                 }
-                Slider(
+                ZeroOneSlider(
                     value = satPct.toFloat(),
                     onValueChange = { persistColor(redPct, greenPct, bluePct, it.roundToInt()) },
                     valueRange = 0f..150f,
@@ -380,7 +378,7 @@ private fun RgbChannelSlider(
             color = tint,
         )
     }
-    Slider(
+    ZeroOneSlider(
         value = value.toFloat(),
         onValueChange = { onValueChange(it.roundToInt()) },
         valueRange = 50f..100f,

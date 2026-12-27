@@ -5,63 +5,55 @@
 
 package org.zeroone.hub.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.zeroone.hub.R
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldStatement
+import org.zeroone.support.expressive.LocalZeroOneToast
+import org.zeroone.support.expressive.RowBadge
+import org.zeroone.support.expressive.Section
+import org.zeroone.support.expressive.ZeroOneChip
+import org.zeroone.support.expressive.ZeroOneChips
+import org.zeroone.support.expressive.ZeroOneRow
+import org.zeroone.support.expressive.ZeroOneSegments
+import org.zeroone.support.expressive.ZeroOneSlider
+import org.zeroone.support.expressive.ZeroOneSwitchRow
+import org.zeroone.support.expressive.rememberUndoable
+import org.zeroone.support.expressive.rowSummaryStyle
 
 /*
- * The compact rows of the redesigned pages: a quiet group label, one card per group, and rows
- * that show what a setting is set to instead of explaining it.
+ * The rows of the Hub's pages. They show what a setting is set to, and every change can be taken
+ * back from the toast above the bottom edge.
  */
 
-/** A group of rows: [title] above one card. */
+/** A group of rows under its name, each on its own ground. */
 @Composable
 fun HubGroup(
     title: String?,
@@ -69,75 +61,12 @@ fun HubGroup(
     note: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val serene = rememberHubSerenePalette()
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (title != null || trailing != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = title.orEmpty(),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                trailing?.invoke()
-            }
-        }
-        Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = serene.card,
-            contentColor = colors.onSurface,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.padding(vertical = 6.dp), content = content)
-        }
-        if (!note.isNullOrBlank()) {
-            Text(
-                text = note,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp),
-            )
-        }
-    }
-}
+) = Section(title = title, modifier = modifier, note = note, trailing = trailing, content = content)
 
+/** What the toast says about a switch, such as "Ad blocking: On". */
 @Composable
-private fun RowIcon(icon: ImageVector) {
-    val serene = rememberHubSerenePalette()
-    Box(
-        modifier = Modifier.size(34.dp).clip(CircleShape).background(serene.tonalActive),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-    }
-}
-
-@Composable
-private fun ColumnScope.RowTexts(title: String, summary: String?) {
-    val colors = MaterialTheme.colorScheme
-    Text(
-        text = title,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Medium,
-        color = colors.onSurface,
-    )
-    if (!summary.isNullOrBlank()) {
-        Text(
-            text = summary,
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-        )
-    }
-}
+internal fun switchText(title: String, on: Boolean): String =
+    title + ": " + stringResource(if (on) R.string.state_on else R.string.state_off)
 
 /**
  * Opens a page or runs something; [value] is the current state, on the right. A row that opens more
@@ -154,44 +83,21 @@ fun HubValueRow(
     expanded: Boolean? = null,
     onClick: () -> Unit,
 ) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.45f)
-            .clickable(enabled = enabled, role = Role.Button) { haptic(Haptic.CLICK); onClick() }
-            .defaultMinSize(minHeight = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (icon != null) RowIcon(icon)
-        Column(modifier = Modifier.weight(1f)) { RowTexts(title, summary) }
-        if (!value.isNullOrBlank()) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.End,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 150.dp),
-            )
-        }
-        if (chevron) {
-            Icon(
-                when (expanded) {
-                    true -> Icons.Rounded.KeyboardArrowUp
-                    false -> Icons.Rounded.KeyboardArrowDown
-                    null -> Icons.AutoMirrored.Rounded.KeyboardArrowRight
-                },
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
+    val arrow = when {
+        !chevron -> null
+        expanded == true -> Icons.Rounded.KeyboardArrowUp
+        expanded == false -> Icons.Rounded.KeyboardArrowDown
+        else -> Icons.AutoMirrored.Rounded.KeyboardArrowRight
     }
+    ZeroOneRow(
+        title = title,
+        summary = summary,
+        icon = icon,
+        value = value,
+        enabled = enabled,
+        chevron = arrow,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -203,25 +109,14 @@ fun HubToggleRow(
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
-    val haptic = rememberHaptic()
-    val change: (Boolean) -> Unit = {
-        haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-        onChange(it)
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.45f)
-            .clickable(enabled = enabled) { change(!checked) }
-            .defaultMinSize(minHeight = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (icon != null) RowIcon(icon)
-        Column(modifier = Modifier.weight(1f)) { RowTexts(title, summary) }
-        ExpressiveSwitch(checked = checked, onCheckedChange = change, enabled = enabled)
-    }
+    ZeroOneSwitchRow(
+        title = title,
+        checked = checked,
+        onCheckedChange = rememberUndoable(checked, { switchText(title, it) }, onChange),
+        summary = summary,
+        icon = icon,
+        enabled = enabled,
+    )
 }
 
 /** One of two to four choices, side by side. */
@@ -232,48 +127,7 @@ fun <T> HubSegmented(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onSelect: (T) -> Unit,
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    val serene = rememberHubSerenePalette()
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .alpha(if (enabled) 1f else 0.45f)
-            .clip(RoundedCornerShape(18.dp))
-            .background(serene.well)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        options.forEach { (value, label) ->
-            val sel = value == selected
-            val bg by animateColorAsState(if (sel) colors.primary else Color.Transparent, label = "segment")
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(bg)
-                    .clickable(enabled = enabled) { if (!sel) { haptic(Haptic.CLICK); onSelect(value) } }
-                    .semantics { role = Role.RadioButton; this.selected = sel }
-                    .defaultMinSize(minHeight = 40.dp)
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (sel) colors.onPrimary else colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
+) = ZeroOneSegments(options, selected, modifier, enabled, onSelect = onSelect)
 
 @Composable
 fun HubChip(
@@ -282,49 +136,16 @@ fun HubChip(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     onClick: () -> Unit,
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    val serene = rememberHubSerenePalette()
-    Surface(
-        onClick = { haptic(Haptic.CLICK); onClick() },
-        enabled = enabled,
-        shape = CircleShape,
-        color = if (selected) colors.primary else serene.well,
-        contentColor = if (selected) colors.onPrimary else colors.onSurface,
-        border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.4f)),
-        modifier = Modifier.semantics { role = Role.RadioButton; this.selected = selected },
-    ) {
-        Row(
-            modifier = Modifier.defaultMinSize(minHeight = 38.dp).padding(horizontal = 14.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (icon != null) Icon(icon, null, modifier = Modifier.size(16.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        }
-    }
-}
+) = ZeroOneChip(label, selected, enabled = enabled, icon = icon, onClick = onClick)
 
 /** One of many choices, as chips that wrap. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> HubChips(
     options: List<Pair<T, String>>,
     selected: T,
     enabled: Boolean = true,
     onSelect: (T) -> Unit,
-) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
-    ) {
-        options.forEach { (value, label) ->
-            HubChip(label, value == selected, enabled = enabled) { onSelect(value) }
-        }
-    }
-}
+) = ZeroOneChips(options, selected, enabled = enabled, onSelect = onSelect)
 
 /** A titled choice: segments for up to four options, wrapping chips for more. */
 @Composable
@@ -338,22 +159,35 @@ fun <T> HubChoiceRow(
     chips: Boolean = options.size > 4,
     onSelect: (T) -> Unit,
 ) {
+    val pick = rememberUndoable(
+        value = selected,
+        text = { value ->
+            val name = options.firstOrNull { it.first == value }?.second
+            if (name.isNullOrBlank()) title else "$title: $name"
+        },
+        set = onSelect,
+    )
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
         ) {
-            if (icon != null) RowIcon(icon)
-            Column(modifier = Modifier.weight(1f)) { RowTexts(title, summary) }
+            if (icon != null) RowBadge(icon)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (!summary.isNullOrBlank()) {
+                    Text(summary, style = rowSummaryStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         if (chips) {
-            HubChips(options, selected, enabled, onSelect)
+            HubChips(options, selected, enabled, pick)
         } else {
-            HubSegmented(options, selected, enabled = enabled, onSelect = onSelect)
+            HubSegmented(options, selected, enabled = enabled, onSelect = pick)
         }
     }
 }
@@ -367,42 +201,60 @@ fun HubSliderRow(
     range: ClosedFloatingPointRange<Float>,
     steps: Int = 0,
     enabled: Boolean = true,
+    summary: String? = null,
+    icon: ImageVector? = null,
     trailing: (@Composable () -> Unit)? = null,
     onFinished: (() -> Unit)? = null,
     onChange: (Float) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val toast = LocalZeroOneToast.current
+    val change by rememberUpdatedState(onChange)
+    val finish by rememberUpdatedState(onFinished)
+    val said by rememberUpdatedState("$title: $valueText")
+    // Where the thumb was before it was dragged; NaN while nobody drags it
+    var before by remember { mutableFloatStateOf(Float.NaN) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.45f)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = valueText,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary,
-            )
+            if (icon != null) RowBadge(icon)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (!summary.isNullOrBlank()) {
+                    Text(summary, style = rowSummaryStyle(), color = colors.onSurfaceVariant)
+                }
+            }
+            Text(valueText, style = MaterialTheme.typography.titleSmall, color = colors.primary)
             trailing?.invoke()
         }
-        Slider(
+        ZeroOneSlider(
             value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
-            onValueChangeFinished = onFinished,
+            onValueChange = {
+                if (before.isNaN()) before = value
+                onChange(it)
+            },
+            onValueChangeFinished = {
+                val old = before
+                before = Float.NaN
+                onFinished?.invoke()
+                if (!old.isNaN() && old != value) {
+                    toast?.show(said) {
+                        change(old)
+                        finish?.invoke()
+                    }
+                }
+            },
             valueRange = range,
             steps = steps,
             enabled = enabled,
+            modifier = Modifier.semantics { contentDescription = title },
         )
     }
 }
@@ -412,7 +264,7 @@ fun HubSliderRow(
 fun <T> HubFilterChips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, label) -> HubChip(label, value == selected) { onSelect(value) } }
     }
@@ -423,8 +275,24 @@ fun <T> HubFilterChips(options: List<Pair<T, String>>, selected: T, onSelect: (T
 fun HubNoteRow(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
+        style = rowSummaryStyle(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
     )
+}
+
+/** The main switch of a page, on its field: what is on, what that means, and the switch itself. */
+@Composable
+fun HubFieldSwitch(title: String, text: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val haptic = rememberHaptic()
+    FieldStatement(title = title, text = text) {
+        ExpressiveSwitch(
+            checked = checked,
+            onCheckedChange = {
+                haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
+                onChange(it)
+            },
+            modifier = Modifier.semantics { contentDescription = title },
+        )
+    }
 }

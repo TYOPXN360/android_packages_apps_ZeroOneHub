@@ -45,17 +45,17 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
 import org.zeroone.support.expressive.ConnectedNavRow
 import org.zeroone.support.expressive.CookieIconBadge
-import org.zeroone.support.expressive.ExpressiveSwitch
 import org.zeroone.support.expressive.ExpressiveTone
 import org.zeroone.support.expressive.IconBadgeShape
 import org.zeroone.support.expressive.KEY_ICON_BADGE_SHAPE
 import org.zeroone.support.expressive.LocalIconBadgeShape
-import org.zeroone.support.expressive.connectedItemShape
 
 private const val KEY_HOME_LAYOUT = "zeroone_settings_home_layout"
 private const val KEY_SHOW_HERO = "zeroone_settings_show_hero"
@@ -139,10 +139,10 @@ fun SettingsStyleScreen(
     ) {
         // 1. Icon Badge Shape Picker (affects Settings + ZeroOne Hub globally)
         item(key = "icon_badge_shape") {
-            ConnectedGroup(label = stringResource(R.string.settings_style_icon_section)) {
+            HubGroup(title = stringResource(R.string.settings_style_icon_section)) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     FlowRow(
@@ -198,10 +198,10 @@ fun SettingsStyleScreen(
 
         // 2. Settings Homepage Composition
         item(key = "home_composition") {
-            ConnectedGroup(label = stringResource(R.string.settings_style_layout_section)) {
+            HubGroup(title = stringResource(R.string.settings_style_layout_section)) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -315,10 +315,10 @@ fun SettingsStyleScreen(
 
         // 2b. Card Color Mode (Dynamic Monet vs Uniform vs Neutral vs Custom)
         item(key = "home_card_colors") {
-            ConnectedGroup(label = stringResource(R.string.settings_style_color_section)) {
+            HubGroup(title = stringResource(R.string.settings_style_color_section)) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -326,8 +326,8 @@ fun SettingsStyleScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             listOf(
                                 0 to R.string.settings_color_dynamic,
@@ -336,23 +336,14 @@ fun SettingsStyleScreen(
                                 3 to R.string.settings_color_custom,
                             ).forEach { (mode, labelRes) ->
                                 val selected = colorMode == mode
-                                Surface(
+                                HubChip(
+                                    label = stringResource(labelRes),
+                                    selected = selected,
                                     onClick = {
-                                        haptic(Haptic.CLICK)
                                         colorMode = mode
                                         runCatching { Settings.System.putInt(cr, KEY_CARD_COLOR_MODE, mode) }
                                     },
-                                    shape = CircleShape,
-                                    color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                                ) {
-                                    Text(
-                                        text = stringResource(labelRes),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                                    )
-                                }
+                                )
                             }
                         }
                         if (colorMode == 3) {
@@ -396,7 +387,7 @@ fun SettingsStyleScreen(
 
         // 2c. Icon Packs & Theme Store shortcut
         item(key = "home_icon_packs_link") {
-            ConnectedGroup(label = stringResource(R.string.icon_packs_title)) {
+            HubGroup(title = stringResource(R.string.icon_packs_title)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.icon_packs_title),
                     summary = stringResource(R.string.icon_packs_home_summary),
@@ -411,71 +402,25 @@ fun SettingsStyleScreen(
 
         // 3. Header Cards
         item(key = "home_cards") {
-            ConnectedGroup(label = stringResource(R.string.settings_style_cards_section)) {
-                Surface(
-                    shape = connectedItemShape(0, 2),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_show_hero_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_show_hero_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = showHero,
-                            onCheckedChange = { checked ->
-                                haptic(if (checked) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                showHero = checked
-                                runCatching { Settings.System.putInt(cr, KEY_SHOW_HERO, if (checked) 1 else 0) }
-                            },
-                        )
-                    }
-                }
-                Surface(
-                    shape = connectedItemShape(1, 2),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_show_hub_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_show_hub_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = showHub,
-                            onCheckedChange = { checked ->
-                                haptic(if (checked) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                showHub = checked
-                                runCatching { Settings.System.putInt(cr, KEY_SHOW_HUB, if (checked) 1 else 0) }
-                            },
-                        )
-                    }
-                }
+            HubGroup(title = stringResource(R.string.settings_style_cards_section)) {
+                HubToggleRow(
+                    title = stringResource(R.string.settings_show_hero_title),
+                    summary = stringResource(R.string.settings_show_hero_summary),
+                    checked = showHero,
+                    onChange = { checked ->
+                        showHero = checked
+                        runCatching { Settings.System.putInt(cr, KEY_SHOW_HERO, if (checked) 1 else 0) }
+                    },
+                )
+                HubToggleRow(
+                    title = stringResource(R.string.settings_show_hub_title),
+                    summary = stringResource(R.string.settings_show_hub_summary),
+                    checked = showHub,
+                    onChange = { checked ->
+                        showHub = checked
+                        runCatching { Settings.System.putInt(cr, KEY_SHOW_HUB, if (checked) 1 else 0) }
+                    },
+                )
             }
         }
     }

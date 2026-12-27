@@ -112,6 +112,7 @@ import org.zeroone.hub.data.ChargingHistoryStore.HistoryData
 import org.zeroone.hub.data.ChargingHistoryStore.LiveSnapshot
 import org.zeroone.hub.data.ChargingHistoryStore.Session
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSerenePalette
@@ -122,6 +123,8 @@ import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.hub.ui.squishable
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 
 private enum class CurveMetric { BOTH, POWER, TEMP }
 private enum class CurveScope { RECENT_7, TIMELINE }
@@ -246,31 +249,11 @@ fun ChargingHistoryScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.ch_title),
-        subtitle = stringResource(R.string.ch_subtitle),
         onBack = onBack,
-        actions = {
-            if (history.sessions.isNotEmpty()) {
-                HubTopBarCircleButton(
-                    icon = Icons.Rounded.DeleteOutline,
-                    contentDescription = stringResource(R.string.ch_clear_history),
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        showClearConfirm = true
-                    },
-                )
-            }
-        },
-    ) {
-        if (selectedSession == null) {
-            item(key = "ch_empty") {
-                EmptyChargingHistoryCard(
-                    live = live,
-                    serene = serene,
-                )
-            }
-        } else {
-            // 1. Hero Summary Card (Live or Selected Session)
-            item(key = "ch_hero") {
+        hero = {
+            if (selectedSession == null) {
+                EmptyChargingHistoryCard(live = live, serene = serene)
+            } else {
                 SessionHeroCard(
                     session = selectedSession,
                     live = if (selectedSession.isLive) live else null,
@@ -289,7 +272,21 @@ fun ChargingHistoryScreen(onBack: () -> Unit) {
                     serene = serene,
                 )
             }
-
+        },
+        actions = {
+            if (history.sessions.isNotEmpty()) {
+                HubTopBarCircleButton(
+                    icon = Icons.Rounded.DeleteOutline,
+                    contentDescription = stringResource(R.string.ch_clear_history),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        showClearConfirm = true
+                    },
+                )
+            }
+        },
+    ) {
+        if (selectedSession != null) {
             // 2. Interactive Power & Temp Curve Card
             item(key = "ch_curve") {
                 val recentForChart = remember(allSessions) {
@@ -589,26 +586,17 @@ private fun SessionHeroCard(
         Spacer(Modifier.height(14.dp))
 
         // Session Title & Meta
-        Text(
-            text = stringResource(
-                if (session.isLive) R.string.ch_live_summary_title
-                else R.string.ch_last_summary_title
-            ),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = serene.heroOnContent,
-        )
+        FieldTitle(stringResource(
+            if (session.isLive) R.string.ch_live_summary_title
+            else R.string.ch_last_summary_title
+        ))
         Spacer(Modifier.height(3.dp))
         val timeLabel = ChargingHistoryStore.formatSessionTimestamp(
             context, session.startTime, todayWord, yesterdayWord
         )
         val plugLabel = plugTypeLabel(session.plugType, session.maxWatts)
         val gainText = if (session.levelGain > 0) " (+${session.levelGain}%)" else ""
-        Text(
-            text = "${session.startLevel}% → ${session.endLevel}%$gainText · $timeLabel · $plugLabel",
-            style = MaterialTheme.typography.bodySmall,
-            color = serene.heroOnContent.copy(alpha = 0.78f),
-        )
+        FieldText("${session.startLevel}% → ${session.endLevel}%$gainText · $timeLabel · $plugLabel")
 
         Spacer(Modifier.height(12.dp))
 
@@ -796,11 +784,7 @@ private fun SessionHeroCard(
                             tint = tempTint,
                             modifier = Modifier.size(16.dp),
                         )
-                        Text(
-                            text = thermalDesc,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = serene.heroOnContent.copy(alpha = 0.88f),
-                        )
+                        FieldText(thermalDesc)
                     }
                 }
             }
@@ -1833,21 +1817,11 @@ private fun FilterPill(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(
+    HubChip(
+        label = label,
+        selected = selected,
         onClick = onClick,
-        shape = CircleShape,
-        color = if (selected) serene.tonalActive else serene.well,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = if (selected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-        )
-    }
+    )
 }
 
 @Composable
@@ -1878,18 +1852,9 @@ private fun EmptyChargingHistoryCard(
             }
             Spacer(Modifier.height(14.dp))
         }
-        Text(
-            text = stringResource(R.string.ch_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = serene.heroOnContent,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.ch_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = serene.heroOnContent.copy(alpha = 0.80f),
-        )
+        FieldTitle(stringResource(R.string.ch_empty_title))
+        Spacer(Modifier.height(8.dp))
+        FieldText(stringResource(R.string.ch_empty_body))
     }
 }
 

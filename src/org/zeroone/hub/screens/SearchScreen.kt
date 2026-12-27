@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,11 +15,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,27 +53,24 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WifiTethering
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -98,12 +99,17 @@ import org.zeroone.hub.data.HubSearch
 import org.zeroone.support.expressive.ConnectedGroup
 import org.zeroone.support.expressive.ConnectedNavRow
 import org.zeroone.support.expressive.ExpressiveTone
+import org.zeroone.support.expressive.LocalFieldTone
+import org.zeroone.support.expressive.LocalZeroOneStyle
+import org.zeroone.support.expressive.ZeroOneBarButton
+import org.zeroone.support.expressive.ZeroOneStyle
+import org.zeroone.support.expressive.rememberFieldColors
+import org.zeroone.support.expressive.rememberGrounds
 
 /**
  * Search across the Hub: opened from the search button on the home screen. Results are grouped
  * by where they are; tapping one opens its page (and scrolls to the setting on feature pages).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(onOpen: (route: String, focus: String?) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -114,7 +120,12 @@ fun SearchScreen(onOpen: (route: String, focus: String?) -> Unit, onBack: () -> 
         value = withContext(Dispatchers.Default) { HubSearch.build(context) }
     }
     val results = remember(index, query) { index?.let { HubSearch.search(it, query) }.orEmpty() }
-    val background = MaterialTheme.colorScheme.surfaceContainer
+    val background = rememberGrounds().page
+    val bar = if (LocalZeroOneStyle.current == ZeroOneStyle.EXPRESSIVE) {
+        background
+    } else {
+        rememberFieldColors(LocalFieldTone.current).container
+    }
 
     // Keyboard up on open, but not again when coming back to earlier results
     LaunchedEffect(Unit) { if (query.isEmpty()) runCatching { focus.requestFocus() } }
@@ -122,22 +133,27 @@ fun SearchScreen(onOpen: (route: String, focus: String?) -> Unit, onBack: () -> 
     Scaffold(
         containerColor = background,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.navigate_up))
-                    }
-                },
-                title = {
-                    SearchField(
-                        value = query,
-                        onValueChange = { query = it },
-                        onSearch = { keyboard?.hide() },
-                        modifier = Modifier.focusRequester(focus).padding(end = 12.dp),
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(bar)
+                    .statusBarsPadding()
+                    .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ZeroOneBarButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.navigate_up),
+                    onClick = onBack,
+                )
+                SearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    onSearch = { keyboard?.hide() },
+                    modifier = Modifier.weight(1f).focusRequester(focus),
+                )
+            }
         },
     ) { padding ->
         when {
@@ -187,9 +203,9 @@ private fun SearchField(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier.fillMaxWidth().height(48.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = colors.surfaceContainerHighest,
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = rememberGrounds().row,
     ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 4.dp),

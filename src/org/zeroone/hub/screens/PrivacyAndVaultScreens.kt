@@ -69,6 +69,7 @@ import org.zeroone.hub.data.PrivacyRadarStore.Category
 import org.zeroone.hub.data.readSysInt
 import org.zeroone.hub.data.writeSysInt
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSereneSectionCard
@@ -77,6 +78,8 @@ import org.zeroone.hub.ui.HubTopBarCircleButton
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 
 private const val KEY_VAULT_ENABLED = "zeroone_notif_vault_enabled"
 private const val KEY_VAULT_DAYS = "zeroone_notif_vault_retention_days"
@@ -130,22 +133,8 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.nvault_title),
-        subtitle = stringResource(R.string.nvault_subtitle),
         onBack = onBack,
-        actions = {
-            if (entries.isNotEmpty()) {
-                HubTopBarCircleButton(
-                    icon = Icons.Rounded.DeleteOutline,
-                    contentDescription = stringResource(R.string.ch_clear_history),
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        showClear = true
-                    },
-                )
-            }
-        },
-    ) {
-        item(key = "nv_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -171,13 +160,8 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.nvault_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(6.dp))
+                FieldTitle(stringResource(R.string.nvault_hero_title))
+                Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(7, 14, 30).forEach { d ->
                         val sel = retentionDays == d
@@ -203,8 +187,20 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
                     }
                 }
             }
-        }
-
+        },
+        actions = {
+            if (entries.isNotEmpty()) {
+                HubTopBarCircleButton(
+                    icon = Icons.Rounded.DeleteOutline,
+                    contentDescription = stringResource(R.string.ch_clear_history),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        showClear = true
+                    },
+                )
+            }
+        },
+    ) {
         item(key = "nv_controls") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 AppSearchField(query = query, onQuery = { query = it })
@@ -215,24 +211,13 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
                         VaultTab.PINNED to stringResource(R.string.nvault_tab_pinned),
                     ).forEach { (t, lbl) ->
                         val sel = tab == t
-                        Surface(
+                        HubChip(
+                            label = lbl,
+                            selected = sel,
                             onClick = {
-                                haptic(Haptic.CLICK)
                                 tab = t
                             },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(
-                                text = lbl,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -392,33 +377,8 @@ fun ClipboardHistoryScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.clip_hist_title),
-        subtitle = stringResource(R.string.clip_hist_subtitle),
         onBack = onBack,
-        actions = {
-            HubTopBarCircleButton(
-                icon = Icons.Rounded.Add,
-                contentDescription = stringResource(R.string.clip_hist_add_template),
-                onClick = {
-                    haptic(Haptic.CLICK)
-                    newTemplate = ""
-                    showAddDialog = true
-                },
-            )
-            if (items.any { !it.pinned }) {
-                HubTopBarCircleButton(
-                    icon = Icons.Rounded.DeleteOutline,
-                    contentDescription = stringResource(R.string.ch_clear_history),
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        scope.launch {
-                            items = withContext(Dispatchers.IO) { ClipboardHistoryStore.clearUnpinned() }
-                        }
-                    },
-                )
-            }
-        },
-    ) {
-        item(key = "chist_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -444,21 +404,35 @@ fun ClipboardHistoryScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.clip_hist_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.clip_hist_hero_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.78f),
+                FieldTitle(stringResource(R.string.clip_hist_hero_title))
+                Spacer(Modifier.height(8.dp))
+                FieldText(stringResource(R.string.clip_hist_hero_body))
+            }
+        },
+        actions = {
+            HubTopBarCircleButton(
+                icon = Icons.Rounded.Add,
+                contentDescription = stringResource(R.string.clip_hist_add_template),
+                onClick = {
+                    haptic(Haptic.CLICK)
+                    newTemplate = ""
+                    showAddDialog = true
+                },
+            )
+            if (items.any { !it.pinned }) {
+                HubTopBarCircleButton(
+                    icon = Icons.Rounded.DeleteOutline,
+                    contentDescription = stringResource(R.string.ch_clear_history),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        scope.launch {
+                            items = withContext(Dispatchers.IO) { ClipboardHistoryStore.clearUnpinned() }
+                        }
+                    },
                 )
             }
-        }
-
+        },
+    ) {
         item(key = "chist_search") {
             AppSearchField(query = query, onQuery = { query = it })
         }
@@ -603,10 +577,8 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.pradar_title),
-        subtitle = stringResource(R.string.pradar_subtitle),
         onBack = onBack,
-    ) {
-        item(key = "pr_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 HubGlassChip(serene = serene) {
                     Icon(Icons.Rounded.Radar, null, tint = colors.primary, modifier = Modifier.size(14.dp))
@@ -618,25 +590,16 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.pradar_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.pradar_hero_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.78f),
-                )
+                FieldTitle(stringResource(R.string.pradar_hero_title))
+                Spacer(Modifier.height(8.dp))
+                FieldText(stringResource(R.string.pradar_hero_body))
             }
-        }
-
+        },
+    ) {
         item(key = "pr_filters") {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 val cats: List<Pair<Category?, Int>> = listOf(
                     null to R.string.ch_filter_all,
@@ -649,24 +612,13 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                 )
                 cats.forEach { (cat, lblRes) ->
                     val sel = filterCat == cat
-                    Surface(
+                    HubChip(
+                        label = stringResource(lblRes),
+                        selected = sel,
                         onClick = {
-                            haptic(Haptic.CLICK)
                             filterCat = cat
                         },
-                        shape = CircleShape,
-                        color = if (sel) serene.tonalActive else serene.well,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                    ) {
-                        Text(
-                            text = stringResource(lblRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -724,9 +676,12 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                                             color = colors.onSurfaceVariant,
                                         )
                                     }
-                                    Surface(
+                                    HubChip(
+                                        label = stringResource(
+                                            if (ev.isRestricted) R.string.pradar_blocked else R.string.pradar_restrict
+                                        ),
+                                        selected = ev.isRestricted,
                                         onClick = {
-                                            haptic(Haptic.CLICK)
                                             val next = !ev.isRestricted
                                             PrivacyRadarStore.setOpRestricted(
                                                 context, ev.uid, ev.packageName, ev.opStr, next
@@ -737,20 +692,7 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                                                 } else it
                                             }
                                         },
-                                        shape = CircleShape,
-                                        color = if (ev.isRestricted) colors.errorContainer else serene.card,
-                                        contentColor = MaterialTheme.colorScheme.onSurface,
-                                    ) {
-                                        Text(
-                                            text = stringResource(
-                                                if (ev.isRestricted) R.string.pradar_blocked else R.string.pradar_restrict
-                                            ),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (ev.isRestricted) colors.onErrorContainer else colors.primary,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                        )
-                                    }
+                                    )
                                 }
                             }
                         }

@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -35,7 +33,6 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,10 +56,12 @@ import org.zeroone.hub.R
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.NavRow
 import org.zeroone.hub.ui.Pill
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
+import org.zeroone.hub.ui.rememberHubSerenePalette
 
 private const val DEFAULT_THRESHOLD_KB = 1
 private const val MAX_CUSTOM_THRESHOLD_KB = 200
@@ -153,14 +152,13 @@ fun NetworkSpeedScreen(onBack: () -> Unit) {
         title = stringResource(R.string.net_speed_title),
         subtitle = stringResource(R.string.net_speed_subtitle),
         onBack = onBack,
-    ) {
-        item(key = "net_speed_preview") {
+        hero = {
             NetworkSpeedPreviewCard(
                 enabled = enabled,
                 thresholdKb = thresholdKb,
             )
-        }
-
+        },
+    ) {
         item(key = "net_speed_toggle") {
             SettingsCard(
                 title = stringResource(R.string.net_speed_section_display),
@@ -196,46 +194,14 @@ fun NetworkSpeedScreen(onBack: () -> Unit) {
                     enabled = { enabled },
                     onSelect = writeThreshold,
                 )
-                Spacer(Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.net_speed_custom_slider_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = badgeText,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.net_speed_custom_slider_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Slider(
-                            value = thresholdKb.coerceIn(0, MAX_CUSTOM_THRESHOLD_KB).toFloat(),
-                            onValueChange = { raw -> writeThreshold(raw.roundToInt()) },
-                            valueRange = 0f..MAX_CUSTOM_THRESHOLD_KB.toFloat(),
-                            enabled = enabled,
-                        )
-                    }
-                }
+                HubSliderRow(
+                    title = stringResource(R.string.net_speed_custom_slider_title),
+                    summary = stringResource(R.string.net_speed_custom_slider_summary),
+                    valueText = badgeText,
+                    value = thresholdKb.coerceIn(0, MAX_CUSTOM_THRESHOLD_KB).toFloat(),
+                    range = 0f..MAX_CUSTOM_THRESHOLD_KB.toFloat(),
+                    enabled = enabled,
+                ) { raw -> writeThreshold(raw.roundToInt()) }
             }
         }
 
@@ -262,7 +228,7 @@ private fun NetworkSpeedPreviewCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainerHigh,
+        color = rememberHubSerenePalette().card,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -294,7 +260,7 @@ private fun NetworkSpeedPreviewCard(
             // Simulated status bar capsule
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = colors.surfaceContainerLowest,
+                color = rememberHubSerenePalette().well,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(

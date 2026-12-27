@@ -67,7 +67,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -88,11 +87,19 @@ import org.zeroone.hub.data.AppRules
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubPanel
 import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.LocalSegments
+import org.zeroone.support.expressive.SectionTitle
+import org.zeroone.support.expressive.ZeroOneRow
+import org.zeroone.support.expressive.rowSummaryStyle
 
 private const val RECENT_MS = 10 * DateUtils.MINUTE_IN_MILLIS
 
@@ -160,32 +167,23 @@ private fun clock(context: Context, time: Long): String = DateUtils.formatDateTi
 
 // --- Pieces ----------------------------------------------------------------------------------
 
+/** A group of rows; with [panel] free content on one ground. */
 @Composable
-private fun WellCard(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = rememberHubSerenePalette().card,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            if (title != null) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp).semantics { heading() },
-                )
-            }
-            content()
-        }
+private fun WellCard(title: String? = null, panel: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    if (!panel) {
+        HubGroup(title, content = content)
+        return
+    }
+    Column {
+        if (title != null) SectionTitle(title)
+        HubPanel { Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
     }
 }
 
 @Composable
 private fun Well(
     modifier: Modifier = Modifier,
-    color: Color = rememberHubSerenePalette().well,
+    color: Color = if (LocalSegments.current != null) Color.Transparent else rememberHubSerenePalette().card,
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -193,36 +191,26 @@ private fun Well(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(if (LocalSegments.current != null) 7.dp else 28.dp))
             .background(color)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button) { haptic(Haptic.CLICK); onClick() } else Modifier)
             .then(modifier)
-            .defaultMinSize(minHeight = 60.dp)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .defaultMinSize(minHeight = 64.dp)
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         content = content,
     )
 }
 
-@Composable
-private fun Orb(icon: ImageVector, strong: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.size(38.dp).clip(CircleShape)
-            .background(if (strong) colors.primary else rememberHubSerenePalette().tonalActive),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = if (strong) colors.onPrimary else colors.primary, modifier = Modifier.size(19.dp))
-    }
-}
+
 
 @Composable
 private fun RowScope.Texts(title: String, text: String?) {
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Column(Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
         if (!text.isNullOrBlank()) {
-            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text, style = rowSummaryStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -233,46 +221,21 @@ private fun Paragraph(text: String) {
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        modifier = if (LocalSegments.current != null) {
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+        } else {
+            Modifier.padding(horizontal = 4.dp)
+        },
     )
 }
 
 @Composable
-private fun NavWell(
-    icon: ImageVector,
-    title: String,
-    text: String,
-    value: String? = null,
-    strong: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val serene = rememberHubSerenePalette()
-    Well(color = if (strong) serene.tonalActive else serene.well, onClick = onClick) {
-        Orb(icon, strong)
-        Texts(title, text)
-        if (value != null) {
-            Text(value, style = MaterialTheme.typography.labelLarge, color = colors.primary, maxLines = 1)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
-    }
-}
+private fun NavWell(icon: ImageVector, title: String, text: String, value: String? = null, onClick: () -> Unit) =
+    ZeroOneRow(title = title, summary = text, icon = icon, value = value, onClick = onClick)
 
 @Composable
-private fun SwitchWell(icon: ImageVector, title: String, text: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    val haptic = rememberHaptic()
-    Well {
-        Orb(icon)
-        Texts(title, text)
-        ExpressiveSwitch(
-            checked = on,
-            onCheckedChange = {
-                haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                onChange(it)
-            },
-        )
-    }
-}
+private fun SwitchWell(icon: ImageVector, title: String, text: String, on: Boolean, onChange: (Boolean) -> Unit) =
+    HubToggleRow(title, on, icon = icon, summary = text, onChange = onChange)
 
 @Composable
 private fun PillButton(
@@ -290,7 +253,7 @@ private fun PillButton(
         onClick = { haptic(Haptic.CLICK); onClick() },
         enabled = enabled,
         shape = CircleShape,
-        color = container ?: if (main) colors.primary else rememberHubSerenePalette().wellElevated,
+        color = container ?: if (main) colors.primary else rememberHubSerenePalette().well,
         contentColor = ink ?: if (main) colors.onPrimary else colors.onSurface,
         modifier = modifier,
     ) {
@@ -391,9 +354,12 @@ fun AdBlockScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
     val now = rememberNow()
     val hasRevanced = remember { HubSettings.revancedInstalled() }
 
-    HubPage(title = stringResource(R.string.ab_title), subtitle = stringResource(R.string.ab_subtitle), onBack = onBack) {
+    HubPage(
+        title = stringResource(R.string.ab_title),
+        onBack = onBack,
+        hero = { Hero(s, stats, updating, now) },
+    ) {
         if (s.on && s.failed) item(key = "ab_failed") { FailedCard(s, updating) }
-        item(key = "ab_hero") { Hero(s, stats, updating, now) }
         item(key = "ab_level") {
             WellCard(stringResource(R.string.ab_level)) {
                 LEVELS.forEach { (level, title, text) -> LevelRow(s.level == level, title, text) { AdBlock.setLevel(context, level) } }
@@ -403,7 +369,6 @@ fun AdBlockScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
             WellCard {
                 NavWell(
                     Icons.Rounded.ReportProblem, stringResource(R.string.ab_fix), stringResource(R.string.ab_fix_row),
-                    strong = true,
                 ) { onOpen(Routes.AD_BLOCK_FIX) }
                 NavWell(
                     Icons.Rounded.Apps, stringResource(R.string.ab_apps), stringResource(R.string.ab_apps_row),
@@ -433,7 +398,7 @@ fun AdBlockScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
             }
         }
         item(key = "ab_cannot") {
-            WellCard(stringResource(R.string.ab_cannot)) {
+            WellCard(stringResource(R.string.ab_cannot), panel = true) {
                 Paragraph(stringResource(R.string.ab_cannot_text))
                 if (hasRevanced) PillButton(stringResource(R.string.ab_revanced)) { onOpen(Routes.REVANCED) }
             }
@@ -452,7 +417,7 @@ private fun listLine(s: AdBlock.State, updating: Boolean): String = when {
 private fun LevelRow(selected: Boolean, title: Int, text: Int, onClick: () -> Unit) {
     val serene = rememberHubSerenePalette()
     Well(
-        color = if (selected) serene.tonalActive else serene.well,
+        color = if (selected) serene.tonalActive else Color.Transparent,
         modifier = Modifier.semantics { role = Role.RadioButton; this.selected = selected },
         onClick = onClick,
     ) {
@@ -499,20 +464,16 @@ private fun Hero(s: AdBlock.State, stats: AdBlock.Stats, updating: Boolean, now:
                 waiting && updating -> stringResource(R.string.ab_loading_first)
                 else -> NumberFormat.getIntegerInstance().format(stats.blocked)
             },
-            style = if (waiting && updating) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displayMedium,
+            style = if (waiting && updating) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.SemiBold,
             color = serene.heroOnContent,
         )
-        Text(
-            when {
-                !s.on -> stringResource(R.string.ab_off_text)
-                waiting && updating -> stringResource(R.string.ab_loading_first_text)
-                paused || stats.total == 0L -> stringResource(R.string.ab_blocked_today)
-                else -> stringResource(R.string.ab_blocked_share, (stats.blocked * 100 / stats.total).toInt())
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = serene.heroOnContent.copy(alpha = 0.8f),
-        )
+        FieldText(when {
+            !s.on -> stringResource(R.string.ab_off_text)
+            waiting && updating -> stringResource(R.string.ab_loading_first_text)
+            paused || stats.total == 0L -> stringResource(R.string.ab_blocked_today)
+            else -> stringResource(R.string.ab_blocked_share, (stats.blocked * 100 / stats.total).toInt())
+        })
         if (s.on) {
             Spacer(Modifier.height(16.dp))
             if (paused) {
@@ -557,7 +518,7 @@ fun AdBlockFixScreen(onBack: () -> Unit) {
     HubPage(title = stringResource(R.string.ab_fix), subtitle = stringResource(R.string.ab_fix_sub), onBack = onBack) {
         if (!s.record) {
             item(key = "fix_record") {
-                WellCard {
+                WellCard(panel = true) {
                     Paragraph(stringResource(R.string.ab_fix_record))
                     PillButton(stringResource(R.string.ab_record_on), main = true) {
                         AdBlock.edit(context) { it.copy(record = true) }
@@ -575,7 +536,7 @@ fun AdBlockFixScreen(onBack: () -> Unit) {
             val shown = apps.filter { q.isEmpty() || it.label.contains(q, true) }.sortedByDescending { it.uid in byUid }
             items(shown, key = { it.packageName }) { a ->
                 val n = byUid[a.uid]?.size ?: 0
-                Well(color = rememberHubSerenePalette().card, onClick = { picked = a.packageName }) {
+                Well(onClick = { picked = a.packageName }) {
                     RuleAppIcon(a)
                     Texts(
                         a.label,
@@ -599,7 +560,7 @@ fun AdBlockFixScreen(onBack: () -> Unit) {
         item(key = "fix_app") {
             WellCard {
                 Row(
-                    Modifier.padding(horizontal = 4.dp),
+                    Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -611,7 +572,7 @@ fun AdBlockFixScreen(onBack: () -> Unit) {
             }
         }
         item(key = "fix_off") {
-            WellCard {
+            WellCard(panel = true) {
                 Paragraph(stringResource(if (free) R.string.ab_fix_free else R.string.ab_fix_hint))
                 PillButton(
                     stringResource(if (free) R.string.ab_fix_block_again else R.string.ab_fix_off_here),
@@ -653,7 +614,7 @@ fun AdBlockAppsScreen(onBack: () -> Unit) {
         if (shown.isEmpty()) item(key = "apps_none") { Paragraph(stringResource(R.string.rules_no_match)) }
         items(shown, key = { it.packageName }) { a ->
             val free = a.packageName in s.exempt
-            Well(color = rememberHubSerenePalette().card) {
+            Well {
                 RuleAppIcon(a)
                 Texts(a.label, stringResource(if (free) R.string.ab_app_free else R.string.ab_app_filtered))
                 ExpressiveSwitch(checked = !free, onCheckedChange = { AdBlock.setExempt(context, a.packageName, !it) })
@@ -681,7 +642,7 @@ fun AdBlockRulesScreen(onBack: () -> Unit) {
 
     HubPage(title = stringResource(R.string.ab_rules), subtitle = stringResource(R.string.ab_rules_sub), onBack = onBack) {
         item(key = "rules_add") {
-            WellCard(stringResource(R.string.ab_address)) {
+            WellCard(stringResource(R.string.ab_address), panel = true) {
                 InputField(input, "ads.example.com", link = false, onChange = { input = it; bad = false }, onDone = { add(true) })
                 Text(
                     stringResource(if (bad) R.string.ab_address_bad else R.string.ab_address_hint),
@@ -697,7 +658,7 @@ fun AdBlockRulesScreen(onBack: () -> Unit) {
         }
         if (s.rules.isEmpty()) item(key = "rules_none") { Paragraph(stringResource(R.string.ab_rules_none)) }
         items(s.rules, key = { it.name }) { r ->
-            Well(color = rememberHubSerenePalette().card) {
+            Well {
                 Texts(r.name, stringResource(if (r.block) R.string.ab_rule_blocked else R.string.ab_rule_allowed))
                 IconButton(onClick = { AdBlock.removeRule(context, r.name) }) {
                     Icon(Icons.Rounded.Close, stringResource(R.string.ab_remove, r.name))
@@ -730,13 +691,7 @@ fun AdBlockLogScreen(onBack: () -> Unit) {
         }
         if (stats.record.isEmpty()) item(key = "log_none") { Paragraph(stringResource(R.string.ab_log_none)) }
         items(stats.record, key = { "${it.uid} ${it.name}" }) { b ->
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = rememberHubSerenePalette().card,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                BlockedWell(b.name, timesLine(context, b, labels.getOrPut(b.uid) { nameOfUid(context, b.uid) }), s)
-            }
+            BlockedWell(b.name, timesLine(context, b, labels.getOrPut(b.uid) { nameOfUid(context, b.uid) }), s)
         }
     }
 }
@@ -762,7 +717,7 @@ fun AdBlockListsScreen(onBack: () -> Unit) {
     HubPage(title = stringResource(R.string.ab_lists), subtitle = stringResource(R.string.ab_lists_sub), onBack = onBack) {
         if (s.failed) item(key = "lists_failed") { FailedCard(s, updating) }
         item(key = "lists_now") {
-            WellCard {
+            WellCard(panel = true) {
                 Row(Modifier.padding(horizontal = 4.dp)) {
                     Texts(
                         stringResource(LEVELS.first { it.first == s.level }.second),
@@ -788,7 +743,7 @@ fun AdBlockListsScreen(onBack: () -> Unit) {
             }
         }
         item(key = "lists_own") {
-            WellCard(stringResource(R.string.ab_own_list)) {
+            WellCard(stringResource(R.string.ab_own_list), panel = true) {
                 Paragraph(stringResource(R.string.ab_own_list_text))
                 s.lists.forEach { url ->
                     Well {

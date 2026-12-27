@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,13 +55,16 @@ import kotlin.math.roundToInt
 import org.json.JSONObject
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.rememberHaptic
-import org.zeroone.support.expressive.ConnectedGroup
+import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ConnectedNavRow
 import org.zeroone.support.expressive.ExpressiveSwitch
 import org.zeroone.support.expressive.ExpressiveTone
-import org.zeroone.support.expressive.connectedItemShape
 
 private const val KEY_THEME_STYLE = "android.theme.customization.theme_style"
 private const val KEY_COLOR_SOURCE = "android.theme.customization.color_source"
@@ -211,12 +213,10 @@ fun MonetEngineScreen(
         title = stringResource(R.string.home_theme_colors_title),
         subtitle = stringResource(R.string.monet_subtitle),
         onBack = onBack,
-    ) {
-        // 1. Live Monet Palette Preview
-        item(key = "monet_preview") {
+        hero = {
             Surface(
                 shape = RoundedCornerShape(28.dp),
-                color = colors.surfaceContainerHigh,
+                color = rememberHubSerenePalette().card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -270,39 +270,30 @@ fun MonetEngineScreen(
                     }
                 }
             }
-        }
-
+        },
+    ) {
         // 2. Theme Style (Algorithm)
         item(key = "monet_styles") {
-            ConnectedGroup(label = stringResource(R.string.monet_section_style)) {
+            HubGroup(title = stringResource(R.string.monet_section_style)) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         THEME_STYLES.forEach { (styleKey, labelRes) ->
                             val selected = state.themeStyle == styleKey
-                            Surface(
+                            HubChip(
+                                label = stringResource(labelRes),
+                                selected = selected,
                                 onClick = {
-                                    haptic(Haptic.CLICK)
                                     update(state.copy(themeStyle = styleKey))
                                 },
-                                shape = CircleShape,
-                                color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -311,10 +302,10 @@ fun MonetEngineScreen(
 
         // 3. Accent Color Source (Wallpaper vs Custom Swatch)
         item(key = "monet_accent") {
-            ConnectedGroup(label = stringResource(R.string.monet_section_accent)) {
+            HubGroup(title = stringResource(R.string.monet_section_accent)) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -399,144 +390,56 @@ fun MonetEngineScreen(
 
         // 4. Luminance & Chroma Tuning
         item(key = "monet_tuning") {
-            ConnectedGroup(label = stringResource(R.string.monet_section_tuning)) {
-                Surface(
-                    shape = connectedItemShape(0, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.monet_luminance_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = "${(lumDraft * 100).roundToInt()}%",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.primary,
-                            )
-                        }
-                        Slider(
-                            value = lumDraft,
-                            onValueChange = { lumDraft = it },
-                            onValueChangeFinished = {
-                                haptic(Haptic.CLICK)
-                                update(state.copy(luminance = (lumDraft * 20f).roundToInt() / 20f))
-                            },
-                            valueRange = 0.5f..1.5f,
-                            steps = 19,
-                        )
-                    }
-                }
-                Surface(
-                    shape = connectedItemShape(1, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.monet_chroma_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = "${(chromaDraft * 100).roundToInt()}%",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.primary,
-                            )
-                        }
-                        Slider(
-                            value = chromaDraft,
-                            onValueChange = { chromaDraft = it },
-                            onValueChangeFinished = {
-                                haptic(Haptic.CLICK)
-                                update(state.copy(chroma = (chromaDraft * 20f).roundToInt() / 20f))
-                            },
-                            valueRange = 0.5f..2.0f,
-                            steps = 29,
-                        )
-                    }
-                }
-                Surface(
-                    shape = connectedItemShape(2, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.monet_whole_palette_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.monet_whole_palette_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = state.wholePalette,
-                            onCheckedChange = { checked ->
-                                haptic(if (checked) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                update(state.copy(wholePalette = checked))
-                            },
-                        )
-                    }
-                }
-                Surface(
-                    shape = connectedItemShape(3, 4),
-                    color = colors.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.monet_tint_bg_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.monet_tint_bg_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = state.tintBackground,
-                            onCheckedChange = { checked ->
-                                haptic(if (checked) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                update(state.copy(tintBackground = checked))
-                            },
-                        )
-                    }
-                }
+            HubGroup(title = stringResource(R.string.monet_section_tuning)) {
+                HubSliderRow(
+                    title = stringResource(R.string.monet_luminance_title),
+                    valueText = "${(lumDraft * 100).roundToInt()}%",
+                    value = lumDraft,
+                    range = 0.5f..1.5f,
+                    steps = 19,
+                    onFinished = {
+                        haptic(Haptic.CLICK)
+                        update(state.copy(luminance = (lumDraft * 20f).roundToInt() / 20f))
+                    },
+                    onChange = { lumDraft = it },
+                )
+                HubSliderRow(
+                    title = stringResource(R.string.monet_chroma_title),
+                    valueText = "${(chromaDraft * 100).roundToInt()}%",
+                    value = chromaDraft,
+                    range = 0.5f..2.0f,
+                    steps = 29,
+                    onFinished = {
+                        haptic(Haptic.CLICK)
+                        update(state.copy(chroma = (chromaDraft * 20f).roundToInt() / 20f))
+                    },
+                    onChange = { chromaDraft = it },
+                )
+                HubToggleRow(
+                    title = stringResource(R.string.monet_whole_palette_title),
+                    summary = stringResource(R.string.monet_whole_palette_summary),
+                    checked = state.wholePalette,
+                    onChange = { checked ->
+                        update(state.copy(wholePalette = checked))
+                    },
+                )
+                HubToggleRow(
+                    title = stringResource(R.string.monet_tint_bg_title),
+                    summary = stringResource(R.string.monet_tint_bg_summary),
+                    checked = state.tintBackground,
+                    onChange = { checked ->
+                        update(state.copy(tintBackground = checked))
+                    },
+                )
             }
         }
 
         // 5. Optional Custom Background Color
         item(key = "monet_bg") {
-            ConnectedGroup(label = stringResource(R.string.monet_section_bg)) {
+            HubGroup(title = stringResource(R.string.monet_section_bg)) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -604,7 +507,7 @@ fun MonetEngineScreen(
 
         // 6. UI Gradients sub-page
         item(key = "monet_gradients") {
-            ConnectedGroup(label = stringResource(R.string.monet_gradients_section)) {
+            HubGroup(title = stringResource(R.string.monet_gradients_section)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.monet_gradients_title),
                     summary = stringResource(R.string.monet_gradients_summary),

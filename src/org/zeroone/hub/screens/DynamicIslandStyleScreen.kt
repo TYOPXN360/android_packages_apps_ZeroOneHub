@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -53,7 +52,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,7 +86,9 @@ import org.zeroone.hub.R
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.NavRow
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
@@ -398,8 +398,10 @@ fun DynamicIslandStyleScreen(
         writeDisabledIslandEvents(cr, next)
     }
 
-    HubPage(title = stringResource(R.string.di_nav_title), onBack = onBack) {
-        item(key = "di_preview") {
+    HubPage(
+        title = stringResource(R.string.di_nav_title),
+        onBack = onBack,
+        hero = {
             DynamicIslandLivePreviewCard(
                 themeId = selectedTheme,
                 chipStyle = chipStyle,
@@ -410,8 +412,8 @@ fun DynamicIslandStyleScreen(
                 alertShowAppName = alertShowAppName,
                 onPreviewModeChange = { previewMode = it },
             )
-        }
-
+        },
+    ) {
         item(key = "di_themes") {
             SettingsCard(
                 title = stringResource(R.string.di_theme_section),
@@ -451,7 +453,6 @@ fun DynamicIslandStyleScreen(
                         Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ENABLED, if (on) 1 else 0)
                     },
                 )
-                Spacer(Modifier.height(4.dp))
                 ChoiceList(
                     choices = chipStyleChoices,
                     selected = chipStyle,
@@ -460,7 +461,6 @@ fun DynamicIslandStyleScreen(
                         Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_CHIP_STYLE, style)
                     },
                 )
-                Spacer(Modifier.height(4.dp))
                 NavRow(
                     icon = Icons.Rounded.NotificationsActive,
                     title = stringResource(R.string.di_manage_events_title),
@@ -519,104 +519,49 @@ fun DynamicIslandStyleScreen(
                     }
                 } else null,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(if (islandEnabled) 1f else 0.48f)
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.di_width_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = colors.onSurface,
-                        )
-                        Text(
-                            text = "${islandWidth} dp",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primary,
-                        )
-                    }
-                    Slider(
-                        value = islandWidth.toFloat(),
-                        onValueChange = { raw ->
-                            islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(80, 180)
-                        },
-                        onValueChangeFinished = {
-                            runCatching { Settings.System.putInt(cr, KEY_DI_WIDTH, islandWidth) }
-                        },
-                        valueRange = 80f..180f,
-                        enabled = islandEnabled,
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.di_height_scale_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = colors.onSurface,
-                        )
-                        Text(
-                            text = "${islandHeightScale}%",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primary,
-                        )
-                    }
-                    Slider(
-                        value = islandHeightScale.toFloat(),
-                        onValueChange = { raw ->
-                            islandHeightScale = ((raw / 5f).roundToInt() * 5).coerceIn(70, 140)
-                        },
-                        onValueChangeFinished = {
-                            runCatching {
-                                Settings.System.putInt(cr, KEY_DI_HEIGHT_SCALE, islandHeightScale)
-                            }
-                        },
-                        valueRange = 70f..140f,
-                        enabled = islandEnabled,
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.di_vertical_offset_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = colors.onSurface,
-                        )
-                        Text(
-                            text = if (islandVerticalOffset > 0) "+${islandVerticalOffset}%" else "${islandVerticalOffset}%",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primary,
-                        )
-                    }
-                    Slider(
-                        value = islandVerticalOffset.toFloat(),
-                        onValueChange = { raw ->
-                            islandVerticalOffset = ((raw / 5f).roundToInt() * 5).coerceIn(-100, 100)
-                        },
-                        onValueChangeFinished = {
-                            runCatching {
-                                Settings.System.putInt(cr, KEY_DI_VERTICAL_OFFSET, islandVerticalOffset)
-                            }
-                        },
-                        valueRange = -100f..100f,
-                        enabled = islandEnabled,
-                    )
-                }
+                HubSliderRow(
+                    title = stringResource(R.string.di_width_title),
+                    valueText = "${islandWidth} dp",
+                    value = islandWidth.toFloat(),
+                    range = 80f..180f,
+                    enabled = islandEnabled,
+                    onFinished = {
+                        runCatching { Settings.System.putInt(cr, KEY_DI_WIDTH, islandWidth) }
+                    },
+                    onChange = { raw ->
+                        islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(80, 180)
+                    },
+                )
+                HubSliderRow(
+                    title = stringResource(R.string.di_height_scale_title),
+                    valueText = "${islandHeightScale}%",
+                    value = islandHeightScale.toFloat(),
+                    range = 70f..140f,
+                    enabled = islandEnabled,
+                    onFinished = {
+                        runCatching {
+                            Settings.System.putInt(cr, KEY_DI_HEIGHT_SCALE, islandHeightScale)
+                        }
+                    },
+                    onChange = { raw ->
+                        islandHeightScale = ((raw / 5f).roundToInt() * 5).coerceIn(70, 140)
+                    },
+                )
+                HubSliderRow(
+                    title = stringResource(R.string.di_vertical_offset_title),
+                    valueText = if (islandVerticalOffset > 0) "+${islandVerticalOffset}%" else "${islandVerticalOffset}%",
+                    value = islandVerticalOffset.toFloat(),
+                    range = -100f..100f,
+                    enabled = islandEnabled,
+                    onFinished = {
+                        runCatching {
+                            Settings.System.putInt(cr, KEY_DI_VERTICAL_OFFSET, islandVerticalOffset)
+                        }
+                    },
+                    onChange = { raw ->
+                        islandVerticalOffset = ((raw / 5f).roundToInt() * 5).coerceIn(-100, 100)
+                    },
+                )
             }
         }
 
@@ -668,44 +613,20 @@ fun DynamicIslandStyleScreen(
                         runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_NOTIF_STYLE, style) }
                     },
                 )
-                Spacer(Modifier.height(6.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(if (anyActive && notifAlertsEnabled) 1f else 0.48f)
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.di_alert_corner_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = colors.onSurface,
-                        )
-                        Text(
-                            text = if (alertCornerDp < 0) stringResource(R.string.di_alert_corner_auto) else "${alertCornerDp} dp",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primary,
-                        )
-                    }
-                    Slider(
-                        value = (if (alertCornerDp < 0) 28 else alertCornerDp).toFloat(),
-                        onValueChange = { raw ->
-                            alertCornerDp = ((raw / 2f).roundToInt() * 2).coerceIn(8, 36)
-                            previewMode = 1
-                        },
-                        onValueChangeFinished = {
-                            runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_CORNER, alertCornerDp) }
-                        },
-                        valueRange = 8f..36f,
-                        enabled = anyActive && notifAlertsEnabled,
-                    )
-                }
+                HubSliderRow(
+                    title = stringResource(R.string.di_alert_corner_title),
+                    valueText = if (alertCornerDp < 0) stringResource(R.string.di_alert_corner_auto) else "${alertCornerDp} dp",
+                    value = (if (alertCornerDp < 0) 28 else alertCornerDp).toFloat(),
+                    range = 8f..36f,
+                    enabled = anyActive && notifAlertsEnabled,
+                    onFinished = {
+                        runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_CORNER, alertCornerDp) }
+                    },
+                    onChange = { raw ->
+                        alertCornerDp = ((raw / 2f).roundToInt() * 2).coerceIn(8, 36)
+                        previewMode = 1
+                    },
+                )
                 SettingSwitch(
                     title = stringResource(R.string.di_alert_show_actions_title),
                     subtitle = stringResource(R.string.di_alert_show_actions_summary),
@@ -749,7 +670,6 @@ fun DynamicIslandStyleScreen(
                         runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_OPEN_ANIM, style) }
                     },
                 )
-                Spacer(Modifier.height(4.dp))
                 SettingSwitch(
                     title = stringResource(R.string.di_media_gestures_title),
                     subtitle = stringResource(R.string.di_media_gestures_summary),
@@ -908,8 +828,8 @@ fun DynamicIslandStyleScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .alpha(if (anyActive && notifAlertsEnabled) 1f else 0.48f)
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.di_alert_timeout_title),
@@ -917,31 +837,22 @@ fun DynamicIslandStyleScreen(
                         color = colors.onSurface,
                     )
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ALERT_TIMEOUT_OPTIONS.forEach { (ms, label) ->
                             val selected = alertTimeoutMs == ms
-                            Surface(
+                            HubChip(
+                                label = label,
+                                selected = selected,
                                 enabled = anyActive && notifAlertsEnabled,
                                 onClick = {
-                                    haptic(Haptic.CLICK)
                                     alertTimeoutMs = ms
                                     runCatching {
                                         Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_TIMEOUT, ms)
                                     }
                                 },
-                                shape = CircleShape,
-                                color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -976,7 +887,7 @@ fun DynamicIslandStyleScreen(
     }
 }
 
-private data class PreviewIslandPalette(
+internal data class PreviewIslandPalette(
     val bg: Color,
     val onCard: Color,
     val secondary: Color,
@@ -992,7 +903,7 @@ private data class PreviewIslandPalette(
 )
 
 @Composable
-private fun previewPaletteFor(themeId: Int, accent: Color): PreviewIslandPalette {
+internal fun previewPaletteFor(themeId: Int, accent: Color): PreviewIslandPalette {
     val scheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
     return when (themeId) {

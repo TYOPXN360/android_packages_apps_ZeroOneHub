@@ -13,12 +13,20 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -26,19 +34,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.zeroone.hub.screens.AUTO_START_TAB
+import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AdBlockAppsScreen
 import org.zeroone.hub.screens.AdBlockFixScreen
 import org.zeroone.hub.screens.AdBlockListsScreen
 import org.zeroone.hub.screens.AdBlockLogScreen
 import org.zeroone.hub.screens.AdBlockRulesScreen
 import org.zeroone.hub.screens.AdBlockScreen
-import org.zeroone.hub.screens.AboutScreen
+import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.AppRulesAppScreen
 import org.zeroone.hub.screens.AppRulesScreen
 import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.BatteryIconStyleScreen
+import org.zeroone.hub.screens.BootAnimationScreen
+import org.zeroone.hub.screens.ChangelogScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
 import org.zeroone.hub.screens.ClipboardHistoryScreen
@@ -46,15 +57,19 @@ import org.zeroone.hub.screens.DeviceCareScreen
 import org.zeroone.hub.screens.DisplayAndAodStudioScreen
 import org.zeroone.hub.screens.DisplayColorScreen
 import org.zeroone.hub.screens.DualAppsScreen
-import org.zeroone.hub.screens.RootScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
+import org.zeroone.hub.screens.FeaturePageScreen
 import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.GesturesAndScreenshotScreen
 import org.zeroone.hub.screens.HapticsStudioScreen
 import org.zeroone.hub.screens.HeadsUpScreen
+import org.zeroone.hub.screens.HomeScreen
 import org.zeroone.hub.screens.HotspotGuardScreen
 import org.zeroone.hub.screens.IconPacksScreen
 import org.zeroone.hub.screens.IdleDrainScreen
+import org.zeroone.hub.screens.IntegrityScreen
+import org.zeroone.hub.screens.InterfaceCategoryScreen
+import org.zeroone.hub.screens.KeyboxExclusionsScreen
 import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
@@ -62,34 +77,30 @@ import org.zeroone.hub.screens.NetworkSpeedScreen
 import org.zeroone.hub.screens.NotificationFilterScreen
 import org.zeroone.hub.screens.NotificationVaultScreen
 import org.zeroone.hub.screens.PerfProfilesScreen
+import org.zeroone.hub.screens.PrivacyCategoryScreen
 import org.zeroone.hub.screens.PrivacyRadarScreen
 import org.zeroone.hub.screens.ProfileBackupScreen
 import org.zeroone.hub.screens.QsCustomizerScreen
 import org.zeroone.hub.screens.QsStyleScreen
-import org.zeroone.hub.screens.RecentsStyleScreen
 import org.zeroone.hub.screens.ReVancedScreen
+import org.zeroone.hub.screens.RecentsStyleScreen
+import org.zeroone.hub.screens.RootScreen
+import org.zeroone.hub.screens.Routes
+import org.zeroone.hub.screens.SearchScreen
 import org.zeroone.hub.screens.SecurityGuardStudioScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
 import org.zeroone.hub.screens.SleepModeScreen
 import org.zeroone.hub.screens.Smart5gScreen
 import org.zeroone.hub.screens.SoundAndCallStudioScreen
-import org.zeroone.hub.screens.VolumePanelStyleScreen
-import org.zeroone.hub.screens.ZeroFreezeScreen
-import org.zeroone.hub.screens.AnimationsScreen
-import org.zeroone.hub.screens.BootAnimationScreen
-import org.zeroone.hub.screens.ChangelogScreen
-import org.zeroone.hub.screens.FeaturePageScreen
-import org.zeroone.hub.screens.HomeScreen
-import org.zeroone.hub.screens.InterfaceCategoryScreen
-import org.zeroone.hub.screens.PrivacyCategoryScreen
 import org.zeroone.hub.screens.SystemCategoryScreen
-import org.zeroone.hub.screens.IntegrityScreen
-import org.zeroone.hub.screens.KeyboxExclusionsScreen
-import org.zeroone.hub.screens.Routes
-import org.zeroone.hub.screens.SearchScreen
+import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.WeatherScreen
+import org.zeroone.hub.screens.ZeroFreezeScreen
 import org.zeroone.hub.ui.HubFloatingCapsuleDock
 import org.zeroone.hub.ui.ZeroOneHubTheme
+import org.zeroone.support.expressive.LocalZeroOneToast
+import org.zeroone.support.expressive.ZeroOneToastHost
+import org.zeroone.support.expressive.ZeroOneToastState
 
 class HubActivity : ComponentActivity() {
     companion object {
@@ -175,6 +186,10 @@ class HubActivity : ComponentActivity() {
                         else -> nav.navigate(Routes.feature(target))
                     }
                 }
+                val toast = remember { ZeroOneToastState() }
+                // An undo belongs to the page that offered it
+                LaunchedEffect(currentRoute) { toast.clear() }
+                CompositionLocalProvider(LocalZeroOneToast provides toast) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     NavHost(navController = nav, startDestination = startRoute) {
                         // Opened from Settings: the arrow goes back there
@@ -189,21 +204,21 @@ class HubActivity : ComponentActivity() {
                             InterfaceCategoryScreen(
                                 onOpen = openRoute,
                                 onSearch = { nav.navigate(Routes.SEARCH) },
-                                onBack = null,
+                                onBack = { finish() },
                             )
                         }
                         composable(Routes.CAT_PRIVACY) {
                             PrivacyCategoryScreen(
                                 onOpen = openRoute,
                                 onSearch = { nav.navigate(Routes.SEARCH) },
-                                onBack = null,
+                                onBack = { finish() },
                             )
                         }
                         composable(Routes.CAT_SYSTEM) {
                             SystemCategoryScreen(
                                 onOpen = openRoute,
                                 onSearch = { nav.navigate(Routes.SEARCH) },
-                                onBack = null,
+                                onBack = { finish() },
                             )
                         }
                     composable(Routes.SEARCH) {
@@ -387,13 +402,18 @@ class HubActivity : ComponentActivity() {
                         }
                     }
                     }
-                    if (currentRoute in dockRoutes) {
-                        HubFloatingCapsuleDock(
-                            currentRoute = currentRoute,
-                            onSelectRoute = navigateTopTab,
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                        )
+                    Column(
+                        modifier = Modifier.align(Alignment.BottomCenter).imePadding(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        ZeroOneToastHost(toast, Modifier.padding(horizontal = 12.dp))
+                        if (currentRoute in dockRoutes) {
+                            HubFloatingCapsuleDock(currentRoute = currentRoute, onSelectRoute = navigateTopTab)
+                        } else {
+                            Spacer(Modifier.navigationBarsPadding().height(12.dp))
+                        }
                     }
+                }
                 }
             }
         }

@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -88,6 +89,8 @@ import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
 
@@ -567,12 +570,8 @@ fun ProfileBackupScreen(onBack: () -> Unit) {
 
     HubPage(
         title = stringResource(R.string.profile_backup_title),
-        subtitle = stringResource(R.string.profile_backup_subtitle),
         onBack = onBack,
-        bottomContentPadding = 112.dp,
-    ) {
-        // 1. Hero Card
-        item(key = "profile_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -602,21 +601,13 @@ fun ProfileBackupScreen(onBack: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(
-                    text = stringResource(R.string.profile_hero_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = stringResource(R.string.profile_hero_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.72f),
-                )
+                FieldTitle(stringResource(R.string.profile_hero_title))
+                Spacer(Modifier.height(8.dp))
+                FieldText(stringResource(R.string.profile_hero_subtitle))
             }
-        }
-
+        },
+        bottomContentPadding = 112.dp,
+    ) {
         // Status Feedback Banner
         statusMessage?.let { (isOk, msg) ->
             item(key = "profile_status") {
@@ -893,7 +884,7 @@ private fun ProfileCategoryCheckRow(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = if (checked) colors.surfaceContainerHigh else colors.surfaceContainerLow,
+        color = if (checked) rememberHubSerenePalette().well else Color.Transparent,
         border = BorderStroke(
             width = 1.dp,
             color = if (checked) colors.primary.copy(alpha = 0.45f) else colors.outlineVariant.copy(alpha = 0.35f),

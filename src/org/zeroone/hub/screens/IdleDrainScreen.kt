@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Insights
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +77,8 @@ import org.zeroone.hub.ui.HubTopBarCircleButton
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.hub.ui.squishable
+import org.zeroone.support.expressive.FieldText
+import org.zeroone.support.expressive.FieldTitle
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -109,23 +109,8 @@ fun IdleDrainScreen(
 
     HubPage(
         title = stringResource(R.string.idle_title),
-        subtitle = stringResource(R.string.idle_subtitle),
         onBack = onBack,
-        actions = {
-            if (sessions.isNotEmpty()) {
-                HubTopBarCircleButton(
-                    icon = Icons.Rounded.DeleteOutline,
-                    contentDescription = stringResource(R.string.ch_clear_history),
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        showClear = true
-                    },
-                )
-            }
-        },
-    ) {
-        // 1. Hero Card: Latest/Selected Idle Session OR Since-Boot Deep Sleep Overview
-        item(key = "idle_hero") {
+        hero = {
             HubSilkHeroCard(serene = serene) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -167,18 +152,9 @@ fun IdleDrainScreen(
                     val ts = ChargingHistoryStore.formatSessionTimestamp(
                         context, selected.startTime, todayWord, yesterdayWord
                     )
-                    Text(
-                        text = stringResource(R.string.idle_hero_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = serene.heroOnContent,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = "${selected.startLevel}% → ${selected.endLevel}% (-${selected.levelDrop}%) · $ts",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = serene.heroOnContent.copy(alpha = 0.78f),
-                    )
+                    FieldTitle(stringResource(R.string.idle_hero_title))
+                    Spacer(Modifier.height(8.dp))
+                    FieldText("${selected.startLevel}% → ${selected.endLevel}% (-${selected.levelDrop}%) · $ts")
                     Spacer(Modifier.height(12.dp))
 
                     // Deep Sleep vs Awake visual bar
@@ -234,18 +210,9 @@ fun IdleDrainScreen(
                         )
                     }
                 } else {
-                    Text(
-                        text = stringResource(R.string.idle_empty_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = serene.heroOnContent,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.idle_empty_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = serene.heroOnContent.copy(alpha = 0.78f),
-                    )
+                    FieldTitle(stringResource(R.string.idle_empty_title))
+                    Spacer(Modifier.height(8.dp))
+                    FieldText(stringResource(R.string.idle_empty_body))
                     Spacer(Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -270,8 +237,20 @@ fun IdleDrainScreen(
                     }
                 }
             }
-        }
-
+        },
+        actions = {
+            if (sessions.isNotEmpty()) {
+                HubTopBarCircleButton(
+                    icon = Icons.Rounded.DeleteOutline,
+                    contentDescription = stringResource(R.string.ch_clear_history),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        showClear = true
+                    },
+                )
+            }
+        },
+    ) {
         // 2. Multi-Session Drain & Deep Sleep Trend Curve
         if (sessions.size >= 2) {
             item(key = "idle_curve") {
@@ -310,70 +289,69 @@ fun IdleDrainScreen(
                     title = stringResource(R.string.idle_recent_title),
                     icon = Icons.Rounded.History,
                     serene = serene,
+                    rows = true,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        sessions.take(12).forEach { s ->
-                            val isSel = s.id == selected?.id
-                            val ts = ChargingHistoryStore.formatSessionTimestamp(
-                                context, s.startTime, todayWord, yesterdayWord
-                            )
-                            val dur = ChargingHistoryStore.formatDuration(s.durationSec, compact = true)
-                            val dot = drainColor(s.drainPerHourPct, serene.isDark)
-                            Surface(
-                                onClick = {
-                                    haptic(Haptic.CLICK)
-                                    selectedId = s.id
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                color = if (isSel) serene.tonalActive.copy(alpha = 0.6f) else serene.well,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                border = if (isSel) BorderStroke(1.2.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                                modifier = Modifier.fillMaxWidth().squishable(scaleDown = 0.985f),
+                    sessions.take(12).forEach { s ->
+                        val isSel = s.id == selected?.id
+                        val ts = ChargingHistoryStore.formatSessionTimestamp(
+                            context, s.startTime, todayWord, yesterdayWord
+                        )
+                        val dur = ChargingHistoryStore.formatDuration(s.durationSec, compact = true)
+                        val dot = drainColor(s.drainPerHourPct, serene.isDark)
+                        Surface(
+                            onClick = {
+                                haptic(Haptic.CLICK)
+                                selectedId = s.id
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (isSel) serene.tonalActive else Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = if (isSel) BorderStroke(1.2.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                            modifier = Modifier.fillMaxWidth().squishable(scaleDown = 0.985f),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = "$ts · $dur",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = colors.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        Text(
-                                            text = "-${s.levelDrop}% (${s.startLevel}→${s.endLevel}%)",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = dot,
-                                        )
-                                    }
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = String.format(Locale.US, "%.2f%%/h", s.drainPerHourPct),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.onSurfaceVariant,
-                                        )
-                                        Text(
-                                            text = stringResource(
-                                                R.string.idle_row_sleep,
-                                                s.deepSleepPct.roundToInt(),
-                                                ChargingHistoryStore.formatDuration(s.awakeSec, compact = true),
-                                            ),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.onSurfaceVariant,
-                                        )
-                                    }
+                                    Text(
+                                        text = "$ts · $dur",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Text(
+                                        text = "-${s.levelDrop}% (${s.startLevel}→${s.endLevel}%)",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = dot,
+                                    )
+                                }
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = String.format(Locale.US, "%.2f%%/h", s.drainPerHourPct),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.idle_row_sleep,
+                                            s.deepSleepPct.roundToInt(),
+                                            ChargingHistoryStore.formatDuration(s.awakeSec, compact = true),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }
@@ -388,6 +366,7 @@ fun IdleDrainScreen(
                 title = stringResource(R.string.idle_companion_title),
                 icon = Icons.Rounded.BatteryChargingFull,
                 serene = serene,
+                rows = true,
             ) {
                 HubSereneWellRow(
                     title = stringResource(R.string.ch_title),
