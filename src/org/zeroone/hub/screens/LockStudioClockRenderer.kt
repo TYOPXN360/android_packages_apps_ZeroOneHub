@@ -243,6 +243,8 @@ fun LockStudioPreviewCanvas(
     onTapAt: ((x: Float, y: Float, w: Float, h: Float) -> Unit)? = null,
     modifier: Modifier = Modifier,
     corner: Dp = 28.dp,
+    /** Without the photo and without a ground of its own, for a small picture of the clock. */
+    clockOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
@@ -290,7 +292,7 @@ fun LockStudioPreviewCanvas(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(corner))
-            .background(Color.Black)
+            .background(if (clockOnly) Color.Transparent else Color.Black)
             .onSizeChanged { canvasSize = it }
             .then(
                 if (interactiveDrag && drag != null) {
@@ -327,7 +329,7 @@ fun LockStudioPreviewCanvas(
             ),
     ) {
         // Layer 0: Wallpaper + Backdrop Art Filter (Color-Pop B&W, Cinema, Duotone Poster, Matte Frame)
-        if (!aodPreview) {
+        if (!aodPreview && !clockOnly) {
             val backdropFilter = remember(config.backdropStyle, primaryArgb, secondaryArgb) {
                 buildPreviewBackdropFilter(config.backdropStyle, primaryArgb, secondaryArgb)
             }
@@ -1185,7 +1187,7 @@ private fun PreviewClockCanvas(
     }
 }
 
-private fun resolvePreviewColors(context: Context, config: LockStudioConfig): Pair<Int, Int> {
+internal fun resolvePreviewColors(context: Context, config: LockStudioConfig): Pair<Int, Int> {
     return when (config.colorMode) {
         LockStudioConst.COLOR_WHITE -> 0xFFFFFFFF.toInt() to 0xFFE2E8F0.toInt()
         LockStudioConst.COLOR_CUSTOM -> config.primaryColor to config.secondaryColor

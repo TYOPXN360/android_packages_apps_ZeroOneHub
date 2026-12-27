@@ -34,11 +34,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -56,13 +58,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
-import org.zeroone.hub.data.LOCK_STUDIO_PRESET_CATALOG
 import org.zeroone.hub.data.LockStudioAiSegmenter
 import org.zeroone.hub.data.LockStudioConfig
 import org.zeroone.hub.data.LockStudioConst
 import org.zeroone.hub.data.LockStudioStore
 import org.zeroone.support.expressive.Haptic
-import org.zeroone.support.expressive.LocalZeroOneToast
+import org.zeroone.support.expressive.StatusBarIcons
 import org.zeroone.support.expressive.ZeroOneToastState
 import org.zeroone.support.expressive.rememberHaptic
 
@@ -163,17 +164,17 @@ private tailrec fun Context.activity(): Activity? = when (this) {
     else -> null
 }
 
-/** Light status and navigation bar icons, for as long as the dark editor is open. */
+/** White icons at both edges of the display, for as long as a photo is behind them. */
 @Composable
 private fun LightBarIcons() {
     val context = LocalContext.current
+    StatusBarIcons(ground = Color.Black, ink = Color.White)
     DisposableEffect(context) {
         val bars = context.activity()?.window?.insetsController
-        val both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        val before = (bars?.systemBarsAppearance ?: 0) and both
-        bars?.setSystemBarsAppearance(0, both)
-        onDispose { bars?.setSystemBarsAppearance(before, both) }
+        val buttons = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        val before = (bars?.systemBarsAppearance ?: 0) and buttons
+        bars?.setSystemBarsAppearance(0, buttons)
+        onDispose { bars?.setSystemBarsAppearance(before, buttons) }
     }
 }
 
@@ -181,9 +182,9 @@ private fun LightBarIcons() {
 private class CutoutJob(val photo: Bitmap, val mask: Bitmap?, val search: Boolean, val offerWallpaper: Boolean)
 
 /**
- * Lock Studio: all lock screens to choose from, and an editor over the whole display for the one
- * that is chosen. Every change is on the real lock screen right away; Cancel and Undo bring back
- * what was there before.
+ * Lock Studio: the lock screen over the whole display, first to choose a style and then to change it.
+ * Both are the same picture with another panel at the bottom. Every change is on the real lock screen
+ * right away; Cancel and Undo bring back what was there before.
  */
 @Composable
 fun LockStudioScreen(onBack: () -> Unit) {
@@ -192,8 +193,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
     val haptic = rememberHaptic()
     val window = LocalView.current
     val density = LocalDensity.current.density
-    val pageToast = LocalZeroOneToast.current
-    val editorToast = remember { ZeroOneToastState() }
+    // The toast of the page would lie on the buttons of the panel
+    val toast = remember { ZeroOneToastState() }
 
     var config by remember { mutableStateOf(LockStudioStore.loadConfig(context)) }
     var undo by remember { mutableStateOf<List<LockStudioConfig>>(emptyList()) }
@@ -204,8 +205,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf(false) }
     var before by remember { mutableStateOf(config) }
     var opened by remember { mutableStateOf(config) }
-    var tool by remember { mutableStateOf<StudioTool?>(null) }
+    var tool by remember { mutableStateOf(StudioTool.CLOCK) }
+    // The control last used of each tool, by its label
+    val openParts = remember { mutableStateMapOf<StudioTool, Int>() }
     var view by remember { mutableStateOf(StudioView.LOCK) }
+    var whole by remember { mutableStateOf(false) }
     var tried by remember { mutableFloatStateOf(0f) }
     var dialog by remember { mutableStateOf<StudioDialog?>(null) }
     var cutout by remember { mutableStateOf<CutoutJob?>(null) }
@@ -215,6 +219,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
     var subject by remember { mutableStateOf<Bitmap?>(null) }
     var subjectImage by remember { mutableStateOf<ImageBitmap?>(null) }
     var palette by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var mood by remember { mutableStateOf<Int?>(null) }
     var stale by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var nothingFound by remember { mutableStateOf(false) }
@@ -227,13 +232,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
     }
     val aspect = screen.width.toFloat() / screen.height
     val smallWallpaper = rememberSmall(wallpaperImage)
-    val smallSubject = rememberSmall(subjectImage)
-
-    var category by remember { mutableStateOf("All") }
-    val presets = remember(category) {
-        LOCK_STUDIO_PRESET_CATALOG.filter { category == "All" || it.category == category }
-    }
-    val pager = rememberPagerState(pageCount = { presets.size + 1 })
+    val pager = rememberPagerState(pageCount = { STUDIO_STYLES.size + 1 })
 
     // Never read here: the sensor would recompose the whole screen many times a second.
     val liveTilt = rememberLiveStudioGyro(active = editing && tried == 0f && view != StudioView.ALWAYS_ON)
@@ -277,21 +276,21 @@ fun LockStudioScreen(onBack: () -> Unit) {
             val old = LockStudioStore.isCutoutStaleForCurrentWallpaper(context, config)
             val cut = if (old) null else LockStudioStore.loadDepthSubjectBitmap(largest)
             val colors = photo?.let { LockStudioStore.extractWallpaperPalette(it) }
+            val color = photo?.let { photoColor(it) }
             withContext(Dispatchers.Main) {
                 wallpaper = photo
                 wallpaperImage = photo?.asImageBitmap()
                 subject = cut
                 subjectImage = cut?.asImageBitmap()
                 palette = colors
+                mood = color
                 stale = old
                 nothingFound = false
             }
         }
     }
 
-    fun say(text: String, takeBack: (() -> Unit)? = null) {
-        (if (editing) editorToast else pageToast)?.show(text, takeBack)
-    }
+    fun say(text: String, takeBack: (() -> Unit)? = null) = toast.show(text, takeBack)
 
     fun put(next: LockStudioConfig) {
         config = next
@@ -410,6 +409,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
         val id = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
         update(undoable = false) { it.copy(depthEnabled = false, depthWallpaperId = id) }
         palette = withContext(Dispatchers.Default) { LockStudioStore.extractWallpaperPalette(photo) }
+        mood = withContext(Dispatchers.Default) { photoColor(photo) }
         say(context.getString(done))
     }
 
@@ -521,12 +521,14 @@ fun LockStudioScreen(onBack: () -> Unit) {
     fun use(style: LockStudioConfig, said: String) {
         val old = config
         put(old.withStyleOf(style))
+        // The same picture is on the first page now, so nothing has to move there
+        scope.launch { pager.scrollToPage(0) }
         say(said) { bringBack(old) }
     }
 
-    fun share() {
+    fun share(style: LockStudioConfig = config) {
         context.getSystemService(ClipboardManager::class.java)
-            ?.setPrimaryClip(ClipData.newPlainText("ZeroOne Lock Studio", config.encodeShareCode()))
+            ?.setPrimaryClip(ClipData.newPlainText("ZeroOne Lock Studio", style.encodeShareCode()))
         say(context.getString(R.string.ls_preset_code_copied))
     }
 
@@ -540,7 +542,6 @@ fun LockStudioScreen(onBack: () -> Unit) {
             say(said)
         } else {
             use(style, said)
-            scope.launch { pager.animateScrollToPage(0) }
         }
         dialog = null
         return true
@@ -552,11 +553,12 @@ fun LockStudioScreen(onBack: () -> Unit) {
         if (start != config) put(start)
         opened = start
         undo = emptyList()
-        tool = null
+        tool = StudioTool.CLOCK
+        openParts.clear()
         view = StudioView.LOCK
+        whole = false
         tried = 0f
-        editorToast.clear()
-        pageToast?.clear()
+        toast.clear()
         editing = true
     }
 
@@ -565,6 +567,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
         val changed = config.ownPart() != old.ownPart() || config.enabled != old.enabled
         editing = false
         dialog = null
+        toast.clear()
         if (!keep && changed) bringBack(old)
         saver.flush()
         if (keep && changed) {
@@ -577,14 +580,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
         if (config.ownPart() != opened.ownPart()) dialog = StudioDialog.DISCARD else closeEditor(keep = false)
     }
 
-    fun show(next: StudioTool?) {
-        tool = next
-        tried = 0f
-        // Details is about notifications too, the other tools about the clock and the photo
-        if (next != StudioTool.DETAILS) view = StudioView.LOCK
-    }
-
-    BackHandler(enabled = editing) { if (tool != null) show(null) else leaveEditor() }
+    BackHandler(enabled = editing) { if (whole) whole = false else leaveEditor() }
 
     val job = cutout
     if (job != null) {
@@ -596,99 +592,112 @@ fun LockStudioScreen(onBack: () -> Unit) {
             onCancel = { cutout = null },
             onSave = { mask, asWallpaper -> saveCutout(job, mask, asWallpaper) },
         )
-    } else if (editing) {
-        LightBarIcons()
-        LockStudioEditor(
-            config = config,
-            wallpaper = wallpaperImage,
-            subject = subjectImage,
-            tilt = { if (tried != 0f) Offset(tried, tried * 0.45f) else liveTilt.value },
-            drag = clockDrag,
-            tool = tool,
-            onTool = { show(it) },
-            view = view,
-            onView = { view = it },
-            // Auto-fit takes care of it by itself, unless the clock was placed by hand
-            covered = (coverage * 100).roundToInt().takeIf {
-                config.depthEnabled && subjectImage != null && coverage > LockStudioDepthFit.MAX_COVER &&
-                    (config.depthFit == LockStudioConst.FIT_OFF ||
-                        config.depthFit == LockStudioConst.FIT_AUTO && config.fitManual)
-            },
-            onFit = { update { it.copy(depthFit = LockStudioConst.FIT_AUTO, fitManual = false) } },
-            busy = busy,
-            canUndo = undo.isNotEmpty(),
-            onUndo = {
-                undo.lastOrNull()?.let {
-                    undo = undo.dropLast(1)
-                    lastDrag = null
-                    bringBack(it)
-                }
-            },
-            onCancel = { leaveEditor() },
-            onMore = { dialog = StudioDialog.MORE },
-            onDone = { closeEditor(keep = true) },
-            onPlaced = { x, y, scale ->
-                // What the person sees becomes their own placement; Auto-fit then only reports.
-                update {
-                    it.copy(
-                        offsetX = x,
-                        offsetY = y,
-                        scale = scale,
-                        fitDy = 0f,
-                        fitScale = 1f,
-                        fitFront = false,
-                        fitManual = it.depthEnabled && it.depthFit == LockStudioConst.FIT_AUTO,
-                    )
-                }
-            },
-            onCentered = { window.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK) },
-            onRecenter = {
-                haptic(Haptic.CLICK)
-                update { it.copy(offsetX = 0f, offsetY = -0.14f, fitManual = false) }
-            },
-            toast = editorToast,
-        ) { open ->
-            when (open) {
-                StudioTool.CLOCK -> ClockPanel(config, smallWallpaper, aspect, edit)
-                StudioTool.COLOR -> ColorPanel(config, smallWallpaper, aspect, palette, edit)
-                StudioTool.DEPTH -> DepthPanel(config, subjectImage != null, nothingFound, busy, tried, depth, edit)
-                StudioTool.PHOTO -> PhotoPanel(
-                    config, smallWallpaper, aspect, onWallpaper = { dialog = StudioDialog.WALLPAPER }, edit = edit,
-                )
-                StudioTool.DETAILS -> DetailsPanel(config, edit)
-            }
-        }
-    } else {
-        LockStudioGallery(
-            config = config,
-            wallpaper = wallpaperImage,
-            subject = subjectImage,
-            smallWallpaper = smallWallpaper,
-            smallSubject = smallSubject,
-            screenAspect = aspect,
-            presets = presets,
-            pager = pager,
-            category = category,
-            onCategory = { category = it },
-            stale = stale,
-            busy = busy,
-            onFindSubject = { findSubject() },
-            onDismissStale = {
-                stale = false
-                LockStudioStore.clearDepthFiles(context)
-                update(undoable = false) { it.copy(depthEnabled = false) }
-            },
-            onEnabled = { on -> update(undoable = false) { it.copy(enabled = on) } },
-            onBack = onBack,
-            onWallpaper = { dialog = StudioDialog.WALLPAPER },
-            onUse = { use(it, context.getString(R.string.ls_now_in_use, it.presetName)) },
-            onCustomize = { openEditor(it) },
-            onShare = { share() },
-            onImport = { dialog = StudioDialog.IMPORT },
-        )
+        return
     }
 
-    val dialogs = @Composable {
+    LightBarIcons()
+    if (editing) {
+        val parts = when (tool) {
+            StudioTool.CLOCK -> clockParts(config, aspect, edit)
+            StudioTool.COLOR -> colorParts(config, aspect, palette, edit)
+            StudioTool.DEPTH -> depthParts(config, subjectImage != null, nothingFound, busy, tried, depth, edit)
+            StudioTool.PHOTO -> photoParts(
+                config, smallWallpaper, aspect, onWallpaper = { dialog = StudioDialog.WALLPAPER }, edit = edit,
+            )
+            StudioTool.DETAILS -> detailsParts(config, edit)
+        }
+        val part = parts.firstOrNull { it.label == openParts[tool] } ?: parts.first()
+        // Shown as what the open control is about, unless somebody looks at the whole of it
+        LaunchedEffect(tool, part.label, whole) {
+            tried = 0f
+            if (!whole) view = part.view
+        }
+        StudioDark(mood) {
+            LockStudioEditor(
+                config = config,
+                wallpaper = wallpaperImage,
+                subject = subjectImage,
+                tilt = { if (tried != 0f) Offset(tried, tried * 0.45f) else liveTilt.value },
+                drag = clockDrag,
+                tool = tool,
+                onTool = { tool = it },
+                parts = parts,
+                part = part,
+                onPart = { openParts[tool] = it.label },
+                view = view,
+                onView = { view = it },
+                whole = whole,
+                onWhole = { whole = it },
+                // Auto-fit takes care of it by itself, unless the clock was placed by hand
+                covered = (coverage * 100).roundToInt().takeIf {
+                    config.depthEnabled && subjectImage != null && coverage > LockStudioDepthFit.MAX_COVER &&
+                        (config.depthFit == LockStudioConst.FIT_OFF ||
+                            config.depthFit == LockStudioConst.FIT_AUTO && config.fitManual)
+                },
+                onFit = { update { it.copy(depthFit = LockStudioConst.FIT_AUTO, fitManual = false) } },
+                busy = busy,
+                canUndo = undo.isNotEmpty(),
+                onUndo = {
+                    undo.lastOrNull()?.let {
+                        undo = undo.dropLast(1)
+                        lastDrag = null
+                        bringBack(it)
+                    }
+                },
+                onCancel = { leaveEditor() },
+                onMore = { dialog = StudioDialog.MORE },
+                onDone = { closeEditor(keep = true) },
+                onPlaced = { x, y, scale ->
+                    // What the person sees becomes their own placement; Auto-fit then only reports.
+                    update {
+                        it.copy(
+                            offsetX = x,
+                            offsetY = y,
+                            scale = scale,
+                            fitDy = 0f,
+                            fitScale = 1f,
+                            fitFront = false,
+                            fitManual = it.depthEnabled && it.depthFit == LockStudioConst.FIT_AUTO,
+                        )
+                    }
+                },
+                onCentered = { window.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK) },
+                onRecenter = {
+                    haptic(Haptic.CLICK)
+                    update { it.copy(offsetX = 0f, offsetY = -0.14f, fitManual = false) }
+                },
+                toast = toast,
+            )
+        }
+    } else {
+        StudioDark(mood) {
+            LockStudioGallery(
+                config = config,
+                wallpaper = wallpaperImage,
+                subject = subjectImage,
+                aspect = aspect,
+                pager = pager,
+                stale = stale,
+                busy = busy,
+                toast = toast,
+                onFindSubject = { findSubject() },
+                onDismissStale = {
+                    stale = false
+                    LockStudioStore.clearDepthFiles(context)
+                    update(undoable = false) { it.copy(depthEnabled = false) }
+                },
+                onBack = onBack,
+                onWallpaper = { dialog = StudioDialog.WALLPAPER },
+                onMore = { dialog = StudioDialog.GALLERY },
+                onTurnOn = { update(undoable = false) { it.copy(enabled = true) } },
+                onUse = { use(it, context.getString(R.string.ls_now_in_use, it.presetName)) },
+                onCustomize = { openEditor(it) },
+                onShare = { share() },
+            )
+        }
+    }
+
+    StudioDark(mood) {
         when (dialog) {
             StudioDialog.WALLPAPER -> WallpaperDialog(
                 onLock = {
@@ -709,6 +718,18 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 onDismiss = { dialog = null },
             )
             StudioDialog.IMPORT -> ImportDialog(onApply = { takeCode(it) }, onDismiss = { dialog = null })
+            StudioDialog.GALLERY -> GallerySheet(
+                enabled = config.enabled,
+                onEnabled = { on -> update(undoable = false) { it.copy(enabled = on) } },
+                onShare = {
+                    dialog = null
+                    // The style that is shown, which may not be the one in use
+                    val shown = STUDIO_STYLES.getOrNull(pager.currentPage - 1)
+                    share(shown?.let { config.withStyleOf(it.config) } ?: config)
+                },
+                onImport = { dialog = StudioDialog.IMPORT },
+                onDismiss = { dialog = null },
+            )
             StudioDialog.MORE -> MoreSheet(
                 onRemix = {
                     dialog = null
@@ -733,5 +754,4 @@ fun LockStudioScreen(onBack: () -> Unit) {
             null -> Unit
         }
     }
-    if (editing) StudioDark(dialogs) else dialogs()
 }

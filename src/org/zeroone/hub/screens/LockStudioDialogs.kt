@@ -39,10 +39,11 @@ import org.zeroone.hub.R
 import org.zeroone.support.expressive.SectionTitle
 import org.zeroone.support.expressive.SegmentedColumn
 import org.zeroone.support.expressive.ZeroOneRow
+import org.zeroone.support.expressive.ZeroOneSwitchRow
 import org.zeroone.support.expressive.rememberGrounds
 
 /** What Lock Studio asks about, one at a time. */
-internal enum class StudioDialog { WALLPAPER, IMPORT, MORE, DISCARD }
+internal enum class StudioDialog { WALLPAPER, IMPORT, GALLERY, MORE, DISCARD }
 
 /** Asks before work that cannot be brought back is thrown away. */
 @Composable
@@ -120,6 +121,51 @@ internal fun ImportDialog(onApply: (String) -> Boolean, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ls_cancel)) } },
     )
+}
+
+/** What belongs to Lock Studio as a whole, and to the style that is shown. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun GallerySheet(
+    enabled: Boolean,
+    onEnabled: (Boolean) -> Unit,
+    onShare: () -> Unit,
+    onImport: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = rememberGrounds().page,
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp).navigationBarsPadding().padding(bottom = 12.dp)) {
+            SectionTitle(stringResource(R.string.lock_studio_title))
+            SegmentedColumn {
+                ZeroOneSwitchRow(
+                    title = stringResource(R.string.ls_use_lock_studio),
+                    summary = stringResource(
+                        if (enabled) R.string.ls_use_lock_studio_summary else R.string.ls_use_lock_studio_off,
+                    ),
+                    checked = enabled,
+                    onCheckedChange = onEnabled,
+                )
+                ZeroOneRow(
+                    title = stringResource(R.string.ls_share_code),
+                    summary = stringResource(R.string.ls_share_about),
+                    icon = Icons.Rounded.Share,
+                    chevron = null,
+                    onClick = onShare,
+                )
+                ZeroOneRow(
+                    title = stringResource(R.string.ls_import_code),
+                    summary = stringResource(R.string.ls_import_note),
+                    icon = Icons.Rounded.Download,
+                    chevron = null,
+                    onClick = onImport,
+                )
+            }
+        }
+    }
 }
 
 /** What is done with a whole style, and not with one part of it. */

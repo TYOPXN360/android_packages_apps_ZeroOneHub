@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-it (2249 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-it (2246 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge it
     See TRANSLATING.md.
@@ -1897,7 +1897,6 @@
     <string name="ls_dismiss">Dismiss</string>
     <string name="ls_magic_remix">Magic Remix</string>
     <string name="ls_clock_size">Clock Size</string>
-    <string name="ls_material_finish">Material Finish</string>
     <string name="ls_color">Color</string>
     <string name="ls_adaptive_monet">Adaptive Monet</string>
     <string name="ls_custom">Custom</string>
@@ -1906,8 +1905,6 @@
     <string name="ls_import_code">Import Code</string>
     <string name="ls_depth">Depth</string>
     <string name="ls_share_code">Share Code</string>
-    <string name="ls_clock_layout">Clock Layout</string>
-    <string name="ls_font_family">Font Family</string>
     <string name="ls_alignment">Alignment</string>
     <string name="ls_left">Left</string>
     <string name="ls_right">Right</string>
@@ -1931,15 +1928,12 @@
     <string name="ls_morphs_into_thin_anti_burn">Morphs into thin anti-burn-in outline on Always-On Display</string>
     <string name="ls_backdrop_bokeh_blur">Backdrop Bokeh Blur</string>
     <string name="ls_backdrop_dim">Backdrop Dim</string>
-    <string name="ls_ambient_effect">Ambient Effect</string>
     <string name="ls_import_png_cutout">Import PNG Cutout</string>
     <string name="ls_subject_scale">Subject Scale</string>
     <string name="ls_subject_opacity">Subject Opacity</string>
-    <string name="ls_when_notifications_arrive">When Notifications Arrive</string>
     <string name="ls_fade_compact">Fade + Compact</string>
     <string name="ls_fade_depth">Fade Depth</string>
     <string name="ls_keep_depth">Keep Depth</string>
-    <string name="ls_date_signature">Date &amp; Signature</string>
     <string name="ls_show_date_strip">Show Date Strip</string>
     <string name="ls_date_position">Date Position</string>
     <string name="ls_above">Above</string>
@@ -1984,16 +1978,13 @@
     <string name="ls_edge_softness">Edge softness</string>
     <string name="ls_finding_subject">Finding the subject…</string>
     <string name="ls_find_subject_again">Find subject again</string>
-    <string name="ls_fine_tune_type">Fine-tune type</string>
     <string name="ls_fit_auto">Auto-fit</string>
     <string name="ls_fit_auto_help">When the subject covers more than a third of the clock, the clock moves or shrinks a little. If that is not enough, it goes in front of the subject.</string>
     <string name="ls_fit_front">Clock in front</string>
     <string name="ls_fit_front_help">The clock is drawn over the whole photo, with no depth effect.</string>
     <string name="ls_fit_off_help">The clock stays where you put it, even when the subject hides it.</string>
     <string name="ls_in_use">In use</string>
-    <string name="ls_keep_clock_readable">Keep the clock readable</string>
     <string name="ls_keep_help">Paint over what should stay in front of the clock.</string>
-    <string name="ls_lock_screens">Lock screens</string>
     <string name="ls_more">More</string>
     <string name="ls_motion">Motion</string>
     <string name="ls_no_cutout_yet">No cutout yet: paint the subject by hand</string>
@@ -2010,7 +2001,6 @@
     <string name="ls_smart_edge">Smart edge</string>
     <string name="ls_smart_edge_help">Brush along an edge: the cutout snaps to the edge in the photo.</string>
     <string name="ls_subject_found_in">Subject found in %1$.1f s</string>
-    <string name="ls_subject_position">Subject position</string>
     <string name="ls_subject_shadow">Subject shadow</string>
     <string name="ls_tap_remove">Tap fill</string>
     <string name="ls_tap_remove_help">Tap an area such as the sky to remove everything of a similar color.</string>
@@ -2170,13 +2160,32 @@
     <string name="hub_boot_text">What plays at start</string>
     <string name="hub_root_text">Only for apps you pick</string>
     <string name="ls_use_this">Use this</string>
+    <string name="ls_back">Back</string>
+    <string name="ls_turn_on">Turn on</string>
+    <string name="ls_share">Share</string>
+    <string name="ls_see_all">See the whole lock screen</string>
+    <string name="ls_new_wallpaper">New wallpaper. Update depth</string>
+    <string name="ls_part_layout">Layout</string>
+    <string name="ls_part_font">Font</string>
+    <string name="ls_part_size">Size</string>
+    <string name="ls_part_accent">Accent</string>
+    <string name="ls_part_finish">Finish</string>
+    <string name="ls_part_glow">Glow</string>
+    <string name="ls_part_shadow">Shadow</string>
+    <string name="ls_part_cutout">Cutout</string>
+    <string name="ls_part_readable">Readable</string>
+    <string name="ls_part_look">Look</string>
+    <string name="ls_part_effect">Effect</string>
+    <string name="ls_part_blur">Blur</string>
+    <string name="ls_part_dim">Dim</string>
+    <string name="ls_part_wallpaper">Wallpaper</string>
+    <string name="ls_part_date">Date</string>
+    <string name="ls_part_tagline">Tagline</string>
+    <string name="ls_part_seconds">Seconds</string>
+    <string name="ls_part_notifications">Notifications</string>
     <string name="ls_studio_off">Lock Studio is off</string>
     <string name="ls_use_lock_studio_off">The clock of your system style is shown</string>
-    <string name="ls_styles_title">Styles</string>
     <string name="ls_import_note">Paste a style someone shared with you</string>
-    <string name="ls_stale_title">Your wallpaper changed</string>
-    <string name="ls_stale_text">The cutout still belongs to the old photo, so depth is paused.</string>
-    <string name="ls_stale_find">Find the subject</string>
     <string name="ls_now_in_use">%1$s is your lock screen now</string>
     <string name="ls_saved_note">Your lock screen is saved</string>
     <string name="ls_tool_clock">Clock</string>
@@ -2184,27 +2193,15 @@
     <string name="ls_view_lock">Lock screen</string>
     <string name="ls_view_always_on">Always-on</string>
     <string name="ls_clock_hint">Clock. Tap to change it, drag to move it</string>
-    <string name="ls_size_and_weight">Size and weight</string>
     <string name="ls_pinch_note">You can also pinch and drag the clock itself.</string>
-    <string name="ls_fine_tune_show">Show the fine tuning</string>
-    <string name="ls_fine_tune_about">Stretch, slant, rotation and spacing</string>
-    <string name="ls_light">Light</string>
-    <string name="ls_photo_style">Photo style</string>
     <string name="ls_change_wallpaper_note">From your photos or Wallpaper &amp; Style</string>
-    <string name="ls_behind_clock">Behind the clock</string>
-    <string name="ls_motion_and_edges">Motion and edges</string>
     <string name="ls_motion_about">How far things move when you tilt the phone</string>
     <string name="ls_try_tilt">Try it here</string>
     <string name="ls_level">Level</string>
     <string name="ls_left_and_right">Left and right</string>
     <string name="ls_up_and_down">Up and down</string>
-    <string name="ls_another_cutout">Another cutout</string>
-    <string name="ls_other_photo_about">Take the subject from another picture</string>
-    <string name="ls_png_about">With a transparent background</string>
-    <string name="ls_remove_cutout_about">The photo itself stays</string>
     <string name="ls_depth_first">Finds the subject of your photo and puts it in front of the clock</string>
     <string name="ls_no_subject_note">Nothing stands out in this photo. Paint the subject yourself, or pick another photo.</string>
-    <string name="ls_time">Time</string>
     <string name="ls_in_clock_style">In the style of the clock</string>
     <string name="ls_remix_about">A new mix of layout, font and finish</string>
     <string name="ls_share_about">Copies this style as text</string>
