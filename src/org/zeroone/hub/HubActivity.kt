@@ -141,7 +141,15 @@ class HubActivity : ComponentActivity() {
                 }
                 LaunchedEffect(page) {
                     if (page != null && page != Routes.HOME && page != startRoute) {
-                        runCatching { nav.navigate(page) }
+                        runCatching {
+                            nav.navigate(page) {
+                                // From an app's page in Settings: back goes there, not to the
+                                // Hub's home
+                                if (page.startsWith("app_rules_app/")) {
+                                    popUpTo(Routes.HOME) { inclusive = true }
+                                }
+                            }
+                        }
                     }
                 }
                 val dockRoutes = remember {
