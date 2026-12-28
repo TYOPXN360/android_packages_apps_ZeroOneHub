@@ -213,10 +213,10 @@
     <string name="anim_hyperos">HyperOS</string>
     <string name="anim_oneui">One UI</string>
     <string name="anim_turbo">Turbo</string>
-    <string name="changelog_title">Changelog</string>
-    <string name="changelog_source">Source</string>
-    <string name="changelog_device">Device</string>
-    <string name="changelog_summary">What changed in each build</string>
+    <string name="changelog_source">Source changelogs</string>
+    <string name="changelog_source_summary">What changed in ZeroOne OS on every phone</string>
+    <string name="changelog_device">Device changelogs</string>
+    <string name="changelog_device_summary">Kernel, audio, calls and what else only concerns this phone</string>
     <string name="changelog_installed">Installed</string>
     <string name="changelog_failed">Could not load the changelog. Check the connection.</string>
     <string name="changelog_retry">Try again</string>

@@ -182,7 +182,8 @@ object HubSearch {
         Screen("ad_block_lists", "ab_lists", "ab_lists_sub", "Shield", listOf("ab_auto", "ab_own_list"), parent = "ab_title"),
         Screen("revanced", "revanced_title", "revanced_home_summary", "PlayCircle", listOf("revanced_enable_title")),
         Screen("about", "home_about_changelog_title", "home_about_changelog_summary", "Info"),
-        Screen("changelog", "changelog_title", "changelog_summary", "Info"),
+        Screen("changelog", "changelog_source", "changelog_source_summary", "Info"),
+        Screen("changelog/device", "changelog_device", "changelog_device_summary", "Info"),
     )
 
     private val SCREEN_PAGES = setOf("qs", "heads_up", "live_status", "dynamic_island")

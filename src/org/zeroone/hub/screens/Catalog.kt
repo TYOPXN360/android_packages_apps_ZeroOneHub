@@ -110,6 +110,7 @@ object Routes {
     const val APP_RULES_APP = "app_rules_app/{pkg}"
     fun appRulesApp(packageName: String) = "app_rules_app/$packageName"
     const val CHANGELOG = "changelog"
+    const val DEVICE_CHANGELOG = "changelog/device"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches
     const val FEATURE = "feature/{id}?focus={focus}"

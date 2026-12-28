@@ -39,6 +39,7 @@ import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.BatteryIconStyleScreen
 import org.zeroone.hub.screens.ChargingAnimationScreen
 import org.zeroone.hub.screens.BootAnimationScreen
+import org.zeroone.hub.screens.Changelog
 import org.zeroone.hub.screens.ChangelogScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
@@ -236,7 +237,8 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
                     composable(Routes.ABOUT) {
                         AboutScreen(
-                            onOpenChangelog = { nav.navigate(Routes.CHANGELOG) },
+                            onOpenSourceChangelogs = { nav.navigate(Routes.CHANGELOG) },
+                            onOpenDeviceChangelogs = { nav.navigate(Routes.DEVICE_CHANGELOG) },
                             onBack = back,
                         )
                     }
@@ -348,7 +350,8 @@ class HubActivity : ComponentActivity() {
                         Routes.APP_RULES_APP,
                         arguments = listOf(navArgument("pkg") { type = NavType.StringType }),
                     ) { entry -> AppRulesAppScreen(entry.arguments?.getString("pkg").orEmpty(), back) }
-                    composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
+                    composable(Routes.CHANGELOG) { ChangelogScreen(Changelog.SOURCE, onBack = back) }
+                    composable(Routes.DEVICE_CHANGELOG) { ChangelogScreen(Changelog.DEVICE, onBack = back) }
                     composable(
                         Routes.FEATURE,
                         arguments = listOf(

@@ -159,10 +159,10 @@
     <string name="anim_summary">Gaya transisi jendela dan app</string>
     <string name="anim_hint">Sesuai dengan gaya animasi Zero Launcher.</string>
 
-    <string name="changelog_title">Changelog</string>
-    <string name="changelog_source">Source</string>
-    <string name="changelog_device">Perangkat</string>
-    <string name="changelog_summary">Perubahan di setiap build</string>
+    <string name="changelog_source">Source changelogs</string>
+    <string name="changelog_source_summary">Perubahan ZeroOne OS di semua HP</string>
+    <string name="changelog_device">Device changelogs</string>
+    <string name="changelog_device_summary">Kernel, audio, telepon, dan lainnya khusus HP ini</string>
     <string name="changelog_installed">Terpasang</string>
     <string name="changelog_failed">Gagal memuat changelog. Periksa koneksi.</string>
     <string name="changelog_retry">Coba lagi</string>

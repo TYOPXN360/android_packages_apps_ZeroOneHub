@@ -74,7 +74,8 @@ private val CREDITS: List<Credit>
 
 @Composable
 fun AboutScreen(
-    onOpenChangelog: () -> Unit = {},
+    onOpenSourceChangelogs: () -> Unit = {},
+    onOpenDeviceChangelogs: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -163,11 +164,18 @@ fun AboutScreen(
                 rows = true,
             ) {
                 HubSereneWellRow(
-                    title = stringResource(R.string.changelog_title),
-                    summary = stringResource(R.string.changelog_summary),
+                    title = stringResource(R.string.changelog_source),
+                    summary = stringResource(R.string.changelog_source_summary),
                     icon = null,
                     serene = serene,
-                    onClick = onOpenChangelog,
+                    onClick = onOpenSourceChangelogs,
+                )
+                HubSereneWellRow(
+                    title = stringResource(R.string.changelog_device),
+                    summary = stringResource(R.string.changelog_device_summary),
+                    icon = null,
+                    serene = serene,
+                    onClick = onOpenDeviceChangelogs,
                 )
             }
         }
