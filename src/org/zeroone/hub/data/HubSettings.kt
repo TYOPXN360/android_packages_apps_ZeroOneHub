@@ -323,6 +323,7 @@ object HubSettings {
     private const val KEY_APP_OPEN_ANIM = "zeroone_anim_app_open"
     private const val KEY_APP_CLOSE_ANIM = "zeroone_anim_app_close"
     private const val KEY_ACTIVITY_ANIM = "zeroone_anim_activity"
+    private const val KEY_FULL_LAUNCHER_ANIMS = "zeroone_full_launcher_animations"
     private const val KEY_LISTVIEW_ANIM = "listview_animation"
     private const val KEY_LISTVIEW_INTERP = "listview_interpolator"
     const val PRESET_DEFAULT = "default"
@@ -384,6 +385,17 @@ object HubSettings {
 
     fun setActivityAnimation(cr: ContentResolver, style: Int): Boolean =
         Settings.System.putInt(cr, KEY_ACTIVITY_ANIM, style.coerceIn(0, 9))
+
+    /** Whether the device asks for the switch: IS_DEVICE_SUPPORT_FULL_LAUNCHER_ANIMATIONS in its tree. */
+    fun fullLauncherAnimationsSupported(): Boolean =
+        SystemProperties.getBoolean("ro.zeroone.full_launcher_animations.supported", false)
+
+    /** Whether the launcher draws its animations from start to end when frames come late. */
+    fun fullLauncherAnimations(cr: ContentResolver): Boolean =
+        Settings.System.getInt(cr, KEY_FULL_LAUNCHER_ANIMS, 0) == 1
+
+    fun setFullLauncherAnimations(cr: ContentResolver, on: Boolean): Boolean =
+        Settings.System.putInt(cr, KEY_FULL_LAUNCHER_ANIMS, if (on) 1 else 0)
 
     fun listViewAnimation(cr: ContentResolver): Int =
         Settings.System.getInt(cr, KEY_LISTVIEW_ANIM, 0).coerceIn(0, 11)

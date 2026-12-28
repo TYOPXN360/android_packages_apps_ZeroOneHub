@@ -270,6 +270,7 @@ fun AnimationsScreen(onBack: () -> Unit) {
     var appCloseStyle by remember { mutableIntStateOf(HubSettings.appCloseAnimation(cr)) }
     var activityStyle by remember { mutableIntStateOf(HubSettings.activityAnimation(cr)) }
     var appReplay by remember { mutableIntStateOf(0) }
+    var fullLauncherAnims by remember { mutableStateOf(HubSettings.fullLauncherAnimations(cr)) }
 
     // RR8 Scrolling animation states
     var scrollAnimMode by remember { mutableIntStateOf(HubSettings.listViewAnimation(cr)) }
@@ -487,6 +488,22 @@ fun AnimationsScreen(onBack: () -> Unit) {
                                 AppPreviewMode.ACTIVITY -> HubSettings.setActivityAnimation(cr, picked).also { if (it) activityStyle = picked }
                             }
                             if (ok) appReplay++
+                        }
+                    }
+                }
+
+                if (HubSettings.fullLauncherAnimationsSupported()) {
+                    item(key = "app_full") {
+                        SettingsCard(title = stringResource(R.string.anim_full_section)) {
+                            SettingSwitch(
+                                title = stringResource(R.string.anim_full_title),
+                                subtitle = stringResource(R.string.anim_full_summary),
+                                checked = fullLauncherAnims,
+                                onCheckedChange = { on ->
+                                    haptic(Haptic.CLICK)
+                                    if (HubSettings.setFullLauncherAnimations(cr, on)) fullLauncherAnims = on
+                                },
+                            )
                         }
                     }
                 }

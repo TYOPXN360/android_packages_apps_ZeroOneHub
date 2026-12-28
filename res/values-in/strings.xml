@@ -880,6 +880,9 @@
     <string name="anim_apps_close_title">Animasi tutup aplikasi (12)</string>
     <string name="anim_apps_activity_title">Transisi aktivitas (10)</string>
     <string name="anim_apps_hint">Padukan kurva buka, tutup, dan transisi halaman dari ColorOS 17, iOS, HyperOS, One UI, OriginOS, Pixel &amp; Nothing OS.</string>
+    <string name="anim_full_section">Layar utama</string>
+    <string name="anim_full_title">Selalu tampilkan animasi utuh</string>
+    <string name="anim_full_summary">Saat HP sibuk, animasi buka dan tutup aplikasi jadi sedikit lebih lama, tapi tidak terpotong</string>
     <string name="anim_opt_default">Bawaan Sistem</string>
     <string name="anim_oem_coloros">ColorOS 17</string>
     <string name="anim_oem_ios">iOS</string>
