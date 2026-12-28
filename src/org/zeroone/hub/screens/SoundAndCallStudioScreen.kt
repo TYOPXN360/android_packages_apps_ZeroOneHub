@@ -80,7 +80,7 @@ fun SoundAndCallStudioScreen(onBack: () -> Unit) {
     val cr = context.contentResolver
     val haptic = rememberHaptic()
 
-    var multi by remember { mutableStateOf(readSysInt(context, "zeroone_multi_sound_enabled", 0) == 1) }
+    var multi by remember { mutableStateOf(readSysInt(context, "multi_audio_focus_enabled", 0) == 1) }
     var mono by remember {
         mutableStateOf(runCatching { Settings.System.getInt(cr, Settings.System.MASTER_MONO, 0) == 1 }.getOrDefault(false))
     }
@@ -148,7 +148,7 @@ fun SoundAndCallStudioScreen(onBack: () -> Unit) {
                     stringResource(R.string.snd2_multi), multi, summary = stringResource(R.string.snd2_multi_sub),
                 ) {
                     multi = it
-                    writeSysInt(context, "zeroone_multi_sound_enabled", if (it) 1 else 0)
+                    writeSysInt(context, "multi_audio_focus_enabled", if (it) 1 else 0)
                 }
                 HubToggleRow(
                     stringResource(R.string.snd2_mono), mono, summary = stringResource(R.string.snd2_mono_sub),
