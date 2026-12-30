@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-ro (2332 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-ro (2334 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge ro
     See TRANSLATING.md.
@@ -622,6 +622,8 @@
     <string name="vol_style_controls_title">Preview &amp; placement</string>
     <string name="vol_style_test_title">Test volume panel</string>
     <string name="vol_style_test_summary">Open the live volume dialog right now to try the selected style</string>
+    <string name="vol_percentage_title">Show percentage</string>
+    <string name="vol_percentage_summary">Show the volume as a number on each slider of the volume panel</string>
     <string name="vol_style_left_title">Volume panel on left</string>
     <string name="vol_style_left_summary">Anchor the collapsed volume slider to the left edge of the screen</string>
     <string name="vol_app_volume_title">Per-app volume control</string>

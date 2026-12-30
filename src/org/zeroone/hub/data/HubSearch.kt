@@ -186,7 +186,7 @@ object HubSearch {
         Screen(SHADE, "qs_opening", "menu_qs_opening", "menu_qs_opening_text", "Dashboard", listOf("qsh_opening")),
         Screen(SHADE, "qs_header", "qsh_header", null, "Dashboard", listOf("qsh_show")),
         Screen(SHADE, "volume_panel_style", "vol_style_title", "vol_style_summary", "VolumeUp",
-            listOf("vol_style_left_title", "vol_app_volume_title")),
+            listOf("vol_percentage_title", "vol_style_left_title", "vol_app_volume_title")),
         Screen(SHADE, "qs_sliders", "menu_sliders", "menu_sliders_text", "Tune",
             listOf("qsh_slider_brightness", "qsh_slider_volume", "qsh_slider_size")),
 

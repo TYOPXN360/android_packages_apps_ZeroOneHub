@@ -129,7 +129,8 @@ private enum class ProfileCategory(
             Settings.System.STATUS_BAR_BATTERY_SIZE,
         ),
         secureKeys = listOf(
-            "zeroone_volume_panel_style",
+            KEY_VOLUME_PANEL_STYLE,
+            KEY_VOLUME_PERCENTAGE,
             "zeroone_back_arrow_style",
             "zeroone_back_arrow_color_mode",
             "zeroone_back_arrow_custom_color",

@@ -67,6 +67,7 @@ import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 
 internal const val KEY_VOLUME_PANEL_STYLE = "zeroone_volume_panel_style"
+internal const val KEY_VOLUME_PERCENTAGE = "zeroone_volume_panel_percentage"
 
 private data class VolumeStyleOption(
     val id: Int,
@@ -103,6 +104,9 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
 
     var selectedStyle by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_VOLUME_PANEL_STYLE, 0).coerceIn(0, 5))
+    }
+    var showPercentage by remember {
+        mutableStateOf(Settings.Secure.getInt(cr, KEY_VOLUME_PERCENTAGE, 0) != 0)
     }
     var panelOnLeft by remember {
         mutableStateOf(
@@ -243,6 +247,15 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
                                 AudioManager.FLAG_SHOW_UI,
                             )
                         }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.vol_percentage_title),
+                    subtitle = stringResource(R.string.vol_percentage_summary),
+                    checked = showPercentage,
+                    onCheckedChange = { on ->
+                        showPercentage = on
+                        Settings.Secure.putInt(cr, KEY_VOLUME_PERCENTAGE, if (on) 1 else 0)
                     },
                 )
                 SettingSwitch(

@@ -464,6 +464,8 @@
     <string name="vol_style_controls_title">Pratinjau &amp; posisi</string>
     <string name="vol_style_test_title">Uji panel volume</string>
     <string name="vol_style_test_summary">Munculkan dialog volume langsung sekarang untuk mencoba gaya terpilih</string>
+    <string name="vol_percentage_title">Tampilkan persentase</string>
+    <string name="vol_percentage_summary">Tampilkan angka volume di setiap slider pada panel volume</string>
     <string name="vol_style_left_title">Panel volume di kiri</string>
     <string name="vol_style_left_summary">Posisikan slider volume ringkas di sisi kiri layar</string>
     <string name="vol_app_volume_title">Kontrol volume per aplikasi</string>
