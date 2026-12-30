@@ -143,7 +143,7 @@ internal class StageLook(
                     LineageSettings.Secure.getInt(cr, LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, 0) != 0
                 }.getOrDefault(false),
                 islandOn = system(KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1 || secure(KEY_DYNAMIC_BAR_ENABLED, 0) == 1,
-                islandTheme = secure(KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6),
+                islandTheme = readIslandPalette(cr),
                 notificationStyle = secure(KEY_NOTIF_SHADE_STYLE, 0),
                 backArrow = secure(KEY_BACK_ARROW_STYLE, 0),
                 recents = recents,

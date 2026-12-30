@@ -287,13 +287,13 @@
               "summary": "@f_heads_up_notifications_summary"
             },
             {
-             "type": "switch",
-             "ns": "system",
-             "key": "zeroone_push_keepalive",
-             "requires": "ZEROONE_PUSH_KEEPALIVE",
-             "title": "@f_push_keepalive_title",
-             "summary": "@f_push_keepalive_summary",
-             "default": true
+              "type": "switch",
+              "ns": "system",
+              "key": "zeroone_push_keepalive",
+              "requires": "ZEROONE_PUSH_KEEPALIVE",
+              "title": "@f_push_keepalive_title",
+              "summary": "@f_push_keepalive_summary",
+              "default": true
             }
           ]
         },
@@ -815,10 +815,234 @@
     {
       "id": "dynamic_bar",
       "icon": "Crop169",
-      "title": "@f_dynamic_bar",
+      "title": "@di_manage_events_title",
       "sections": [
         {
           "title": null,
+          "items": [
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "call",
+              "title": "@di_mod_call_title",
+              "default": true,
+              "summary": "@di_mod_call_summary",
+              "also": "status_bar_dynamic_island_calls"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "media",
+              "title": "@f_dynamic_bar_event_media",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_media_summary",
+              "also": "status_bar_dynamic_island_media_controls"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "lyrics",
+              "title": "@f_dynamic_island_lyrics_title",
+              "default": true,
+              "summary": "@f_dynamic_island_lyrics_summary",
+              "also": "status_bar_dynamic_island_lyrics"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "navigation",
+              "title": "@di_mod_navigation_title",
+              "default": true,
+              "summary": "@di_mod_navigation_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "trip",
+              "title": "@di_mod_trip_title",
+              "default": true,
+              "summary": "@di_mod_trip_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "timer",
+              "title": "@f_dynamic_bar_event_timer",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_timer_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "alarm",
+              "title": "@f_dynamic_bar_event_alarm",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_alarm_summary",
+              "also": "status_bar_dynamic_island_alarms"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "stopwatch",
+              "title": "@f_dynamic_bar_event_stopwatch",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_stopwatch_summary",
+              "also": "status_bar_dynamic_island_stopwatch"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "audio_recording",
+              "title": "@f_dynamic_bar_event_audio_recording",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_audio_recording_summary"
+            },
+            {
+              "type": "switch",
+              "ns": "system",
+              "key": "status_bar_dynamic_island_screen_recording",
+              "title": "@f_dynamic_island_screen_recording_title",
+              "summary": "@f_dynamic_island_screen_recording_summary",
+              "default": true
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "charging",
+              "title": "@di_mod_battery_title",
+              "default": true,
+              "summary": "@di_mod_battery_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "otp",
+              "title": "@di_mod_otp_title",
+              "default": true,
+              "summary": "@di_mod_otp_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "clipboard",
+              "title": "@f_dynamic_bar_event_clipboard",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_clipboard_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "bluetooth",
+              "title": "@f_dynamic_bar_event_bluetooth",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_bluetooth_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "hotspot",
+              "title": "@f_dynamic_bar_event_hotspot",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_hotspot_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "torch",
+              "title": "@f_dynamic_bar_event_torch",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_torch_summary",
+              "also": "status_bar_dynamic_island_flashlight"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "promoted_ongoing",
+              "title": "@f_dynamic_bar_event_ongoing",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_ongoing_summary",
+              "also": "status_bar_dynamic_island_ongoing_activities"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "sports",
+              "title": "@f_dynamic_bar_event_sports",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_sports_summary",
+              "also": "status_bar_dynamic_island_live_scores"
+            }
+          ]
+        },
+        {
+          "title": "@di_events_clock_only",
+          "items": [
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "privacy",
+              "title": "@di_mod_privacy_title",
+              "default": true,
+              "summary": "@di_mod_privacy_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "ringer",
+              "title": "@f_dynamic_bar_event_ringer",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_ringer_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "vpn",
+              "title": "@f_dynamic_bar_event_vpn",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_vpn_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "app_switch",
+              "title": "@f_dynamic_bar_event_app_switch",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_app_switch_summary"
+            },
+            {
+              "type": "flag",
+              "ns": "secure",
+              "key": "ax_dynamic_bar_events",
+              "flag": "biometric_unlock",
+              "title": "@f_dynamic_bar_event_biometric",
+              "default": true,
+              "summary": "@f_dynamic_bar_event_biometric_summary"
+            }
+          ]
+        },
+        {
+          "title": "@home_lockscreen_title",
           "items": [
             {
               "type": "list",
@@ -849,182 +1073,6 @@
               "title": "@f_dynamic_bar_lockscreen_media_lyrics",
               "summary": "@f_dynamic_bar_lockscreen_media_lyrics_summary",
               "default": false
-            }
-          ]
-        },
-        {
-          "title": "@f_dynamic_bar_events",
-          "items": [
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "audio_recording",
-              "title": "@f_dynamic_bar_event_audio_recording",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_audio_recording_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "media",
-              "title": "@f_dynamic_bar_event_media",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_media_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "lyrics",
-              "title": "@f_dynamic_island_lyrics_title",
-              "default": true,
-              "summary": "@f_dynamic_island_lyrics_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "call",
-              "title": "@f_dynamic_bar_event_call",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_call_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "notification",
-              "title": "@f_dynamic_bar_event_notification",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_notification_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "timer",
-              "title": "@f_dynamic_bar_event_timer",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_timer_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "stopwatch",
-              "title": "@f_dynamic_bar_event_stopwatch",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_stopwatch_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "alarm",
-              "title": "@f_dynamic_bar_event_alarm",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_alarm_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "charging",
-              "title": "@f_dynamic_bar_event_charging",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_charging_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "bluetooth",
-              "title": "@f_dynamic_bar_event_bluetooth",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_bluetooth_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "hotspot",
-              "title": "@f_dynamic_bar_event_hotspot",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_hotspot_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "ringer",
-              "title": "@f_dynamic_bar_event_ringer",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_ringer_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "vpn",
-              "title": "@f_dynamic_bar_event_vpn",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_vpn_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "clipboard",
-              "title": "@f_dynamic_bar_event_clipboard",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_clipboard_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "torch",
-              "title": "@f_dynamic_bar_event_torch",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_torch_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "promoted_ongoing",
-              "title": "@f_dynamic_bar_event_ongoing",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_ongoing_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "sports",
-              "title": "@f_dynamic_bar_event_sports",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_sports_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "app_switch",
-              "title": "@f_dynamic_bar_event_app_switch",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_app_switch_summary"
-            },
-            {
-              "type": "flag",
-              "ns": "secure",
-              "key": "ax_dynamic_bar_events",
-              "flag": "biometric_unlock",
-              "title": "@f_dynamic_bar_event_biometric",
-              "default": true,
-              "summary": "@f_dynamic_bar_event_biometric_summary"
             }
           ]
         }

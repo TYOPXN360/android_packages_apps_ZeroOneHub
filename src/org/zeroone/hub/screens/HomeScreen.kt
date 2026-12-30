@@ -98,12 +98,22 @@ private const val KEY_LOCK_MEDIA = "ax_dynamic_bar_lockscreen_media_enabled"
 private const val KEY_PUSH_KEEPALIVE = "zeroone_push_keepalive"
 
 /** One look for Quick Settings, notifications, the island, the volume panel and lock screen media. */
-private class SystemLook(val name: Int, val panel: Int, val shade: Int, val island: Int, val volume: Int, val media: Int) {
+private class SystemLook(
+    val name: Int,
+    val panel: Int,
+    val shade: Int,
+    val island: Int,
+    val volume: Int,
+    val media: Int,
+    /** Ink hides the theme of the island. */
+    val islandLook: Int = LOOK_TONAL,
+) {
     fun write(cr: ContentResolver): Boolean =
         listOf(
             KEY_QS_CC_STYLE to panel,
             KEY_NOTIF_SHADE_STYLE to shade,
             KEY_DYNAMIC_BAR_THEME to island,
+            KEY_ISLAND_LOOK to islandLook,
             KEY_VOLUME_PANEL_STYLE to volume,
             KEY_LOCK_MEDIA to media,
         ).map { (key, value) ->
@@ -121,6 +131,7 @@ private class SystemLook(val name: Int, val panel: Int, val shade: Int, val isla
                 island = int(KEY_DYNAMIC_BAR_THEME),
                 volume = int(KEY_VOLUME_PANEL_STYLE),
                 media = int(KEY_LOCK_MEDIA),
+                islandLook = int(KEY_ISLAND_LOOK),
             )
         }
     }
@@ -138,7 +149,7 @@ private fun frozenApps(context: Context): Int =
 /** The look in use, or -1 when its parts were set one by one. */
 private fun activeLook(now: SystemLook): Int = SYSTEM_LOOKS.indexOfFirst {
     val panel = now.panel == it.panel || (it.panel == 7 && now.panel == 0)
-    panel && now.shade == it.shade && now.island == it.island
+    panel && now.shade == it.shade && now.island == it.island && now.islandLook == it.islandLook
 }
 
 /**

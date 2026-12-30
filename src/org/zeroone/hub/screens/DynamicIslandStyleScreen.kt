@@ -32,8 +32,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
+import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Crop169
-import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LightMode
@@ -48,7 +48,6 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,15 +87,19 @@ import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSegmented
 import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.NavRow
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.support.expressive.CookieShape
 
 internal const val KEY_DYNAMIC_ISLAND_ENABLED = "status_bar_show_dynamic_island"
 internal const val KEY_DYNAMIC_BAR_ENABLED = "ax_dynamic_bar_enabled"
 internal const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
+/** How the island is drawn: 0 Tonal, in the colors of the theme below, or 1 Ink, always black. */
+internal const val KEY_ISLAND_LOOK = "zeroone_island_look"
 private const val KEY_DYNAMIC_BAR_CHIP_STYLE = "ax_dynamic_bar_chip_style"
 private const val KEY_DYNAMIC_BAR_EVENTS = "ax_dynamic_bar_events"
 private const val KEY_DYNAMIC_BAR_COMPACT_NOTIFS = "ax_dynamic_bar_compact_notifications"
@@ -111,14 +114,31 @@ private const val KEY_DYNAMIC_BAR_EXPRESSIVE_MEDIA = "ax_dynamic_bar_expressive_
 private const val KEY_DYNAMIC_BAR_ALERT_CORNER = "ax_dynamic_bar_alert_corner_dp"
 private const val KEY_DYNAMIC_BAR_ALERT_SHOW_ACTIONS = "ax_dynamic_bar_alert_show_actions"
 private const val KEY_DYNAMIC_BAR_ALERT_SHOW_APP_NAME = "ax_dynamic_bar_alert_show_app_name"
-private const val KEY_DI_ONGOING = "status_bar_dynamic_island_ongoing_activities"
 private const val KEY_DI_WIDTH = "status_bar_dynamic_island_width"
 private const val KEY_DI_HEIGHT_SCALE = "status_bar_dynamic_island_height_scale"
 private const val KEY_DI_VERTICAL_OFFSET = "status_bar_dynamic_island_vertical_offset"
 
-private const val DEFAULT_DI_WIDTH = 96
+/** As in SystemUI, which lets the island grow up to [MAX_DI_WIDTH] with what it shows. */
+private const val DEFAULT_DI_WIDTH = 172
+private const val MIN_DI_WIDTH = 120
+private const val MAX_DI_WIDTH = 196
 private const val DEFAULT_DI_HEIGHT_SCALE = 100
 private const val DEFAULT_DI_VERTICAL_OFFSET = 0
+
+internal const val LOOK_TONAL = 0
+internal const val LOOK_INK = 1
+
+/** The palette of [LOOK_INK], next to the ids of the themes. */
+private const val PALETTE_INK = 7
+
+private const val PLACE_CENTER = 0
+private const val PLACE_CLOCK = 1
+
+/** What the island looks like now: the id of its theme, or [PALETTE_INK]. */
+internal fun readIslandPalette(cr: android.content.ContentResolver): Int = runCatching {
+    if (Settings.Secure.getInt(cr, KEY_ISLAND_LOOK, LOOK_TONAL) == LOOK_INK) PALETTE_INK
+    else Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6)
+}.getOrDefault(0)
 
 private val ALERT_TIMEOUT_OPTIONS = listOf(
     2500 to "2.5s",
@@ -162,7 +182,8 @@ private val ISLAND_THEMES = listOf(
 
 @StringRes
 internal fun dynamicIslandThemeTitleRes(id: Int): Int =
-    ISLAND_THEMES.firstOrNull { it.id == id }?.title ?: R.string.di_theme_obsidian
+    if (id == PALETTE_INK) R.string.di_look_ink
+    else ISLAND_THEMES.firstOrNull { it.id == id }?.title ?: R.string.di_theme_obsidian
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -181,6 +202,10 @@ fun DynamicIslandStyleScreen(
     var enabled by remember {
         mutableStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1)
     }
+    var place by remember { mutableIntStateOf(if (enabled && !islandEnabled) PLACE_CLOCK else PLACE_CENTER) }
+    var look by remember {
+        mutableIntStateOf(Settings.Secure.getInt(cr, KEY_ISLAND_LOOK, LOOK_TONAL).coerceIn(LOOK_TONAL, LOOK_INK))
+    }
     var selectedTheme by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6))
     }
@@ -191,7 +216,7 @@ fun DynamicIslandStyleScreen(
         mutableIntStateOf(
             runCatching { Settings.System.getInt(cr, KEY_DI_WIDTH, DEFAULT_DI_WIDTH) }
                 .getOrDefault(DEFAULT_DI_WIDTH)
-                .coerceIn(72, 180),
+                .coerceIn(MIN_DI_WIDTH, MAX_DI_WIDTH),
         )
     }
     var islandHeightScale by remember {
@@ -208,14 +233,7 @@ fun DynamicIslandStyleScreen(
                 .coerceIn(-100, 100),
         )
     }
-    var disabledEvents by remember { mutableStateOf(readDisabledIslandEvents(cr)) }
-    var notifAlertsEnabled by remember { mutableStateOf("notification" !in disabledEvents) }
-    var ongoingEnabled by remember {
-        mutableStateOf(
-            "promoted_ongoing" !in disabledEvents &&
-                runCatching { Settings.System.getInt(cr, KEY_DI_ONGOING, 1) == 1 }.getOrDefault(true),
-        )
-    }
+    var notifAlertsEnabled by remember { mutableStateOf("notification" !in readDisabledIslandEvents(cr)) }
     var compactNotifs by remember {
         mutableStateOf(
             runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_COMPACT_NOTIFS, 1) == 1 }
@@ -283,11 +301,6 @@ fun DynamicIslandStyleScreen(
                 .getOrDefault(true),
         )
     }
-    var tripEnabled by remember { mutableStateOf("trip" !in disabledEvents) }
-    var otpEnabled by remember { mutableStateOf("otp" !in disabledEvents) }
-    var privacyEnabled by remember { mutableStateOf("privacy" !in disabledEvents) }
-    var chargingEnabled by remember { mutableStateOf("charging" !in disabledEvents) }
-    var torchEnabled by remember { mutableStateOf("torch" !in disabledEvents) }
     var excludedApps by remember {
         mutableStateOf(
             parsePipeList(
@@ -325,6 +338,20 @@ fun DynamicIslandStyleScreen(
             icon = opt.icon,
         )
     }
+    val lookChoices = listOf(
+        ChoiceItem(
+            value = LOOK_TONAL,
+            title = stringResource(R.string.di_look_tonal),
+            summary = stringResource(R.string.di_look_tonal_summary),
+            icon = Icons.Rounded.Palette,
+        ),
+        ChoiceItem(
+            value = LOOK_INK,
+            title = stringResource(R.string.di_look_ink),
+            summary = stringResource(R.string.di_look_ink_summary),
+            icon = Icons.Rounded.Contrast,
+        ),
+    )
     val chipStyleChoices = listOf(
         ChoiceItem(
             value = 0,
@@ -392,10 +419,14 @@ fun DynamicIslandStyleScreen(
         ),
     )
 
-    fun toggleEventKey(key: String, on: Boolean) {
-        val next = if (on) disabledEvents - key else disabledEvents + key
-        disabledEvents = next
-        writeDisabledIslandEvents(cr, next)
+    /** The centered island and the chip beside the clock have a switch each; only one is ever on. */
+    fun writePlace(on: Boolean) {
+        islandEnabled = on && place == PLACE_CENTER
+        enabled = on && place == PLACE_CLOCK
+        runCatching {
+            Settings.System.putInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, if (islandEnabled) 1 else 0)
+            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ENABLED, if (enabled) 1 else 0)
+        }
     }
 
     HubPage(
@@ -403,7 +434,8 @@ fun DynamicIslandStyleScreen(
         onBack = onBack,
         hero = {
             DynamicIslandLivePreviewCard(
-                themeId = selectedTheme,
+                themeId = if (look == LOOK_INK) PALETTE_INK else selectedTheme,
+                inCenter = place == PLACE_CENTER,
                 chipStyle = chipStyle,
                 previewMode = previewMode,
                 notifStyle = notifStyle,
@@ -414,53 +446,37 @@ fun DynamicIslandStyleScreen(
             )
         },
     ) {
-        item(key = "di_themes") {
-            SettingsCard(
-                title = stringResource(R.string.di_theme_section),
-                icon = Icons.Rounded.Palette,
-            ) {
-                ChoiceList(
-                    choices = themeChoices,
-                    selected = selectedTheme,
-                    onSelect = { id ->
-                        selectedTheme = id
-                        Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, id)
-                    },
-                )
-            }
-        }
-
         item(key = "di_controls") {
-            SettingsCard(
-                title = stringResource(R.string.di_controls_section),
-                icon = Icons.Rounded.Tune,
-            ) {
+            SettingsCard(title = null) {
                 SettingSwitch(
-                    title = stringResource(R.string.di_enable_island_title),
-                    subtitle = stringResource(R.string.di_enable_island_summary),
-                    checked = islandEnabled,
-                    onCheckedChange = { on ->
-                        islandEnabled = on
-                        Settings.System.putInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, if (on) 1 else 0)
+                    title = stringResource(R.string.di_nav_title),
+                    subtitle = stringResource(R.string.di_switch_summary),
+                    checked = anyActive,
+                    onCheckedChange = { on -> writePlace(on) },
+                )
+                HubSegmented(
+                    options = listOf(
+                        PLACE_CENTER to stringResource(R.string.di_place_center),
+                        PLACE_CLOCK to stringResource(R.string.di_place_clock),
+                    ),
+                    selected = place,
+                    modifier = Modifier.padding(12.dp),
+                    enabled = anyActive,
+                    onSelect = { next ->
+                        place = next
+                        writePlace(true)
                     },
                 )
-                SettingSwitch(
-                    title = stringResource(R.string.di_enable_title),
-                    subtitle = stringResource(R.string.di_enable_summary),
-                    checked = enabled,
-                    onCheckedChange = { on ->
-                        enabled = on
-                        Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ENABLED, if (on) 1 else 0)
-                    },
-                )
-                ChoiceList(
-                    choices = chipStyleChoices,
-                    selected = chipStyle,
-                    onSelect = { style ->
-                        chipStyle = style
-                        Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_CHIP_STYLE, style)
-                    },
-                )
+                if (place == PLACE_CLOCK) {
+                    ChoiceList(
+                        choices = chipStyleChoices,
+                        selected = chipStyle,
+                        onSelect = { style ->
+                            chipStyle = style
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_CHIP_STYLE, style)
+                        },
+                    )
+                }
                 NavRow(
                     icon = Icons.Rounded.NotificationsActive,
                     title = stringResource(R.string.di_manage_events_title),
@@ -476,8 +492,38 @@ fun DynamicIslandStyleScreen(
             }
         }
 
-        // Size & Position customization for Center Dynamic Island
-        item(key = "di_dimensions") {
+        item(key = "di_look") {
+            SettingsCard(title = stringResource(R.string.di_look_title), icon = Icons.Rounded.Style) {
+                ChoiceList(
+                    choices = lookChoices,
+                    selected = look,
+                    onSelect = { id ->
+                        look = id
+                        Settings.Secure.putInt(cr, KEY_ISLAND_LOOK, id)
+                    },
+                )
+            }
+        }
+
+        // Ink is always black and has no theme
+        if (look == LOOK_TONAL) item(key = "di_themes") {
+            SettingsCard(
+                title = stringResource(R.string.di_theme_title),
+                icon = Icons.Rounded.Palette,
+            ) {
+                ChoiceList(
+                    choices = themeChoices,
+                    selected = selectedTheme,
+                    onSelect = { id ->
+                        selectedTheme = id
+                        Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, id)
+                    },
+                )
+            }
+        }
+
+        // Size and position, which the chip beside the clock does not have
+        if (place == PLACE_CENTER) item(key = "di_dimensions") {
             SettingsCard(
                 title = stringResource(R.string.di_dimensions_section),
                 icon = Icons.Rounded.Straighten,
@@ -523,13 +569,13 @@ fun DynamicIslandStyleScreen(
                     title = stringResource(R.string.di_width_title),
                     valueText = "${islandWidth} dp",
                     value = islandWidth.toFloat(),
-                    range = 80f..180f,
+                    range = MIN_DI_WIDTH.toFloat()..MAX_DI_WIDTH.toFloat(),
                     enabled = islandEnabled,
                     onFinished = {
                         runCatching { Settings.System.putInt(cr, KEY_DI_WIDTH, islandWidth) }
                     },
                     onChange = { raw ->
-                        islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(80, 180)
+                        islandWidth = ((raw / 4f).roundToInt() * 4).coerceIn(MIN_DI_WIDTH, MAX_DI_WIDTH)
                     },
                 )
                 HubSliderRow(
@@ -709,65 +755,6 @@ fun DynamicIslandStyleScreen(
             }
         }
 
-        // Smart Activity Modules (Rides, Universal OTP, Privacy, Charging Watt/Temp, Torch)
-        item(key = "di_modules") {
-            SettingsCard(
-                title = stringResource(R.string.di_modules_section),
-                icon = Icons.Rounded.Extension,
-            ) {
-                SettingSwitch(
-                    title = stringResource(R.string.di_mod_trip_title),
-                    subtitle = stringResource(R.string.di_mod_trip_summary),
-                    checked = tripEnabled,
-                    enabled = anyActive,
-                    onCheckedChange = { on ->
-                        tripEnabled = on
-                        toggleEventKey("trip", on)
-                    },
-                )
-                SettingSwitch(
-                    title = stringResource(R.string.di_mod_otp_title),
-                    subtitle = stringResource(R.string.di_mod_otp_summary),
-                    checked = otpEnabled,
-                    enabled = anyActive,
-                    onCheckedChange = { on ->
-                        otpEnabled = on
-                        toggleEventKey("otp", on)
-                    },
-                )
-                SettingSwitch(
-                    title = stringResource(R.string.di_mod_privacy_title),
-                    subtitle = stringResource(R.string.di_mod_privacy_summary),
-                    checked = privacyEnabled,
-                    enabled = anyActive,
-                    onCheckedChange = { on ->
-                        privacyEnabled = on
-                        toggleEventKey("privacy", on)
-                    },
-                )
-                SettingSwitch(
-                    title = stringResource(R.string.di_mod_charging_title),
-                    subtitle = stringResource(R.string.di_mod_charging_summary),
-                    checked = chargingEnabled,
-                    enabled = anyActive,
-                    onCheckedChange = { on ->
-                        chargingEnabled = on
-                        toggleEventKey("charging", on)
-                    },
-                )
-                SettingSwitch(
-                    title = stringResource(R.string.di_mod_torch_title),
-                    subtitle = stringResource(R.string.di_mod_torch_summary),
-                    checked = torchEnabled,
-                    enabled = anyActive,
-                    onCheckedChange = { on ->
-                        torchEnabled = on
-                        toggleEventKey("torch", on)
-                    },
-                )
-            }
-        }
-
         // Notifications & Behavior customization
         item(key = "di_behavior") {
             SettingsCard(
@@ -781,9 +768,11 @@ fun DynamicIslandStyleScreen(
                     enabled = anyActive,
                     onCheckedChange = { on ->
                         notifAlertsEnabled = on
-                        val next = if (on) disabledEvents - "notification" else disabledEvents + "notification"
-                        disabledEvents = next
-                        writeDisabledIslandEvents(cr, next)
+                        val disabled = readDisabledIslandEvents(cr)
+                        writeDisabledIslandEvents(
+                            cr,
+                            if (on) disabled - "notification" else disabled + "notification",
+                        )
                     },
                 )
                 SettingSwitch(
@@ -796,19 +785,6 @@ fun DynamicIslandStyleScreen(
                         runCatching {
                             Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_COMPACT_NOTIFS, if (on) 1 else 0)
                         }
-                    },
-                )
-                SettingSwitch(
-                    title = stringResource(R.string.di_ongoing_title),
-                    subtitle = stringResource(R.string.di_ongoing_summary),
-                    checked = ongoingEnabled,
-                    enabled = anyActive,
-                    onCheckedChange = { on ->
-                        ongoingEnabled = on
-                        val next = if (on) disabledEvents - "promoted_ongoing" else disabledEvents + "promoted_ongoing"
-                        disabledEvents = next
-                        writeDisabledIslandEvents(cr, next)
-                        runCatching { Settings.System.putInt(cr, KEY_DI_ONGOING, if (on) 1 else 0) }
                     },
                 )
                 SettingSwitch(
@@ -1025,6 +1001,20 @@ internal fun previewPaletteFor(themeId: Int, accent: Color): PreviewIslandPalett
             chipBorder = Color.White.copy(alpha = 0.44f),
             chipContent = Color.White,
         )
+        PALETTE_INK -> PreviewIslandPalette(
+            bg = Color.Black,
+            onCard = Color.White,
+            secondary = Color(0xFFA9B5B9),
+            pillBg = Color(0xFF262D30),
+            btnBg = Color.Transparent,
+            borderColor = null,
+            borderWidth = 0.dp,
+            auraAlpha = 0f,
+            cornerRadius = 36.dp,
+            chipFill = Color.Black,
+            chipBorder = null,
+            chipContent = Color.White,
+        )
         else -> PreviewIslandPalette(
             bg = Color(0xFF06070A),
             onCard = Color(0xFFF6F8FF),
@@ -1045,6 +1035,7 @@ internal fun previewPaletteFor(themeId: Int, accent: Color): PreviewIslandPalett
 @Composable
 private fun DynamicIslandLivePreviewCard(
     themeId: Int,
+    inCenter: Boolean,
     chipStyle: Int,
     previewMode: Int,
     notifStyle: Int = 0,
@@ -1054,7 +1045,8 @@ private fun DynamicIslandLivePreviewCard(
     onPreviewModeChange: (Int) -> Unit,
 ) {
     val haptic = rememberHaptic()
-    val accent = MaterialTheme.colorScheme.primary
+    val ink = themeId == PALETTE_INK
+    val accent = if (ink) PreviewInkWarm else MaterialTheme.colorScheme.primary
     val secondaryAccent = MaterialTheme.colorScheme.tertiary
     val palette = previewPaletteFor(themeId, accent)
     val animatedBg by animateColorAsState(palette.bg, tween(220), label = "di_prev_bg")
@@ -1088,13 +1080,10 @@ private fun DynamicIslandLivePreviewCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Mock status bar with Dynamic Island pill
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            // Mock status bar with the island where it is
+            Box(modifier = Modifier.fillMaxWidth().height(38.dp)) {
                 Row(
+                    modifier = Modifier.align(Alignment.CenterStart),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -1104,67 +1093,24 @@ private fun DynamicIslandLivePreviewCard(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    // Status bar Dynamic Island pill / circle preview
-                    if (chipStyle == 1) {
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .background(animatedChip)
-                                .then(
-                                    if (palette.chipBorder != null) {
-                                        Modifier.border(0.75.dp, palette.chipBorder, CircleShape)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = if (previewMode == 0) Icons.Rounded.MusicNote else Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                tint = palette.chipContent,
-                                modifier = Modifier.size(13.dp),
-                            )
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier
-                                .height(24.dp)
-                                .clip(CircleShape)
-                                .background(animatedChip)
-                                .then(
-                                    if (palette.chipBorder != null) {
-                                        Modifier.border(0.75.dp, palette.chipBorder, CircleShape)
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                                .padding(horizontal = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            Icon(
-                                imageVector = if (previewMode == 0) Icons.Rounded.MusicNote else Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                tint = palette.chipContent,
-                                modifier = Modifier.size(13.dp),
-                            )
-                            Text(
-                                text = if (previewMode == 0) "Midnight" else "2m",
-                                color = palette.chipContent,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                            )
-                        }
-                    }
+                    if (!inCenter) PreviewSideChip(chipStyle, previewMode, animatedChip, palette)
+                }
+                if (inCenter) {
+                    PreviewCenterPill(
+                        previewMode = previewMode,
+                        fill = animatedChip,
+                        palette = palette,
+                        accent = accent,
+                        ink = ink,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
                 }
                 Text(
-                    text = "5G  88%",
+                    text = "88%",
                     color = Color.White.copy(alpha = 0.86f),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
+                    modifier = Modifier.align(Alignment.CenterEnd),
                 )
             }
 
@@ -1380,7 +1326,12 @@ private fun DynamicIslandLivePreviewCard(
                             horizontalArrangement = Arrangement.SpaceEvenly,
                         ) {
                             PreviewCircleBtn(palette.btnBg, animatedText, Icons.Rounded.SkipPrevious, 34.dp)
-                            PreviewCircleBtn(accent, Color.White, Icons.Rounded.PlayArrow, 40.dp)
+                            PreviewCircleBtn(
+                                bg = if (ink) Color.Transparent else accent,
+                                fg = if (ink) Color.White else MaterialTheme.colorScheme.onPrimary,
+                                icon = Icons.Rounded.PlayArrow,
+                                size = if (ink) 52.dp else 40.dp,
+                            )
                             PreviewCircleBtn(palette.btnBg, animatedText, Icons.Rounded.SkipNext, 34.dp)
                         }
                     }
@@ -1516,6 +1467,127 @@ private fun DynamicIslandLivePreviewCard(
         }
     }
 }
+
+/** The chip beside the clock, as a pill with a text or as a circle. */
+@Composable
+private fun PreviewSideChip(chipStyle: Int, previewMode: Int, animatedChip: Color, palette: PreviewIslandPalette) {
+    if (chipStyle == 1) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(animatedChip)
+                .then(
+                    if (palette.chipBorder != null) {
+                        Modifier.border(0.75.dp, palette.chipBorder, CircleShape)
+                    } else {
+                        Modifier
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (previewMode == 0) Icons.Rounded.MusicNote else Icons.Rounded.NotificationsActive,
+                contentDescription = null,
+                tint = palette.chipContent,
+                modifier = Modifier.size(13.dp),
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .height(24.dp)
+                .clip(CircleShape)
+                .background(animatedChip)
+                .then(
+                    if (palette.chipBorder != null) {
+                        Modifier.border(0.75.dp, palette.chipBorder, CircleShape)
+                    } else {
+                        Modifier
+                    },
+                )
+                .padding(horizontal = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(
+                imageVector = if (previewMode == 0) Icons.Rounded.MusicNote else Icons.Rounded.NotificationsActive,
+                contentDescription = null,
+                tint = palette.chipContent,
+                modifier = Modifier.size(13.dp),
+            )
+            Text(
+                text = if (previewMode == 0) "Midnight" else "2m",
+                color = palette.chipContent,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** The island around the camera: what goes on at its start, the value at its end. */
+@Composable
+private fun PreviewCenterPill(
+    previewMode: Int,
+    fill: Color,
+    palette: PreviewIslandPalette,
+    accent: Color,
+    ink: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val edge = when {
+        // Ink shows the progress along its edge
+        ink && previewMode == 0 ->
+            Brush.horizontalGradient(0f to accent, 0.45f to accent, 0.46f to PreviewInkTrack, 1f to PreviewInkTrack)
+        palette.chipBorder != null -> Brush.linearGradient(listOf(palette.chipBorder, palette.chipBorder))
+        else -> null
+    }
+    Box(
+        modifier = modifier
+            .size(width = 164.dp, height = if (ink) 34.dp else 36.dp)
+            .clip(CircleShape)
+            .background(fill)
+            .then(if (edge != null) Modifier.border(if (ink) 1.5.dp else 1.dp, edge, CircleShape) else Modifier)
+            .padding(start = 5.dp, end = 13.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .size(26.dp)
+                .then(if (ink) Modifier else Modifier.background(accent, CookieShape(lobes = 8))),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (previewMode == 0) Icons.Rounded.MusicNote else Icons.Rounded.NotificationsActive,
+                contentDescription = null,
+                tint = if (ink) accent else MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(if (ink) 18.dp else 15.dp),
+            )
+        }
+        // The camera sits in the middle of the pill, not of what is left inside its padding
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(start = 8.dp)
+                .size(13.dp)
+                .background(Color(0xFF0B0D10), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape),
+        )
+        Text(
+            text = if (previewMode == 0) "2:14" else "Nadia",
+            color = palette.chipContent,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
+    }
+}
+
+private val PreviewInkWarm = Color(0xFFFFB74D)
+private val PreviewInkTrack = Color(0xFF2B3134)
 
 @Composable
 private fun PreviewCircleBtn(bg: Color, fg: Color, icon: ImageVector, size: Dp) {

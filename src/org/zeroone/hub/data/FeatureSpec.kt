@@ -41,6 +41,8 @@ object FeatureSpec {
         val page: String? = null,
         /** For FLAG: the id kept in the key's JSON array of disabled ids. */
         val flag: String? = null,
+        /** For FLAG: a Settings.System switch that says the same and is always written with it. */
+        val also: String? = null,
     )
 
     data class Section(val title: String?, val items: List<Item>)
@@ -94,6 +96,7 @@ object FeatureSpec {
             dependency = o.optString("dependency").ifEmpty { null },
             page = o.optString("page").ifEmpty { null },
             flag = o.optString("flag").ifEmpty { null },
+            also = o.optString("also").ifEmpty { null },
         )
     }
 
@@ -166,12 +169,14 @@ object FeatureSpec {
     }
 
     /** FLAG: on unless its id is in the key's JSON array of disabled ids. */
-    fun flagValue(cr: ContentResolver, item: Item): Boolean = item.flag !in disabledFlags(cr, item)
+    fun flagValue(cr: ContentResolver, item: Item): Boolean =
+        item.flag !in disabledFlags(cr, item) && (item.also == null || getString(cr, "system", item.also) != "0")
 
     fun setFlag(cr: ContentResolver, item: Item, on: Boolean): Boolean {
         val id = item.flag ?: return false
         val now = disabledFlags(cr, item).let { if (on) it - id else it + id }
         val value = if (now.isEmpty()) "" else JSONArray(now.sorted()).toString()
+        if (item.also != null && !putString(cr, "system", item.also, if (on) "1" else "0")) return false
         return putString(cr, item.ns ?: return false, item.key ?: return false, value)
     }
 

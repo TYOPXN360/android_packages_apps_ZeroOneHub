@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-el (2262 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-el (2263 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge el
     See TRANSLATING.md.
@@ -511,14 +511,22 @@
     <string name="cloax_summary">App lock, hidden apps, sandbox</string>
     <string name="zeroone_qs_cc_behavior_title">Control Center gestures</string>
     <string name="di_nav_title">Dynamic Island</string>
+    <string name="di_switch_summary">Music, calls, timers and more, live in the status bar</string>
+    <string name="di_place_center">Around the camera</string>
+    <string name="di_place_clock">Beside the clock</string>
+    <string name="di_look_title">Look</string>
+    <string name="di_look_tonal">Tonal</string>
+    <string name="di_look_tonal_summary">A bold badge and round buttons, in the colors of the theme below</string>
+    <string name="di_look_ink">Ink</string>
+    <string name="di_look_ink_summary">Always black, with color only where something happens</string>
+    <string name="di_mod_call_title">Calls</string>
+    <string name="di_mod_call_summary">Incoming, ongoing and missed calls, also from WhatsApp and Telegram</string>
+    <string name="di_mod_navigation_title">Directions</string>
+    <string name="di_mod_navigation_summary">The next turn and the time that is left</string>
+    <string name="di_mod_battery_title">Charging &amp; low battery</string>
+    <string name="di_mod_battery_summary">Power and time to full, and a battery saver button when it runs low</string>
+    <string name="di_events_clock_only">Only beside the clock</string>
     <string name="di_theme_title">Dynamic Island theme</string>
-    <string name="di_theme_summary">Switch between Obsidian, Liquid Glass, Material You, HyperOS, Neon Glow, and Minimal Light</string>
-    <string name="di_theme_section">Island appearance</string>
-    <string name="di_controls_section">Behavior &amp; chip shape</string>
-    <string name="di_enable_island_title">Dynamic Island (Center)</string>
-    <string name="di_enable_island_summary">Show centered live capsule around the top camera cutout</string>
-    <string name="di_enable_title">Dynamic Bar (Side chip)</string>
-    <string name="di_enable_summary">Show compact live chip next to the status bar clock (uses chip shape below)</string>
     <string name="di_chip_pill">Pill chip</string>
     <string name="di_chip_pill_summary">Compact capsule showing icon and live text</string>
     <string name="di_chip_circle">Circle chip</string>
@@ -535,8 +543,6 @@
     <string name="di_notif_alerts_summary">Show incoming notifications in Dynamic Island (turn off to keep blurred heads-up banners)</string>
     <string name="di_compact_notif_title">Compact notification banners</string>
     <string name="di_compact_notif_summary">Use a slimmer single-line layout for incoming Island alerts</string>
-    <string name="di_ongoing_title">Ongoing &amp; live activities</string>
-    <string name="di_ongoing_summary">Show active progress &amp; live updates in the Island (silent background services are ignored)</string>
     <string name="di_lockscreen_title">Show on lock screen</string>
     <string name="di_lockscreen_summary">Display active Dynamic Bar chips on the lock screen</string>
     <string name="di_alert_timeout_title">Alert display duration</string>
@@ -599,17 +605,12 @@
     <string name="di_torch_swipe_summary">Drag sideways on the flashlight pill to adjust brightness live</string>
     <string name="di_expressive_media_title">M3 Expressive wavy seekbar</string>
     <string name="di_expressive_media_summary">Animated wavy progress bar while music is playing</string>
-    <string name="di_modules_section">Smart Island Activities</string>
     <string name="di_mod_trip_title">Rides &amp; deliveries</string>
     <string name="di_mod_trip_summary">4-stage tracker with ETA, driver &amp; plate (Gojek, Grab, ShopeeFood, Uber, Maxim…)</string>
     <string name="di_mod_otp_title">Universal OTP 1-tap copy</string>
     <string name="di_mod_otp_summary">Detect verification codes from SMS, WhatsApp, email &amp; banking alerts</string>
     <string name="di_mod_privacy_title">Privacy indicator (Camera &amp; Mic)</string>
     <string name="di_mod_privacy_summary">Show active camera/microphone sensor pill and which app is using it</string>
-    <string name="di_mod_charging_title">Charging detail card</string>
-    <string name="di_mod_charging_summary">Show live wattage, battery temperature, speed and time to full</string>
-    <string name="di_mod_torch_title">Flashlight pill</string>
-    <string name="di_mod_torch_summary">Show active flashlight indicator with brightness control</string>
     <string name="vol_style_title">Volume panel style</string>
     <string name="vol_style_summary">Six looks, left or right</string>
     <string name="vol_style_stock">Stock</string>

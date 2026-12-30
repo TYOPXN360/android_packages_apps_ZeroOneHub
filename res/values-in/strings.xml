@@ -361,12 +361,22 @@
     <string name="zeroone_qs_cc_behavior_title">Gestur Control Center</string>
 
     <!-- Dynamic Island Themes -->
+    <string name="di_switch_summary">Musik, telepon, timer, dan lainnya, langsung di status bar</string>
+    <string name="di_place_center">Di sekitar kamera</string>
+    <string name="di_place_clock">Di samping jam</string>
+    <string name="di_look_title">Tampilan</string>
+    <string name="di_look_tonal">Tonal</string>
+    <string name="di_look_tonal_summary">Lencana tebal dan tombol bulat, dengan warna dari tema di bawah</string>
+    <string name="di_look_ink">Ink</string>
+    <string name="di_look_ink_summary">Selalu hitam, warna hanya muncul di bagian yang aktif</string>
+    <string name="di_mod_call_title">Panggilan</string>
+    <string name="di_mod_call_summary">Panggilan masuk, berlangsung, dan tak terjawab, juga dari WhatsApp dan Telegram</string>
+    <string name="di_mod_navigation_title">Petunjuk arah</string>
+    <string name="di_mod_navigation_summary">Belokan berikutnya dan sisa waktu perjalanan</string>
+    <string name="di_mod_battery_title">Pengisian daya &amp; baterai lemah</string>
+    <string name="di_mod_battery_summary">Daya dan waktu sampai penuh, serta tombol penghemat baterai saat baterai lemah</string>
+    <string name="di_events_clock_only">Hanya di samping jam</string>
     <string name="di_theme_title">Tema Dynamic Island</string>
-    <string name="di_theme_summary">Ganti tampilan Obsidian, Liquid Glass, Material You, HyperOS, Neon Glow, atau Minimal Light</string>
-    <string name="di_theme_section">Tampilan pulau</string>
-    <string name="di_controls_section">Perilaku &amp; bentuk chip</string>
-    <string name="di_enable_title">Dynamic Bar (chip samping)</string>
-    <string name="di_enable_summary">Tampilkan chip live ringkas di samping jam bilah status (memakai bentuk chip di bawah)</string>
     <string name="di_chip_pill">Chip pil</string>
     <string name="di_chip_pill_summary">Kapsul ringkas dengan ikon dan teks langsung</string>
     <string name="di_chip_circle">Chip lingkaran</string>
@@ -431,17 +441,12 @@
     <string name="di_torch_swipe_summary">Geser kiri/kanan di pil senter untuk ubah tingkat terang langsung</string>
     <string name="di_expressive_media_title">Seekbar gelombang M3 Expressive</string>
     <string name="di_expressive_media_summary">Animasi garis progress bergelombang saat musik diputar</string>
-    <string name="di_modules_section">Aktivitas Cerdas Island</string>
     <string name="di_mod_trip_title">Ojek &amp; pengiriman</string>
     <string name="di_mod_trip_summary">Pelacak 4 tahap dengan ETA, driver &amp; plat (Gojek, Grab, ShopeeFood, Maxim…)</string>
     <string name="di_mod_otp_title">Salin OTP 1-ketuk universal</string>
     <string name="di_mod_otp_summary">Deteksi kode verifikasi dari SMS, WhatsApp, email &amp; m-banking</string>
     <string name="di_mod_privacy_title">Indikator privasi (Kamera &amp; Mikrofon)</string>
     <string name="di_mod_privacy_summary">Tampilkan pil sensor kamera/mikrofon aktif beserta aplikasinya</string>
-    <string name="di_mod_charging_title">Kartu detail pengisian daya</string>
-    <string name="di_mod_charging_summary">Tampilkan watt, suhu baterai, kecepatan dan perkiraan penuh</string>
-    <string name="di_mod_torch_title">Pil senter</string>
-    <string name="di_mod_torch_summary">Tampilkan indikator senter aktif dengan kontrol kecerahan</string>
 
     <!-- Volume Panel Styles -->
     <string name="vol_style_title">Gaya panel volume</string>
@@ -805,8 +810,6 @@
     <string name="headsup_reset_appearance">Reset</string>
     <string name="headsup_island_override_hint">Dynamic Island / Dynamic Bar sedang menangani peringatan notifikasi. Matikan keduanya atau matikan “Peringatan notifikasi di Island” di menu Dynamic Island untuk memakai popup heads-up bawaan.</string>
     <string name="di_nav_title">Dynamic Island</string>
-    <string name="di_enable_island_title">Dynamic Island (tengah)</string>
-    <string name="di_enable_island_summary">Tampilkan kapsul live di tengah, mengelilingi lubang kamera atas</string>
     <string name="di_dimensions_section">Ukuran dan posisi</string>
     <string name="di_width_title">Lebar Island</string>
     <string name="di_height_scale_title">Skala tinggi</string>
@@ -817,8 +820,6 @@
     <string name="di_notif_alerts_summary">Tampilkan notifikasi masuk di Dynamic Island (matikan untuk tetap memakai banner heads-up blur)</string>
     <string name="di_compact_notif_title">Banner notifikasi ringkas</string>
     <string name="di_compact_notif_summary">Pakai tata letak satu baris yang lebih ramping untuk peringatan Island</string>
-    <string name="di_ongoing_title">Aktivitas berjalan dan live</string>
-    <string name="di_ongoing_summary">Tampilkan progres aktif dan pembaruan live di Island (layanan latar yang senyap diabaikan)</string>
     <string name="di_lockscreen_title">Tampilkan di layar kunci</string>
     <string name="di_lockscreen_summary">Tampilkan chip Dynamic Bar yang aktif di layar kunci</string>
     <string name="di_alert_timeout_title">Durasi tampil peringatan</string>
