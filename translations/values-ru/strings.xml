@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-ru (2260 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-ru (2262 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge ru
     See TRANSLATING.md.
@@ -999,6 +999,8 @@
     <string name="abc_status_failed">Could not apply curve on this display</string>
     <string name="abc_off_hint">Adaptive Brightness is currently off — your custom curve is saved and will take effect as soon as you turn Adaptive Brightness on above.</string>
     <string name="abc_curve_editor_title">Lux-to-brightness curve</string>
+    <string name="abc_note_own">Your own curve. What the phone learns from the brightness slider does not replace it. Reset lets the phone learn again.</string>
+    <string name="abc_note_learned">The phone learned this curve from how you move the brightness slider.</string>
     <string name="abc_reset">Reset</string>
     <string name="abc_drag_hint">Drag points on the graph or slide below</string>
     <string name="abc_presets_section">Presets &amp; quick shift</string>

@@ -1009,6 +1009,8 @@
     <string name="abc_status_failed">Gagal menerapkan kurva pada layar ini</string>
     <string name="abc_off_hint">Kecerahan Adaptif sedang mati — kurva kustom tetap tersimpan dan langsung berlaku begitu Kecerahan Adaptif diaktifkan di atas.</string>
     <string name="abc_curve_editor_title">Kurva lux ke kecerahan</string>
+    <string name="abc_note_own">Kurva buatanmu. Hasil belajar ponsel dari slider kecerahan tidak akan menggantinya. Reset agar ponsel boleh belajar lagi.</string>
+    <string name="abc_note_learned">Ponsel mempelajari kurva ini dari cara kamu menggeser slider kecerahan.</string>
     <string name="abc_reset">Reset</string>
     <string name="abc_drag_hint">Geser titik di grafik atau atur slider di bawah</string>
     <string name="abc_presets_section">Preset &amp; geser cepat</string>

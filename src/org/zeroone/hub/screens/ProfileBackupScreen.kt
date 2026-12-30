@@ -294,7 +294,7 @@ private fun exportProfileJson(
         if (cat == ProfileCategory.DISPLAY_HAPTICS) {
             val dm = context.getSystemService(DisplayManager::class.java)
             val cfg = runCatching { dm?.brightnessConfiguration }.getOrNull()
-            if (cfg != null) {
+            if (cfg != null && isOwnBrightnessCurve(cfg)) {
                 val pair = cfg.curve
                 val curveObj = JSONObject()
                 val luxArr = JSONArray()
@@ -393,7 +393,12 @@ private fun applyParsedProfile(
                 }
             } else if (catObj.optBoolean("brightnessCurveStock", false)) {
                 val dm = context.getSystemService(DisplayManager::class.java)
-                if (runCatching { dm?.setBrightnessConfiguration(null); true }.getOrDefault(false)) {
+                val restored = runCatching {
+                    // Leaves what the phone learned from the slider alone
+                    if (isOwnBrightnessCurve(dm?.brightnessConfiguration)) dm?.setBrightnessConfiguration(null)
+                    true
+                }.getOrDefault(false)
+                if (restored) {
                     applied++
                 }
             }
@@ -436,7 +441,7 @@ private fun applyImportedBrightnessCurve(
 
     return runCatching {
         val cfg = BrightnessConfiguration.Builder(lux, safeNits)
-            .setDescription("zeroone_imported_profile")
+            .setDescription(IMPORTED_CURVE_DESCRIPTION)
             .build()
         dm.setBrightnessConfiguration(cfg)
         true

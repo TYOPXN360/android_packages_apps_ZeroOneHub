@@ -90,7 +90,15 @@ import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.ZeroOneSlider
 import org.zeroone.support.expressive.rememberHaptic
 
-private const val CURVE_DESCRIPTION = "zeroone_custom_curve"
+// The system keeps a curve whose description begins like this until the Hub resets it
+private const val OWN_CURVE_PREFIX = "zeroone_"
+private const val CURVE_DESCRIPTION = "${OWN_CURVE_PREFIX}custom_curve"
+internal const val IMPORTED_CURVE_DESCRIPTION = "${OWN_CURVE_PREFIX}imported_profile"
+
+/** Whether the user made this curve, and not the phone from how the brightness slider is used. */
+internal fun isOwnBrightnessCurve(config: BrightnessConfiguration?): Boolean =
+    config?.description?.startsWith(OWN_CURVE_PREFIX) == true
+
 private const val MIN_FLOOR_EPSILON = 0.25f
 
 private val ANCHOR_LUX_TARGETS = floatArrayOf(
@@ -113,6 +121,7 @@ private data class BrightnessCurveModel(
     val minNits: FloatArray,
     val maxNits: Float,
     val isCustomActive: Boolean,
+    val isOwn: Boolean = false,
 )
 
 private fun interpolateLinear(xs: FloatArray, ys: FloatArray, x: Float): Float {
@@ -187,7 +196,8 @@ private fun loadBrightnessCurveModel(context: Context): BrightnessCurveModel {
     )
 
     val activeConfig = runCatching { dm.brightnessConfiguration }.getOrNull()
-    val hasCustom = activeConfig != null
+    // Without a curve of its own the system answers with the default one
+    val hasCustom = activeConfig != null && activeConfig != defaultConfig
     val activeNits = if (activeConfig != null) {
         val c = activeConfig.curve
         sanitizeNits(
@@ -207,6 +217,7 @@ private fun loadBrightnessCurveModel(context: Context): BrightnessCurveModel {
         minNits = minFloor,
         maxNits = safeMaxNits,
         isCustomActive = hasCustom,
+        isOwn = isOwnBrightnessCurve(activeConfig),
     )
 }
 
@@ -371,6 +382,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
     val initialModel = remember { loadBrightnessCurveModel(context) }
     var nitsPoints by remember { mutableStateOf(initialModel.activeNits.toList()) }
     var isCustomActive by remember { mutableStateOf(initialModel.isCustomActive) }
+    var isOwn by remember { mutableStateOf(initialModel.isOwn) }
     var selectedIndex by remember { mutableIntStateOf(if (initialModel.lux.size > 2) 2 else 0) }
     var globalShiftPct by remember { mutableIntStateOf(0) }
     var applyStatus by remember { mutableStateOf<String?>(null) }
@@ -392,6 +404,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
         if (!custom) {
             val ok = resetBrightnessCurve(context)
             isCustomActive = !ok && isCustomActive
+            isOwn = !ok && isOwn
             applyStatus = if (ok) context.getString(R.string.abc_status_stock) else null
         } else {
             val ok = applyBrightnessCurve(
@@ -403,6 +416,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
             )
             if (ok) {
                 isCustomActive = true
+                isOwn = true
                 applyStatus = context.getString(R.string.abc_status_applied)
             } else {
                 applyStatus = context.getString(R.string.abc_status_failed)
@@ -526,6 +540,11 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
         item(key = "abc_graph") {
             HubSereneSectionCard(
                 title = stringResource(R.string.abc_curve_editor_title),
+                note = when {
+                    isOwn -> stringResource(R.string.abc_note_own)
+                    isCustomActive -> stringResource(R.string.abc_note_learned)
+                    else -> null
+                },
                 icon = Icons.Rounded.BrightnessAuto,
                 serene = serene,
                 trailing = if (isCustomActive) {
