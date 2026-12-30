@@ -20,8 +20,6 @@ import android.provider.Settings
 import android.util.AtomicFile
 import java.io.File
 import java.nio.charset.StandardCharsets
-import java.util.Locale
-import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -153,87 +151,7 @@ object IdleDrainStore {
     )
 }
 
-// ==================== 2. HOTSPOT GUARD STORE ====================
-
-/** Used by the page of the Hub and by the hotspot page of Settings. */
-object HotspotGuardStore {
-    private const val FILE_NAME = "zeroone_hotspot_state.json"
-    private const val KEY_CONFIG = "zeroone_hotspot_guard_config"
-    private const val DATA_LIMIT = "dataLimitMb"
-    private const val IDLE_OFF = "idleOffMin"
-
-    /** The limits offered at once, 0 is no limit. Any other up to the maximum can be typed. */
-    val DATA_LIMITS_MB = listOf(0, 200, 500, 1024, 2048, 5120)
-    val IDLE_OFF_MIN = listOf(0, 3, 5, 10, 15, 30)
-
-    // As in ZeroOnePowerOpsService
-    const val MAX_DATA_LIMIT_MB = 1024 * 1024
-    const val MAX_IDLE_OFF_MIN = 24 * 60
-
-    fun dataLimitMb(context: Context): Int = readSysJson(context, KEY_CONFIG).optInt(DATA_LIMIT, 0)
-
-    fun setDataLimitMb(context: Context, mb: Int) = put(context, DATA_LIMIT, mb)
-
-    /** 0 is off, also when it was never set, as in ZeroOnePowerOpsService. */
-    fun idleOffMin(context: Context): Int = readSysJson(context, KEY_CONFIG).optInt(IDLE_OFF, 0)
-
-    fun setIdleOffMin(context: Context, minutes: Int) = put(context, IDLE_OFF, minutes)
-
-    private fun put(context: Context, name: String, value: Int) =
-        changeSysJson(context, KEY_CONFIG) { put(name, value) }
-
-    /** [text] times [unit] as a whole number, or null if it is not one from 1 to [max]. */
-    fun parseCustom(text: String, unit: Int, max: Int): Int? {
-        val number = text.trim().replace(',', '.').toDoubleOrNull() ?: return null
-        val value = number * unit
-        return if (value >= 1.0 && value <= max) value.roundToInt() else null
-    }
-
-    fun formatLimit(mb: Int): String =
-        if (mb < 1024) "$mb MB"
-        else String.format(Locale.US, "%.2f", mb / 1024.0).trimEnd('0').trimEnd('.') + " GB"
-
-    fun formatBytes(bytes: Long): String = when {
-        bytes >= 1024L * 1024L * 1024L ->
-            String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
-        bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
-        bytes >= 1024L -> "${bytes / 1024L} KB"
-        else -> "0 MB"
-    }
-
-    data class LiveHotspotState(
-        val active: Boolean,
-        val startedAt: Long,
-        val sessionBytes: Long,
-        val clientCount: Int,
-        val clients: List<String>,
-    )
-
-    fun loadLive(): LiveHotspotState {
-        val f = File(Environment.getDataSystemDirectory(), FILE_NAME)
-        if (!f.exists()) return LiveHotspotState(false, 0L, 0L, 0, emptyList())
-        return runCatching {
-            val j = JSONObject(String(AtomicFile(f).readFully(), StandardCharsets.UTF_8))
-            val arr = j.optJSONArray("clients")
-            val clients = buildList {
-                if (arr != null) {
-                    for (i in 0 until arr.length()) {
-                        arr.optString(i).takeIf { it.isNotBlank() }?.let { add(it) }
-                    }
-                }
-            }
-            LiveHotspotState(
-                active = j.optBoolean("active", false),
-                startedAt = j.optLong("startedAt", 0L),
-                sessionBytes = j.optLong("sessionBytes", 0L),
-                clientCount = j.optInt("clientCount", clients.size),
-                clients = clients,
-            )
-        }.getOrElse { LiveHotspotState(false, 0L, 0L, 0, emptyList()) }
-    }
-}
-
-// ==================== 3. ZEROFREEZE STORE ====================
+// ==================== 2. ZEROFREEZE STORE ====================
 
 object ZeroFreezeStore {
     private const val FILE_NAME = "zeroone_freeze_state.json"
@@ -256,7 +174,7 @@ object ZeroFreezeStore {
     }
 }
 
-// ==================== 4. AUTO-START / BACKGROUND APPOPS STORE ====================
+// ==================== 3. AUTO-START / BACKGROUND APPOPS STORE ====================
 
 object AutoStartStore {
     fun isBackgroundRestricted(context: Context, uid: Int, pkg: String): Boolean {
@@ -279,7 +197,7 @@ object AutoStartStore {
     }
 }
 
-// ==================== 5. NOTIFICATION VAULT STORE ====================
+// ==================== 4. NOTIFICATION VAULT STORE ====================
 
 object NotifVaultStore {
     private const val FILE_NAME = "zeroone_notif_vault.json"
@@ -374,7 +292,7 @@ object NotifVaultStore {
     }
 }
 
-// ==================== 6. SMART CLIPBOARD HISTORY STORE ====================
+// ==================== 5. SMART CLIPBOARD HISTORY STORE ====================
 
 object ClipboardHistoryStore {
     private const val FILE_NAME = "zeroone_clipboard_history.json"
@@ -470,7 +388,7 @@ object ClipboardHistoryStore {
     }
 }
 
-// ==================== 7. PRIVACY RADAR STORE ====================
+// ==================== 6. PRIVACY RADAR STORE ====================
 
 object PrivacyRadarStore {
     enum class Category { CAMERA, MIC, LOCATION, CLIPBOARD, CONTACTS, SMS }

@@ -33,6 +33,7 @@ android_library {
         "kotlinx-coroutines-android",
         "ZeroOneChargingArt",
         "ZeroOneExpressiveUI",
+        "ZeroOneHotspotGuard",
         "ZeroOneLockInfoArt",
         "ZeroOneSpeedArt",
         // On-device U2-Net-P subject segmentation for ZeroOne Lock Studio
@@ -40,4 +41,13 @@ android_library {
         // LineageSettings, for the feature pages
         "org.lineageos.platform.internal",
     ],
+}
+
+// The hotspot limits and the state of the hotspot. A library of its own, for Settings-core: the
+// Hub itself is only added to the Settings app, so that core cannot see its classes.
+java_library {
+    name: "ZeroOneHotspotGuard",
+    srcs: ["hotspot/src/**/*.kt"],
+    static_libs: ["kotlin-stdlib"],
+    platform_apis: true,
 }
