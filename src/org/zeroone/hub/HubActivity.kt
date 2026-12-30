@@ -32,6 +32,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.zeroone.hub.data.FeatureSpec
+import org.zeroone.hub.data.HubMenu
+import org.zeroone.hub.data.rememberHubMenu
 import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AdBlockAppsScreen
 import org.zeroone.hub.screens.AdBlockFixScreen
@@ -72,6 +74,8 @@ import org.zeroone.hub.screens.HapticsStudioScreen
 import org.zeroone.hub.screens.HardwareButtonsScreen
 import org.zeroone.hub.screens.HeadphonesScreen
 import org.zeroone.hub.screens.HeadsUpScreen
+import org.zeroone.hub.screens.FIRST_TAB
+import org.zeroone.hub.screens.HomeBar
 import org.zeroone.hub.screens.HomeScreen
 import org.zeroone.hub.screens.HotspotGuardScreen
 import org.zeroone.hub.screens.IconPacksScreen
@@ -156,13 +160,22 @@ class HubActivity : ComponentActivity() {
                     }
                 }
                 val entry by nav.currentBackStackEntryAsState()
-                ZeroOneFrame(key = entry?.id) {
+                var tab by rememberSaveable { mutableStateOf(FIRST_TAB) }
+                val hasTabs = rememberHubMenu() == HubMenu.TABS
+                val bar: (@Composable () -> Unit)? = if (hasTabs && entry?.destination?.route == Routes.HOME) {
+                    { HomeBar(tab, onTab = { tab = it }) }
+                } else {
+                    null
+                }
+                ZeroOneFrame(key = entry?.id, bottomBar = bar) {
                     NavHost(navController = nav, startDestination = start) {
                         page(Routes.HOME) {
                             HomeScreen(
                                 onOpen = { nav.navigate(it) },
                                 onSearch = { nav.navigate(Routes.SEARCH) },
                                 onBack = back,
+                                tab = tab.takeIf { hasTabs },
+                                onTab = { tab = it },
                             )
                         }
                         page(Routes.SEARCH) { SearchScreen(onOpen = { route, focus -> nav.openResult(route, focus) }, onBack = back) }

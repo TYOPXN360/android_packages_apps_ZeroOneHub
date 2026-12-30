@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-be (2341 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-be (2347 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge be
     See TRANSLATING.md.
@@ -2208,6 +2208,12 @@
     <string name="menu_group_run">How the phone runs</string>
     <string name="menu_group_see">What you see</string>
     <string name="menu_group_apps">Apps and this phone</string>
+    <string name="menu_tab_look">Look</string>
+    <string name="menu_tab_system">System</string>
+    <string name="hub_menu_title">First page of ZeroOne Hub</string>
+    <string name="hub_menu_list">One list</string>
+    <string name="hub_menu_tabs">Bar at the bottom</string>
+    <string name="hub_menu_note">Both have the same menus. The bar splits them into Look, System and Apps.</string>
     <string name="menu_battery">Battery and performance</string>
     <string name="menu_battery_text">Profile, history, drain, freezing apps</string>
     <string name="menu_sound">Sound and vibration</string>

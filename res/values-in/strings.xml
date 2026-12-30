@@ -2366,6 +2366,12 @@
     <string name="menu_group_run">Cara kerja ponsel</string>
     <string name="menu_group_see">Yang kamu lihat</string>
     <string name="menu_group_apps">Aplikasi dan ponsel ini</string>
+    <string name="menu_tab_look">Tampilan</string>
+    <string name="menu_tab_system">Sistem</string>
+    <string name="hub_menu_title">Halaman awal ZeroOne Hub</string>
+    <string name="hub_menu_list">Satu daftar</string>
+    <string name="hub_menu_tabs">Bar di bawah</string>
+    <string name="hub_menu_note">Isi menunya sama. Bar membaginya jadi Tampilan, Sistem, dan Aplikasi.</string>
     <string name="menu_battery">Baterai dan performa</string>
     <string name="menu_battery_text">Profil, riwayat, pemakaian, bekukan aplikasi</string>
     <string name="menu_sound">Suara dan getaran</string>

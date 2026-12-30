@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
+import org.zeroone.hub.data.HubMenu
+import org.zeroone.hub.data.rememberHubMenu
 import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.support.expressive.FieldTone
@@ -110,6 +112,16 @@ fun SettingsStyleScreen(onBack: () -> Unit) {
         text = { value -> shapes.first { it.first == value }.second },
         set = { runCatching { Settings.System.putInt(resolver, KEY_ICON_BADGE_SHAPE, it.id) } },
     )
+    val menu = rememberHubMenu()
+    val menus = listOf(
+        HubMenu.LIST to stringResource(R.string.hub_menu_list),
+        HubMenu.TABS to stringResource(R.string.hub_menu_tabs),
+    )
+    val pickMenu = rememberUndoable(
+        value = menu,
+        text = { value -> menus.first { it.first == value }.second },
+        set = { HubMenu.write(context, it) },
+    )
     val style = LocalZeroOneStyle.current
     val toast = LocalZeroOneToast.current
     val failed = stringResource(R.string.hub_save_failed)
@@ -158,6 +170,19 @@ fun SettingsStyleScreen(onBack: () -> Unit) {
                 ZeroOneSegments(layouts, layout, Modifier.padding(12.dp), onSelect = pickLayout)
             }
         }
+        item(key = "hub_menu") {
+            Column {
+                SectionTitle(stringResource(R.string.hub_menu_title))
+                PictureChoices {
+                    menus.forEach { (choice, name) ->
+                        PictureChoice(name, menu == choice, Modifier.weight(1f), onClick = {
+                            if (menu != choice) pickMenu(choice)
+                        }) { HubMenuPicture(choice) }
+                    }
+                }
+                SectionNote(stringResource(R.string.hub_menu_note))
+            }
+        }
         item(key = "icon_shape") {
             HubGroup(title = stringResource(R.string.settings_style_icon_section)) {
                 ZeroOneChips(shapes, shape, Modifier.padding(12.dp), onSelect = pickShape)
@@ -195,6 +220,39 @@ private fun AppStylePicture(style: ZeroOneStyle) {
             ) {
                 Dot(if (expressive) tone else field, 10.dp)
                 Box(Modifier.width(34.dp).height(4.dp).background(colors.onSurfaceVariant, RoundedCornerShape(2.dp)))
+            }
+        }
+    }
+}
+
+/** The first page of the Hub in miniature: rows to the end, or fewer with the bar below them. */
+@Composable
+private fun HubMenuPicture(menu: HubMenu) {
+    val colors = MaterialTheme.colorScheme
+    val field = rememberFieldColors(FieldTone.PRIMARY).container
+    val row = rememberGrounds().row
+    Column(
+        modifier = Modifier.fillMaxWidth().height(84.dp).background(rememberGrounds().page).padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(Modifier.fillMaxWidth().height(12.dp).background(field, RoundedCornerShape(6.dp)))
+        repeat(if (menu == HubMenu.TABS) 2 else 4) {
+            Box(Modifier.fillMaxWidth().height(11.dp).background(row, RoundedCornerShape(4.dp)))
+        }
+        if (menu == HubMenu.TABS) {
+            Row(
+                modifier = Modifier.padding(top = 4.dp).fillMaxWidth().height(20.dp)
+                    .background(row, RoundedCornerShape(10.dp)).padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                repeat(3) { place ->
+                    Box(
+                        Modifier.weight(1f).height(14.dp).background(
+                            if (place == 0) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.28f),
+                            RoundedCornerShape(7.dp),
+                        ),
+                    )
+                }
             }
         }
     }

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -118,7 +119,14 @@ private val PAGES: Map<Subject, Set<String>> = mapOf(
     ),
 )
 
-internal class SubjectGroup(@StringRes val title: Int, val subjects: List<Subject>)
+/** [tab] and [icon] are for the bar at the bottom, which has no room for [title]. */
+internal class SubjectGroup(
+    val id: String,
+    @StringRes val title: Int,
+    @StringRes val tab: Int,
+    val icon: ImageVector,
+    val subjects: List<Subject>,
+)
 
 /**
  * The first page: what is needed most often comes first in its group. The order never changes by
@@ -126,15 +134,21 @@ internal class SubjectGroup(@StringRes val title: Int, val subjects: List<Subjec
  */
 internal val SUBJECT_GROUPS = listOf(
     SubjectGroup(
-        R.string.menu_group_run,
+        "system", R.string.menu_group_run, R.string.menu_tab_system, Icons.Rounded.Tune,
         listOf(Subject.BATTERY, Subject.SOUND, Subject.DISPLAY, Subject.NETWORK),
     ),
     SubjectGroup(
-        R.string.menu_group_see,
+        "look", R.string.menu_group_see, R.string.menu_tab_look, Icons.Rounded.Palette,
         listOf(
             Subject.LOCK, Subject.BAR, Subject.THEME, Subject.NOTIFICATIONS, Subject.SHADE, Subject.MOTION,
             Subject.GESTURES,
         ),
     ),
-    SubjectGroup(R.string.menu_group_apps, listOf(Subject.APPS, Subject.PRIVACY, Subject.PHONE)),
+    SubjectGroup(
+        "apps", R.string.menu_group_apps, R.string.disp2_apps, Icons.Rounded.Apps,
+        listOf(Subject.APPS, Subject.PRIVACY, Subject.PHONE),
+    ),
 )
+
+/** The same groups for the bar at the bottom: what most people come for is the tab that is open. */
+internal val SUBJECT_TABS = listOf("look", "system", "apps").map { id -> SUBJECT_GROUPS.first { it.id == id } }

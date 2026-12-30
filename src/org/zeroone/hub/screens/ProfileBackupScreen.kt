@@ -81,6 +81,7 @@ import org.zeroone.hub.data.KEY_APP_AUTO_ROTATE
 import org.zeroone.hub.data.KEY_APP_KEEP_SCREEN_ON
 import org.zeroone.hub.data.KEY_APP_READING_MODES
 import org.zeroone.hub.data.KEY_APP_REFRESH_RATES
+import org.zeroone.hub.data.KEY_HUB_MENU
 import org.zeroone.hub.data.KEY_NOTIF_COOLDOWN_EXEMPT
 import org.zeroone.hub.data.LockStudioConst
 import org.zeroone.hub.ui.HubGlassChip
@@ -120,6 +121,7 @@ private enum class ProfileCategory(
             KEY_RECENTS_CORNER_RADIUS,
             KEY_APP_STYLE,
             KEY_SETTINGS_HOME_LAYOUT,
+            KEY_HUB_MENU,
             KEY_ICON_BADGE_SHAPE,
             Settings.System.SHOW_APP_VOLUME,
             KEY_NOTIF_COOLDOWN_SEC,

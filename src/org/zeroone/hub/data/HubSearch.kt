@@ -162,7 +162,7 @@ object HubSearch {
             parent = THEME),
         Screen(THEME, "fonts", "fonts_title", "fonts_summary", "FontDownload"),
         Screen(THEME, "settings_style", "settings_style_title", "settings_style_summary", "Style",
-            listOf("hub_style_title", "settings_style_layout_section", "settings_style_icon_section")),
+            listOf("hub_style_title", "settings_style_layout_section", "hub_menu_title", "settings_style_icon_section")),
         Screen(THEME, "boot_animation", "bootanim_title", "bootanim_summary", "RestartAlt",
             listOf("bootanim_custom_card_title")),
 
