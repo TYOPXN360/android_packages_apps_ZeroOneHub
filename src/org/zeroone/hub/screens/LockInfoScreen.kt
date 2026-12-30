@@ -118,8 +118,10 @@ private fun icon(item: LockInfoItem): ImageVector =
         LockInfoItem.TEMPERATURE -> Icons.Rounded.DeviceThermostat
     }
 
-/** Whether the info is on the lock screen, for the page that leads here. */
-internal fun lockInfoEnabled(cr: ContentResolver): Boolean = readLockInfo(cr).enabled
+/** The look of the info on the lock screen, or that there is none. */
+@Composable
+internal fun lockInfoName(cr: ContentResolver): String =
+    readLockInfo(cr).let { stringResource(if (it.enabled) title(it.style) else R.string.state_off) }
 
 private fun readLockInfo(cr: ContentResolver): LockInfoLook =
     LockInfoLook.read { key -> runCatching { Settings.Secure.getString(cr, key) }.getOrNull() }

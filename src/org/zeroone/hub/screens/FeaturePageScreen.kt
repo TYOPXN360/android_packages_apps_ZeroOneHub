@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlin.math.roundToInt
 import org.zeroone.hub.R
 import org.zeroone.hub.data.FeatureSpec
@@ -56,6 +57,9 @@ import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.squishable
+import org.zeroone.hub.ui.switchText
+import org.zeroone.support.expressive.ZeroOneSwitchRow
+import org.zeroone.support.expressive.rememberUndoable
 
 /** A feature page from FeatureSpec: its sections as cards, each setting in our row styles. */
 @Composable
@@ -73,19 +77,13 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         if (scrolled || page == null || focus == null) return@LaunchedEffect
         val section = page.sections.indexOfFirst { s -> s.items.any { focusId(it) == focus } }
         if (section < 0) return@LaunchedEffect
-        // Items before the sections: the page's field, then its extra card
-        val before = if (pageId == "notifications") 2 else 1
         scrolled = true
-        listState.animateScrollToItem(before + section)
+        // The page's field comes before the sections
+        listState.animateScrollToItem(1 + section)
     }
 
     HubPage(title = title, onBack = onBack, listState = listState) {
         page ?: return@HubPage
-        if (pageId == "notifications") {
-            item(key = "notifications_shade_style_card") {
-                NotificationShadeStyleCard()
-            }
-        }
         featurePageSections(
             context = context,
             page = page,
@@ -148,7 +146,28 @@ private fun FeatureRow(item: Item, enabled: Boolean, onOpen: (String) -> Unit, o
         Type.SLIDER -> SliderRow(item, title, summary, enabled, onChanged)
         Type.LIST -> ListRow(item, title, summary, enabled, onChanged)
         Type.COLOR -> ColorRow(item, title, summary, enabled, onChanged)
-        Type.PAGE -> NavRow(null, title, summary, enabled = enabled) { item.page?.let(onOpen) }
+        Type.PAGE -> {
+            val open: () -> Unit = { item.page?.let { onOpen(Routes.feature(it)) } }
+            if (item.key == null) {
+                NavRow(null, title, summary, enabled = enabled, onClick = open)
+            } else {
+                // The main switch of that page, so that turning it on or off takes no detour
+                var on by remember(item.key) { mutableStateOf(FeatureSpec.switchValue(cr, item)) }
+                LifecycleResumeEffect(item.key) {
+                    on = FeatureSpec.switchValue(cr, item)
+                    onPauseOrDispose { }
+                }
+                ZeroOneSwitchRow(
+                    title = title,
+                    summary = summary,
+                    checked = on,
+                    onCheckedChange = rememberUndoable(on, { switchText(title, it) }) {
+                        if (FeatureSpec.setSwitch(cr, item, it)) { on = it; onChanged() }
+                    },
+                    onOpen = open,
+                )
+            }
+        }
     }
 }
 

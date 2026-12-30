@@ -4,13 +4,11 @@
     <string name="f_ambient_media_art_summary">Prikaži naslovnicu medija na ambijentalnom zaslonu kada je dostupna</string>
     <string name="f_ambient_media_art_title">Naslovnica ambijentalnih medija</string>
     <string name="f_ambient_pulse_enabled_summary">Prikaži vizualizator na ambijentalnom zaslonu</string>
-    <string name="f_brightness_category_title">Klizač osvjetljenja zaslona</string>
     <string name="f_buttons_title">Tipke</string>
     <string name="f_charging_animation_title">Animacija punjenja</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Prikaz obavijesti u kompaktnoj veličini</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Kompaktno upozorenje</string>
     <string name="f_custom_color">Prilagođena boja</string>
-    <string name="f_data_usage_category_title">Promet podataka</string>
     <string name="f_dynamic_bar_event_audio_recording">Snimanje zvuka</string>
     <string name="f_dynamic_bar_event_notification">Obavijesti</string>
     <string name="f_dynamic_bar_event_ongoing">Tekuće aktivnosti</string>
@@ -21,7 +19,6 @@
     <string name="f_dynamic_island_flashlight_title">Svjetiljka</string>
     <string name="f_dynamic_island_ongoing_activities_title">Tekuće aktivnosti</string>
     <string name="f_edge_light_animation_effect_title">Efekat animacije</string>
-    <string name="f_edge_light_category_title">Svjetleći rubovi</string>
     <string name="f_edge_light_color_mode_title">Način boje</string>
     <string name="f_edge_light_custom_color_title">Prilagođena boja</string>
     <string name="f_edge_light_pulse_count_summary">Broj impulsa za rubno svjetlo</string>
@@ -29,21 +26,15 @@
     <string name="f_edge_light_stroke_width_summary">Postavljanje debljine za rubne svjetlosne trake</string>
     <string name="f_edge_light_stroke_width_title">Širina poteza</string>
     <string name="f_edge_light_style_title">Stil renderiranja</string>
-    <string name="f_edge_light_summary">Osvijetlite bočne rubove zaslona za obavijesti</string>
     <string name="f_edge_light_title">Svjetleći rubovi</string>
     <string name="f_enable">Omogući</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Prikaži efekt valova pri otključavanju otiskom prsta</string>
-    <string name="f_fp_error_vibrate_summary">Zaibriraj kada provjera autentičnosti otiskom prsta ne uspije</string>
     <string name="f_fp_error_vibrate_title">Vibracija pogreške otiska prsta</string>
-    <string name="f_fp_success_vibrate_summary">Zavibriraj kada je autentifikacija otiskom prsta uspješna</string>
     <string name="f_fp_success_vibrate_title">Vibracija provjere otiska prsta</string>
-    <string name="f_general_category_title">Općenito</string>
-    <string name="f_heads_up_notifications_title">Plutajuće obavijesti</string>
     <string name="f_heads_up_time_out_title">Vrijeme isteklo</string>
     <string name="f_ls_media_art_filter_title">Filter medijskih naslovnica</string>
     <string name="f_ls_media_art_summary">Prikaži omot albuma kad je dostupan</string>
     <string name="f_ls_media_art_title">Omoti albuma</string>
-    <string name="f_misc_title">Razno</string>
     <string name="f_monet_engine_chroma_factor_summary">Veće vrijednosti daju jače boje</string>
     <string name="f_monet_engine_chroma_factor_title">Chroma faktor</string>
     <string name="f_monet_engine_color_override_title">Prilagođena boja</string>
@@ -59,11 +50,9 @@
     <string name="f_monet_engine_tint_background_title">Nijansa pozadine</string>
     <string name="f_monet_engine_whole_palette_summary">Odabir svjetline i kromatike također utječe na sekundarne boje</string>
     <string name="f_monet_engine_whole_palette_title">Cijela paleta</string>
-    <string name="f_notifications_title">Obavijesti</string>
     <string name="f_qs_footer_datausage_title">Promet podataka</string>
     <string name="f_qs_header_image_summary">Odaberite sliku zaglavlja pozadine QS-a</string>
     <string name="f_qs_show_auto_brightness_summary">Prikaži prečac za automatsko postavljanje svjetline kraj klizača</string>
     <string name="f_qs_show_auto_brightness_title">Automatska svjetlina ikona</string>
-    <string name="f_qs_title">Brze postavke</string>
     <string name="f_screen_off_animation_title">Animacija isključivanja zaslona</string>
 </resources>

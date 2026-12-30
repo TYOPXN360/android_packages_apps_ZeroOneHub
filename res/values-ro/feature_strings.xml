@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Coperta media ambientală</string>
     <string name="f_ambient_pulse_enabled_summary">Arată vizualizatorul pe ecranul ambiental</string>
     <string name="f_ambient_pulse_enabled_title">Pulse pe ecran ambiental</string>
-    <string name="f_brightness_category_title">Cursor luminozitate</string>
     <string name="f_buttons_title">Butoane</string>
     <string name="f_charging_animation_title">Animație la încărcare</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Afişează notificările în dimensiune compact</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Titluri compacte</string>
     <string name="f_custom_color">Culoare personalizată</string>
-    <string name="f_data_usage_category_title">Utilizare date</string>
     <string name="f_dynamic_bar">Bară dinamică</string>
     <string name="f_dynamic_bar_compact_notifications">Notificări compacte</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Arată notificările ca un cip mic mai întâi, apasă pentru a te extinde</string>
@@ -61,7 +59,6 @@
     <string name="f_dynamic_island_ongoing_activities_title">Activități în desfășurare</string>
     <string name="f_dynamic_island_stopwatch_title">Temporizator</string>
     <string name="f_edge_light_animation_effect_title">Efect animație</string>
-    <string name="f_edge_light_category_title">Iluminare margini</string>
     <string name="f_edge_light_color_mode_title">Mod culoare</string>
     <string name="f_edge_light_custom_color_title">Culoare personalizată</string>
     <string name="f_edge_light_pulse_count_summary">Numărul de impulsuri pentru lumina de margine</string>
@@ -69,17 +66,13 @@
     <string name="f_edge_light_stroke_width_summary">Setează grosimea pentru barele de lumină de margine</string>
     <string name="f_edge_light_stroke_width_title">Lățimea conturului</string>
     <string name="f_edge_light_style_title">Stil de randare</string>
-    <string name="f_edge_light_summary">Se aprind marginile laterale ale ecranului la pulsul de notificare</string>
     <string name="f_edge_light_title">Iluminare margini</string>
     <string name="f_enable">Activare</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Arată efectul de undă la deblocare cu amprentă</string>
-    <string name="f_fp_error_vibrate_summary">Vibrează când autentificarea cu amprentă eșuează</string>
     <string name="f_fp_error_vibrate_title">Vibrație eroare amprentă</string>
-    <string name="f_fp_success_vibrate_summary">Vibrează când autentificarea cu amprentă are succes</string>
     <string name="f_fp_success_vibrate_title">Vibrație autentificare amprentă</string>
     <string name="f_gradient_end_color_title">Culoare final gradient</string>
     <string name="f_gradient_start_color_title">Culoare start gradient</string>
-    <string name="f_heads_up_notifications_title">Atentionari</string>
     <string name="f_heads_up_time_out_title">Timp expirat</string>
     <string name="f_ls_media_art_blur_level_summary">Intensitate estompare atunci când se aplică filtru de estompare</string>
     <string name="f_ls_media_art_blur_level_title">Nivelul de estompare a coperților media</string>
@@ -88,7 +81,6 @@
     <string name="f_ls_media_art_filter_title">Filtru cover media</string>
     <string name="f_ls_media_art_summary">Afişează coperta media atunci când este disponibiă</string>
     <string name="f_ls_media_art_title">Copertă media</string>
-    <string name="f_misc_title">Diverse</string>
     <string name="f_monet_engine_chroma_factor_summary">Valorile mai mari produc culori mai puternice</string>
     <string name="f_monet_engine_chroma_factor_title">Factor de cromă</string>
     <string name="f_monet_engine_color_override_title">Culoare personalizată</string>
@@ -104,7 +96,6 @@
     <string name="f_monet_engine_tint_background_title">Nuanță de fundal</string>
     <string name="f_monet_engine_whole_palette_summary">Faceți selecțiile de luminanță și chroma să afecteze și culorile secundare</string>
     <string name="f_monet_engine_whole_palette_title">Întreaga paletă</string>
-    <string name="f_notifications_title">Notificări</string>
     <string name="f_pulse_bar_count_summary">Setează câte bare sunt afișate în vizualizator</string>
     <string name="f_pulse_bar_count_title">Număr de bare</string>
     <string name="f_pulse_bar_count_units">bare</string>
@@ -122,7 +113,6 @@
     <string name="f_qs_show_auto_brightness_summary">Arată comutator pentru luminozitate adaptivă lângă glisor</string>
     <string name="f_qs_show_auto_brightness_title">Pictogramă luminozitate automată</string>
     <string name="f_qs_tile_shape_title">Forma dalelor QS</string>
-    <string name="f_qs_title">Setări rapide</string>
     <string name="f_screen_off_animation_title">Animație oprire ecran</string>
     <string name="f_volume_slider_gradient_title">Gradient glisare volum</string>
 </resources>

@@ -5,14 +5,12 @@
     <string name="f_ambient_media_art_title">Обкладинка медіа на Ambient </string>
     <string name="f_ambient_pulse_enabled_summary">Показати візуалізацію на Ambient Display</string>
     <string name="f_ambient_pulse_enabled_title">Пульсація на Завжди включеному екрані</string>
-    <string name="f_brightness_category_title">Повзунок яскравості</string>
     <string name="f_buttons_title">Кнопки</string>
     <string name="f_charging_animation_title">Анімація зарядки</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Відображати сповіщення в зменшеному розмірі</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Компактні сповіщення</string>
     <string name="f_custom_color">Власний колір</string>
     <string name="f_dashboard_category_title">Інформаційна панель</string>
-    <string name="f_data_usage_category_title">Використання даних</string>
     <string name="f_dynamic_bar">Динамічна панель</string>
     <string name="f_dynamic_bar_compact_notifications">Компактні сповіщення</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Спочатку показувати сповіщення у вигляді невеликого чіпа, натисніть, щоб розгорнути</string>
@@ -66,7 +64,6 @@
     <string name="f_dynamic_island_ongoing_activities_title">Поточні дії</string>
     <string name="f_dynamic_island_stopwatch_title">Секундомір</string>
     <string name="f_edge_light_animation_effect_title">Ефект анімації</string>
-    <string name="f_edge_light_category_title">Підсвічування краю</string>
     <string name="f_edge_light_color_mode_title">Колірний режим</string>
     <string name="f_edge_light_custom_color_title">Власний колір</string>
     <string name="f_edge_light_pulse_count_summary">Кількість імпульсів для світла по краях</string>
@@ -74,24 +71,17 @@
     <string name="f_edge_light_stroke_width_summary">Встановіть товщину світлих смужок по краях</string>
     <string name="f_edge_light_stroke_width_title">Ширина штриха</string>
     <string name="f_edge_light_style_title">Стиль візуалізації</string>
-    <string name="f_edge_light_summary">Підсвічувати краї екрана при імпульсі сповіщень</string>
     <string name="f_edge_light_title">Підсвічування краю</string>
     <string name="f_enable">Увімкнути</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Показувати ефект хвиль при розблокуванні відбитком пальця</string>
     <string name="f_enable_fingerprint_ripple_effect_title">Анімація розблокування</string>
-    <string name="f_footer_category_title">Елементи нижнього колонтитула</string>
-    <string name="f_fp_error_vibrate_summary">Вібрувати при невдалому розблокуванні відбитком пальця</string>
     <string name="f_fp_error_vibrate_title">Вібрувати при помилці сканування</string>
-    <string name="f_fp_success_vibrate_summary">Вібрувати при успішній автентифікації відбитком пальця</string>
     <string name="f_fp_success_vibrate_title">Вібрація при скануванні</string>
-    <string name="f_general_category_title">Загальні</string>
     <string name="f_gradient_end_color_title">Градієнт кінцевого кольору</string>
     <string name="f_gradient_start_color_title">Градієнт початкового кольору</string>
     <string name="f_heads_up_blacklist_summary">Вимкнути всі спливаючі сповіщення від певних програм</string>
     <string name="f_heads_up_blacklist_title">Блекліст програм</string>
     <string name="f_heads_up_notifications_enable">Увімкнути heads up</string>
-    <string name="f_heads_up_notifications_summary">Налаштування параметрів сповіщень heads up</string>
-    <string name="f_heads_up_notifications_title">Heads up</string>
     <string name="f_heads_up_snooze_title">Таймер повтору</string>
     <string name="f_heads_up_stoplist_summary">Вимкнути всі спливаючі сповіщення у певних програмах</string>
     <string name="f_heads_up_stoplist_title">Стопліст програм</string>
@@ -100,9 +90,7 @@
     <string name="f_ignore_window_secure_title">Ігнорувати прапорці безпеки вікон</string>
     <string name="f_less_boring_heads_up_summary">Показувати спливаючі повідомлеення лише для програми телефону або повідомлень, якщо вони не на передньому плані</string>
     <string name="f_less_boring_heads_up_title">Зробити спливаючі повідомлення менш надокучливими</string>
-    <string name="f_lockscreen_hide_status_bar_summary">Якщо увімкнено, рядок стану буде приховано на екрані блокування</string>
     <string name="f_lockscreen_hide_status_bar_title">Приховати рядок стану</string>
-    <string name="f_lockscreen_title">Екран блокування</string>
     <string name="f_ls_media_art_blur_level_summary">Інтенсивність розмиття за застосування фільтра розмиття</string>
     <string name="f_ls_media_art_blur_level_title">Рівень розмиття картинки медіа</string>
     <string name="f_ls_media_art_fade_level_summary">Встановити рівень фейду для обкладинки медіа</string>
@@ -110,7 +98,6 @@
     <string name="f_ls_media_art_filter_title">Фільтр обкладинок медіа</string>
     <string name="f_ls_media_art_summary">Відображати обкладинку медіа якщо вона доступна</string>
     <string name="f_ls_media_art_title">Обкладинка медіа</string>
-    <string name="f_misc_title">Різне</string>
     <string name="f_monet_engine_chroma_factor_summary">Вищі значення дають сильніші кольори</string>
     <string name="f_monet_engine_chroma_factor_title">Начисеність кольорів</string>
     <string name="f_monet_engine_color_override_title">Нестандартний колір</string>
@@ -129,7 +116,6 @@
     <string name="f_monet_engine_whole_palette_summary">Зробіть так, щоб вибір яскравості та насиченості кольору також впливали на вторинні кольори</string>
     <string name="f_monet_engine_whole_palette_title">Вся палітра</string>
     <string name="f_monet_settings_title">Персоналізація Monet</string>
-    <string name="f_notifications_title">Сповіщення</string>
     <string name="f_pulse_bar_count_summary">Кількість панелей в візуалізаторі</string>
     <string name="f_pulse_bar_count_title">Кількість барів</string>
     <string name="f_pulse_bar_count_units">рівні</string>
@@ -175,9 +161,7 @@
     <string name="f_qs_show_settings_icon_summary">Показати піктограму налаштувань у нижньому колонтитулі швидких налаштувань</string>
     <string name="f_qs_show_settings_icon_title">Показати піктограму налаштувань</string>
     <string name="f_qs_tile_shape_title">Форма плитки QS</string>
-    <string name="f_qs_title">Швидкі налаштування</string>
     <string name="f_screen_off_animation_title">Анімація вимкнення екрану</string>
-    <string name="f_security_category_title">Безпека</string>
     <string name="f_theming_settings_dashboard_icons_title">Іконки дешборда налаштувань</string>
     <string name="f_volume_slider_gradient_title">Градієнт повзунка гучності</string>
 </resources>

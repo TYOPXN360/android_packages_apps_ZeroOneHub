@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Ảnh bìa đa phương tiện màn hình luôn bật</string>
     <string name="f_ambient_pulse_enabled_summary">Hiện trình trực quan trên màn hình luôn bật</string>
     <string name="f_ambient_pulse_enabled_title">Trình trực quan màn hình luôn bật</string>
-    <string name="f_brightness_category_title">Thanh trượt chỉnh độ sáng</string>
     <string name="f_buttons_title">Phím</string>
     <string name="f_charging_animation_title">Hiệu ứng sạc</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Thông báo nổi sẽ hiển thị với kích thước nhỏ gọn</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Thông báo nổi nhỏ gọn</string>
     <string name="f_custom_color">Tùy chỉnh màu sắc</string>
-    <string name="f_data_usage_category_title">Sử dụng dữ liệu</string>
     <string name="f_dynamic_bar">Thanh động</string>
     <string name="f_dynamic_bar_compact_notifications">Thông báo nhỏ gọn</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Hiện thông báo như một thanh nhỏ trước, chạm để mở rộng</string>
@@ -63,7 +61,6 @@
     <string name="f_dynamic_island_ongoing_activities_title">Hoạt động đang diễn ra</string>
     <string name="f_dynamic_island_stopwatch_title">Bấm giờ</string>
     <string name="f_edge_light_animation_effect_title">Hiệu ứng hoạt ảnh</string>
-    <string name="f_edge_light_category_title">Ánh sáng cạnh</string>
     <string name="f_edge_light_color_mode_title">Chế độ màu</string>
     <string name="f_edge_light_custom_color_title">Tùy chỉnh màu sắc</string>
     <string name="f_edge_light_pulse_count_summary">Số lượng xung cho ánh sáng cạnh</string>
@@ -71,18 +68,13 @@
     <string name="f_edge_light_stroke_width_summary">Đặt độ dày cho thanh đèn cạnh</string>
     <string name="f_edge_light_stroke_width_title">Độ rộng viền</string>
     <string name="f_edge_light_style_title">Kiểu kết xuất</string>
-    <string name="f_edge_light_summary">Làm sáng các cạnh bên của màn hình khi có thông báo</string>
     <string name="f_edge_light_title">Ánh sáng cạnh</string>
     <string name="f_enable">Bật</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Hiển thị hiệu ứng gợn sóng khi mở khóa bằng vân tay</string>
-    <string name="f_fp_error_vibrate_summary">Rung khi xác thực dấu vân tay thất bại</string>
     <string name="f_fp_error_vibrate_title">Rung khi lỗi vân tay</string>
-    <string name="f_fp_success_vibrate_summary">Rung khi xác thực dấu vân tay thành công</string>
     <string name="f_fp_success_vibrate_title">Rung khi xác thực dấu vân tay</string>
-    <string name="f_general_category_title">Chung</string>
     <string name="f_gradient_end_color_title">Màu phần cuối</string>
     <string name="f_gradient_start_color_title">Màu phần đầu</string>
-    <string name="f_heads_up_notifications_title">Thông báo nổi</string>
     <string name="f_heads_up_time_out_title">Thời gian hiển thị</string>
     <string name="f_ls_media_art_blur_level_summary">Mức độ mờ khi áp dụng bộ lọc làm mờ</string>
     <string name="f_ls_media_art_blur_level_title">Độ mờ ảnh bìa đa phương tiện</string>
@@ -91,7 +83,6 @@
     <string name="f_ls_media_art_filter_title">Bộ lọc ảnh bìa đa phương tiện</string>
     <string name="f_ls_media_art_summary">Hiển thị ảnh bìa đa phương tiện khi có sẵn</string>
     <string name="f_ls_media_art_title">Ảnh bìa đa phương tiện</string>
-    <string name="f_misc_title">Các tùy chọn khác</string>
     <string name="f_monet_engine_chroma_factor_summary">Giá trị cao hơn cho ra màu đậm hơn</string>
     <string name="f_monet_engine_chroma_factor_title">Yếu tố sắc tố</string>
     <string name="f_monet_engine_color_override_title">Tùy chỉnh màu sắc</string>
@@ -107,7 +98,6 @@
     <string name="f_monet_engine_tint_background_title">Màu của nền</string>
     <string name="f_monet_engine_whole_palette_summary">Độ sáng và sắc độ cũng ảnh hưởng đến màu thứ cấp</string>
     <string name="f_monet_engine_whole_palette_title">Toàn bộ bảng màu</string>
-    <string name="f_notifications_title">Thông báo</string>
     <string name="f_pulse_bar_count_summary">Thiết lập số lượng thanh được hiển thị trong trình trực quan hóa</string>
     <string name="f_pulse_bar_count_title">Số lượng thanh</string>
     <string name="f_pulse_bar_count_units">thanh</string>
@@ -123,7 +113,6 @@
     <string name="f_qs_show_auto_brightness_summary">Hiển thị công tắc độ sáng thích nghi gần thanh trượt</string>
     <string name="f_qs_show_auto_brightness_title">Biểu tượng độ sáng tự động</string>
     <string name="f_qs_tile_shape_title">Hình dạng ô cài đặt nhanh</string>
-    <string name="f_qs_title">Cài đặt nhanh</string>
     <string name="f_screen_off_animation_title">Hiệu ứng tắt màn hình</string>
     <string name="f_volume_slider_gradient_title">Màu chuyển sắc thanh trượt âm lượng</string>
 </resources>

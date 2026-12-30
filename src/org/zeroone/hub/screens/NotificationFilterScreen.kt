@@ -89,6 +89,11 @@ private fun writeKeywords(cr: ContentResolver, list: List<String>) {
     runCatching { Settings.System.putString(cr, KEY_NOTIF_MUTE_KEYWORDS, clean.joinToString("|")) }
 }
 
+/** Whether repeated or advertising notifications are kept quiet. */
+internal fun notificationFilterOn(cr: ContentResolver): Boolean =
+    runCatching { Settings.System.getInt(cr, KEY_NOTIF_COOLDOWN_SEC, 0) }.getOrDefault(0) > 0 ||
+        readKeywords(cr).isNotEmpty()
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NotificationFilterScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {

@@ -16,11 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,18 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.zeroone.hub.R
-import org.zeroone.hub.screens.Routes
 import org.zeroone.support.expressive.FieldTone
 import org.zeroone.support.expressive.LocalField
 import org.zeroone.support.expressive.LocalFieldTone
-import org.zeroone.support.expressive.NavPlace
 import org.zeroone.support.expressive.SectionNote
 import org.zeroone.support.expressive.SectionTitle
 import org.zeroone.support.expressive.SegmentedColumn
-import org.zeroone.support.expressive.ZeroOneNavBar
 import org.zeroone.support.expressive.ZeroOneRow
 import org.zeroone.support.expressive.rememberFieldColors
 import org.zeroone.support.expressive.rememberGrounds
@@ -213,24 +203,4 @@ fun HubSereneWellRow(
             onClick = onClick,
         )
     }
-}
-
-/** The four places of the Hub. */
-@Composable
-fun HubFloatingCapsuleDock(
-    currentRoute: String?,
-    onSelectRoute: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ZeroOneNavBar(
-        places = listOf(
-            NavPlace(Routes.HOME, stringResource(R.string.hub_dock_home), Icons.Rounded.Home),
-            NavPlace(Routes.CAT_INTERFACE, stringResource(R.string.hub_dock_look), Icons.Rounded.Palette),
-            NavPlace(Routes.CAT_PRIVACY, stringResource(R.string.hub_dock_privacy), Icons.Rounded.Lock),
-            NavPlace(Routes.CAT_SYSTEM, stringResource(R.string.hub_dock_system), Icons.Rounded.Tune),
-        ),
-        selected = currentRoute,
-        onSelect = onSelectRoute,
-        modifier = modifier,
-    )
 }

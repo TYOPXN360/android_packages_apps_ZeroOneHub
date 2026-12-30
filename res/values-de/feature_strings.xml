@@ -7,14 +7,12 @@
     <string name="f_ambient_pulse_enabled_title">Ambient Pulse</string>
     <string name="f_bouncer_user_switcher_summary">Benutzerumschalter im Keyguard-Bouncer anzeigen (große Bildschirme)</string>
     <string name="f_bouncer_user_switcher_title">Benutzerumschalter auf Sperrbildschirm</string>
-    <string name="f_brightness_category_title">Helligkeitsregler</string>
     <string name="f_buttons_title">Tasten</string>
     <string name="f_charging_animation_title">Ladeanimation</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Kompakte Benachrichtigungsanzeige</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Kompakte Pop-ups</string>
     <string name="f_custom_color">Benutzerdefinierte Farbe</string>
     <string name="f_dashboard_category_title">Dashboard</string>
-    <string name="f_data_usage_category_title">Datennutzung</string>
     <string name="f_dynamic_bar">Dynamic Bar</string>
     <string name="f_dynamic_bar_chip_style_title">Statusleisten-Chip-Stil</string>
     <string name="f_dynamic_bar_compact_notifications">Kompakte Benachrichtigungen</string>
@@ -100,7 +98,6 @@
     <string name="f_dynamic_island_width_summary">Horizontale Länge des Dynamic-Island-Chips anpassen</string>
     <string name="f_dynamic_island_width_title">Dynamic-Island-Breite</string>
     <string name="f_edge_light_animation_effect_title">Animationseffekt</string>
-    <string name="f_edge_light_category_title">Seitenlicht</string>
     <string name="f_edge_light_color_mode_title">Farbmodus</string>
     <string name="f_edge_light_custom_color_title">Benutzerdefinierte Farbe</string>
     <string name="f_edge_light_pulse_count_summary">Anzahl der Seitenlichtimpulse</string>
@@ -108,22 +105,16 @@
     <string name="f_edge_light_stroke_width_summary">Stärke der Seitenlichtbalken anpassen</string>
     <string name="f_edge_light_stroke_width_title">Strichbreite</string>
     <string name="f_edge_light_style_title">Anzeigestil</string>
-    <string name="f_edge_light_summary">Bei Benachrichtigung-Puls leuchten die Seitenkanten des Bildschirms auf</string>
     <string name="f_edge_light_title">Seitenlicht</string>
     <string name="f_enable">Aktivieren</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Welleneffekt zeigen bei Entsperrung mit Fingerabdruck</string>
     <string name="f_enable_fingerprint_ripple_effect_title">Welleneffekt</string>
-    <string name="f_flashlight_category_title">Taschenlampe</string>
     <string name="f_flashlight_on_call_ignore_dnd_summary">Blinkt während „Bitte nicht stören“ in den Modi „stumm“ und „immer“. Ein Anruf, der tatsächlich klingelt, blinkt in jedem Fall.</string>
     <string name="f_flashlight_on_call_ignore_dnd_title">Ignorieren des „Bitte nicht stören“-Modus</string>
     <string name="f_flashlight_on_call_rate_title">Blinkfrequenz</string>
     <string name="f_flashlight_on_call_title">Aufblitzen bei eingehendem Anruf</string>
-    <string name="f_footer_category_title">Fußzeilen-Elemente</string>
-    <string name="f_fp_error_vibrate_summary">Bei fehlgeschlagener Fingerabdruckerkennung vibrieren</string>
     <string name="f_fp_error_vibrate_title">Vibration bei Fingerabdruckfehler</string>
-    <string name="f_fp_success_vibrate_summary">Bei erfolgreicher Fingerabdruckerkennung vibrieren</string>
     <string name="f_fp_success_vibrate_title">Vibration bei Fingerabdruckerkennung</string>
-    <string name="f_general_category_title">Allgemein</string>
     <string name="f_gradient_colors_category_title">Benutzerdefinierte Farben</string>
     <string name="f_gradient_end_color_summary">Auf 0 setzen oder zurücksetzen für Standard. Wird angewendet, wenn ein Gradient oben aktiviert ist.</string>
     <string name="f_gradient_end_color_title">Farbverlauf-Endfarbe</string>
@@ -134,8 +125,6 @@
     <string name="f_heads_up_blacklist_summary">Pop-up-Benachrichtigungen von bestimmten Apps deaktivieren</string>
     <string name="f_heads_up_blacklist_title">Blacklist-Apps</string>
     <string name="f_heads_up_notifications_enable">Pop-ups aktivieren</string>
-    <string name="f_heads_up_notifications_summary">Einstellungen für Pop-up-Benachrichtigungen anpassen</string>
-    <string name="f_heads_up_notifications_title">Pop-up-Benachrichtigungen</string>
     <string name="f_heads_up_snooze_title">Snooze-Zeit</string>
     <string name="f_heads_up_stoplist_summary">Pop-up-Benachrichtigungen in bestimmten Apps deaktivieren</string>
     <string name="f_heads_up_stoplist_title">Stoplist-Apps</string>
@@ -149,9 +138,7 @@
     <string name="f_live_status_title">Live-Status</string>
     <string name="f_lockscreen_battery_info_summary">Ladestrom, Spannung und Akkutemperatur beim Laden auf dem Sperrbildschirm anzeigen</string>
     <string name="f_lockscreen_battery_info_title">Ladeinfo auf dem Sperrbildschirm</string>
-    <string name="f_lockscreen_hide_status_bar_summary">Wenn aktiviert, wird die Statusleiste auf dem Sperrbildschirm ausgeblendet</string>
     <string name="f_lockscreen_hide_status_bar_title">Statusleiste ausblenden</string>
-    <string name="f_lockscreen_title">Sperrbildschirm</string>
     <string name="f_ls_media_art_blur_level_summary">Unschärfe-Intensität beim Anwenden des Unschärfe-Filters</string>
     <string name="f_ls_media_art_blur_level_title">Mediencover-Unschärfe</string>
     <string name="f_ls_media_art_fade_level_summary">Ausblendung des Mediencovers einstellen</string>
@@ -159,7 +146,6 @@
     <string name="f_ls_media_art_filter_title">Mediencover-Filter</string>
     <string name="f_ls_media_art_summary">Mediencover anzeigen, wenn verfügbar</string>
     <string name="f_ls_media_art_title">Mediencover anzeigen</string>
-    <string name="f_misc_title">Sonstiges</string>
     <string name="f_monet_engine_chroma_factor_summary">Höhere Werte erzeugen kräftigere Farben</string>
     <string name="f_monet_engine_chroma_factor_title">Sättigungsfaktor</string>
     <string name="f_monet_engine_color_override_title">Benutzerdefinierte Farbe</string>
@@ -178,7 +164,6 @@
     <string name="f_monet_engine_whole_palette_summary">Leuchtkraft- und Sättigungseinstellung Einfluss auf die Sekundärfarben nehmen lassen</string>
     <string name="f_monet_engine_whole_palette_title">Gesamte Palette</string>
     <string name="f_monet_settings_title">Monet-Einstellungen</string>
-    <string name="f_notifications_title">Benachrichtigungen</string>
     <string name="f_now_playing_enabled_summary">Auf Musik in der Nähe des Smartphones hören und den Titel auf dem Sperrbildschirm anzeigen. Standardmäßig aus.</string>
     <string name="f_now_playing_enabled_title">Musik in der Nähe erkennen</string>
     <string name="f_now_playing_on_demand_summary">Suchsymbol auf dem Sperrbildschirm anzeigen. Ein langes Drücken startet die Suche.</string>
@@ -196,7 +181,6 @@
     <string name="f_pulse_rounded_bars_title">Abgerundete Balken</string>
     <string name="f_pulse_settings_summary">Musikvisualisierung auf Sperrbildschirm und Ambient Display anzeigen</string>
     <string name="f_pulse_settings_title">Visualisierung mit Pulse</string>
-    <string name="f_pulse_visualizer_category_title">Pulse-Visualisierung</string>
     <string name="f_qqs_classic_layout_columns_landscape_summary">Eingeklappte Schnelleinstellungen im Querformat</string>
     <string name="f_qqs_classic_layout_columns_landscape_title">QQS-Spalten (Querformat)</string>
     <string name="f_qqs_classic_layout_columns_summary">Eingeklappte Schnelleinstellungen-Zeile bei rundem Stil</string>
@@ -210,7 +194,6 @@
     <string name="f_qqs_layout_rows_landscape_title">Zeilen (Querformat)</string>
     <string name="f_qqs_layout_rows_summary">Zeilen</string>
     <string name="f_qqs_layout_rows_title">Zeilen</string>
-    <string name="f_qs_appearance_category_title">Darstellung</string>
     <string name="f_qs_bouncy_motion_mechanics_summary">Erlaube federnde Physik beim Erweitern der Schnelleinstellungen</string>
     <string name="f_qs_bouncy_motion_mechanics_title">Federnde Bewegungsmechanik</string>
     <string name="f_qs_brightness_gradient_enabled_summary">Farbverlauf in Schnelleinstellungs-Helligkeitsregler aktivieren</string>
@@ -272,9 +255,7 @@
     <string name="f_qs_tile_shape_title">Form der Schnelleinstellungskacheln</string>
     <string name="f_qs_tiles_classic_random_accent_summary">Mach deine QS-Kacheln bunt!</string>
     <string name="f_qs_tiles_classic_random_accent_title">QS-Kachel-Disco</string>
-    <string name="f_qs_title">Schnelleinstellungen</string>
     <string name="f_screen_off_animation_title">Stil der Abschaltanimation</string>
-    <string name="f_security_category_title">Sicherheit</string>
     <string name="f_status_bar_dynamic_island_summary">Live-Aktivitäten, Steuerelemente und Updates an den Kameraausschnitt bringen</string>
     <string name="f_status_bar_dynamic_island_title">Dynamic Island</string>
     <string name="f_theming_settings_dashboard_icons_title">Dashboard-Einstellungssymbole</string>

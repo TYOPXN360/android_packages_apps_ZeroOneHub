@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Grafiki albumów w trybie Ekran aktywny</string>
     <string name="f_ambient_pulse_enabled_summary">Pokazuj wizualizator w trybie Ekran aktywny</string>
     <string name="f_ambient_pulse_enabled_title">Pulse w trybie Ekran aktywny</string>
-    <string name="f_brightness_category_title">Pasek jasności</string>
     <string name="f_buttons_title">Przyciski</string>
     <string name="f_charging_animation_title">Animacja ładowania</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Wyświetlaj powiadomienia w rozmiarze kompaktowym</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Kompaktowe wyskakujące powiadomienia</string>
     <string name="f_custom_color">Własny kolor</string>
-    <string name="f_data_usage_category_title">Użycie danych</string>
     <string name="f_dynamic_bar">Pasek dynamiczny</string>
     <string name="f_dynamic_bar_compact_notifications">Kompaktowe powiadomienia</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Pokazuj powiadomienia jako mały wskaźnik, dotknij aby rozwinąć</string>
@@ -62,7 +60,6 @@
     <string name="f_dynamic_island_ongoing_activities_title">Bieżące aktywności</string>
     <string name="f_dynamic_island_stopwatch_title">Stoper</string>
     <string name="f_edge_light_animation_effect_title">Efekt animacji</string>
-    <string name="f_edge_light_category_title">Światło krawędzi</string>
     <string name="f_edge_light_color_mode_title">Tryb koloru</string>
     <string name="f_edge_light_custom_color_title">Własny kolor</string>
     <string name="f_edge_light_pulse_count_summary">Ilość błysków dla trybu Światło krawędzi</string>
@@ -70,18 +67,13 @@
     <string name="f_edge_light_stroke_width_summary">Ustaw grubość pasków oświetlenia krawędziowego</string>
     <string name="f_edge_light_stroke_width_title">Szerokość obrysu</string>
     <string name="f_edge_light_style_title">Styl renderowania</string>
-    <string name="f_edge_light_summary">Podświetlaj boczne krawędzie ekranu przy powiadomieniach</string>
     <string name="f_edge_light_title">Światło krawędzi</string>
     <string name="f_enable">Włącz</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Pokazuj efekt fali podczas odblokowywania odciskiem palca</string>
-    <string name="f_fp_error_vibrate_summary">Wibracje po nieudanym uwierzytelnieniu odcisku palca</string>
     <string name="f_fp_error_vibrate_title">Wibracja błędu odcisku palca</string>
-    <string name="f_fp_success_vibrate_summary">Wibracje po udanym uwierzytelnieniu odcisku palca</string>
     <string name="f_fp_success_vibrate_title">Wibracja uwierzytelniania odcisku palca</string>
-    <string name="f_general_category_title">Ogólne</string>
     <string name="f_gradient_end_color_title">Kolor końcowy gradientu</string>
     <string name="f_gradient_start_color_title">Kolor początkowy gradientu</string>
-    <string name="f_heads_up_notifications_title">Wyskakujące powiadomienia</string>
     <string name="f_heads_up_time_out_title">Limit czasu</string>
     <string name="f_ls_media_art_blur_level_summary">Intensywność rozmycia po zastosowaniu filtra rozmycia</string>
     <string name="f_ls_media_art_blur_level_title">Poziom rozmycia grafiki multimedialnej</string>
@@ -90,7 +82,6 @@
     <string name="f_ls_media_art_filter_title">Filtr okładki albumu</string>
     <string name="f_ls_media_art_summary">Wyświetlaj grafiki albumów, gdy są dostępne</string>
     <string name="f_ls_media_art_title">Okładka albumu</string>
-    <string name="f_misc_title">Pozostałe</string>
     <string name="f_monet_engine_chroma_factor_summary">Wyższe wartości tworzą mocniejsze kolory</string>
     <string name="f_monet_engine_chroma_factor_title">Współczynnik barwy</string>
     <string name="f_monet_engine_color_override_title">Własny kolor</string>
@@ -106,7 +97,6 @@
     <string name="f_monet_engine_tint_background_title">Odcień tła</string>
     <string name="f_monet_engine_whole_palette_summary">Spraw, aby wybór jasności i chrominancji wpływał również na kolory tła</string>
     <string name="f_monet_engine_whole_palette_title">Cała paleta</string>
-    <string name="f_notifications_title">Powiadomienia</string>
     <string name="f_pulse_bar_count_summary">Ustaw ilość słupków wyświetlanych w wizualizatorze</string>
     <string name="f_pulse_bar_count_title">Ilość słupków</string>
     <string name="f_pulse_bar_count_units">słupki</string>
@@ -124,7 +114,6 @@
     <string name="f_qs_show_auto_brightness_summary">Pokaż przełącznik dla automatycznej jasności blisko paska</string>
     <string name="f_qs_show_auto_brightness_title">Ikona automatycznej jasności</string>
     <string name="f_qs_tile_shape_title">Kształt kafelków szybkich ustawień</string>
-    <string name="f_qs_title">Szybkie ustawienia</string>
     <string name="f_screen_off_animation_title">Animacja wyłączenia ekranu</string>
     <string name="f_volume_slider_gradient_title">Gradient suwaka głośności</string>
 </resources>

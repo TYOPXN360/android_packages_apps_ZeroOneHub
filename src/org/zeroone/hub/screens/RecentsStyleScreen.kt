@@ -157,10 +157,6 @@ internal fun recentsCornerStyleTitleRes(style: Int): Int =
     RECENTS_CORNER_PRESETS.firstOrNull { it.id == style }?.titleRes
         ?: R.string.recents_corner_system
 
-/** The corner a recents card gets, in dp. */
-internal fun recentsCornerDp(style: Int, customDp: Int): Int =
-    if (style == RECENTS_STYLE_CUSTOM) customDp else RECENTS_CORNER_PRESETS.firstOrNull { it.id == style }?.previewDp ?: 24
-
 @Composable
 fun RecentsStyleScreen(onBack: () -> Unit) {
     val context = LocalContext.current

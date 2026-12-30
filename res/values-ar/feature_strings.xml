@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">صور الوسائط في الشاشة المحيطة</string>
     <string name="f_ambient_pulse_enabled_summary">إظهار المرئيات على شاشة العرض المحيط</string>
     <string name="f_ambient_pulse_enabled_title">شريط الـPulse</string>
-    <string name="f_brightness_category_title">شريط السطوع</string>
     <string name="f_buttons_title">الأزرار</string>
     <string name="f_charging_animation_title">الرسوم المتحركة للشحن</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">عرض الإشعارات بالحجم المصغر</string>
     <string name="f_compact_heads_up_notifications_enabled_title">الرؤوس المصغرة</string>
     <string name="f_custom_color">تخصيص اللون</string>
-    <string name="f_data_usage_category_title">استخدام البيانات</string>
     <string name="f_dynamic_bar">شريط ديناميكي</string>
     <string name="f_dynamic_bar_compact_notifications">الإشعارات المدمجة</string>
     <string name="f_dynamic_bar_compact_notifications_summary">إظهار الإشعارات كشريحة صغيرة أولاً، انقر للتوسع</string>
@@ -65,25 +63,19 @@
     <string name="f_dynamic_island_ongoing_activities_title">الأنشطة الجارية</string>
     <string name="f_dynamic_island_stopwatch_title">ساعة الإيقاف</string>
     <string name="f_edge_light_animation_effect_title">تأثير الرسوم المتحركة</string>
-    <string name="f_edge_light_category_title">إضاءة الحواف</string>
     <string name="f_edge_light_color_mode_title">وضع اللون</string>
     <string name="f_edge_light_pulse_count_summary">عدد النبضات لضوء الحافة</string>
     <string name="f_edge_light_pulse_count_title">عدد النبض</string>
     <string name="f_edge_light_stroke_width_summary">تعيين السمك لأشرطة الإضاءة الحافة</string>
     <string name="f_edge_light_stroke_width_title">سمك الفرشاة</string>
     <string name="f_edge_light_style_title">نمط العرض</string>
-    <string name="f_edge_light_summary">تضيء الحواف الجانبية للشاشة على نبض الإعلام</string>
     <string name="f_edge_light_title">إضاءة الحواف</string>
     <string name="f_enable">تمكين</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">إظهار تأثير تموّج عند إلغاء القُفل باستخدام بصمة الإصبع</string>
-    <string name="f_fp_error_vibrate_summary">الاهتزاز عند فشل مصادقة البصمة</string>
     <string name="f_fp_error_vibrate_title">إهتزاز عند بصمة الإصبع الخاطئة</string>
-    <string name="f_fp_success_vibrate_summary">اهتزاز عند نجاح مصادقة بصمة الأصبع</string>
     <string name="f_fp_success_vibrate_title">اهتزاز بعد نجاح بصمة الأصبع</string>
-    <string name="f_general_category_title">العامة</string>
     <string name="f_gradient_end_color_title">لون الذي ينتهي به التدرج</string>
     <string name="f_gradient_start_color_title">لون الذي يبدأ به التدرج</string>
-    <string name="f_heads_up_notifications_title">التنبيهات العلوية</string>
     <string name="f_heads_up_time_out_title">إنتهاء المهلة</string>
     <string name="f_ls_media_art_blur_level_summary">كثافة الضبابية عند تطبيق عامل التصفية الضبابية</string>
     <string name="f_ls_media_art_blur_level_title">مستوى ضبابية غلاف الوسائط</string>
@@ -92,7 +84,6 @@
     <string name="f_ls_media_art_filter_title">عرض غلاف الألبوم على الشاشة</string>
     <string name="f_ls_media_art_summary">عرض صورة غلاف الألبوم عند تشغيل الموسيقى</string>
     <string name="f_ls_media_art_title">بوستر الاغنية</string>
-    <string name="f_misc_title">خيارات متنوعة</string>
     <string name="f_monet_engine_chroma_factor_summary">إدخال قيم أعلى تنتج ألوانًا أكثر تشبعًا</string>
     <string name="f_monet_engine_chroma_factor_title">عامل Chroma</string>
     <string name="f_monet_engine_color_override_title">لون مخصص</string>
@@ -108,7 +99,6 @@
     <string name="f_monet_engine_tint_background_title">خلفية التظليل</string>
     <string name="f_monet_engine_whole_palette_summary">اجعل لون الإضاءة والكروما يؤثران على ألوان الخلفية</string>
     <string name="f_monet_engine_whole_palette_title">اللوحة كاملة</string>
-    <string name="f_notifications_title">الإشعارات</string>
     <string name="f_pulse_bar_count_summary">تعيين عدد الحانات التي تظهر في المرئيات</string>
     <string name="f_pulse_bar_count_title">عدد الحانات</string>
     <string name="f_pulse_bar_count_units">أشرطة</string>
@@ -124,7 +114,6 @@
     <string name="f_qs_show_auto_brightness_summary">إظهار مؤشر تبديل للسطوع التكيفي بالقرب من شريط التمرير</string>
     <string name="f_qs_show_auto_brightness_title">أيقونة السطوع التلقائي</string>
     <string name="f_qs_tile_shape_title">شكل بلاط الإعدادات السريعة</string>
-    <string name="f_qs_title">الإعدادات السريعة</string>
     <string name="f_screen_off_animation_title">حركة إغلاق الشاشة</string>
     <string name="f_volume_slider_gradient_title">تدرج في شريط تمرير الصوت</string>
 </resources>

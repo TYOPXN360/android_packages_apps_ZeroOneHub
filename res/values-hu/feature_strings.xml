@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Lemezborító a \'Környezeti kijelzőn\'</string>
     <string name="f_ambient_pulse_enabled_summary">A \'Környezeti kijelző\' vizualizálása</string>
     <string name="f_ambient_pulse_enabled_title">Impulzus a környezeti kijelzőn</string>
-    <string name="f_brightness_category_title">Fényerőszabályzó-csúszka</string>
     <string name="f_buttons_title">Gombok</string>
     <string name="f_charging_animation_title">Töltésanimáció</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Az értesítések kompakt méretben jelennek meg</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Kompakt méretű felugrók</string>
     <string name="f_custom_color">Egyéni szín</string>
-    <string name="f_data_usage_category_title">Adathasználat</string>
     <string name="f_dynamic_bar">Dinamikus sáv</string>
     <string name="f_dynamic_bar_compact_notifications">Kompakt értesítések</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Elsőként csak kicsinyített értesítés, érintésre nagyra nyílik</string>
@@ -62,7 +60,6 @@
     <string name="f_dynamic_island_ongoing_activities_title">Folyamatban lévő aktivitások</string>
     <string name="f_dynamic_island_stopwatch_title">Stopperóra</string>
     <string name="f_edge_light_animation_effect_title">Animációs effekt</string>
-    <string name="f_edge_light_category_title">Oldalfény</string>
     <string name="f_edge_light_color_mode_title">Színmód</string>
     <string name="f_edge_light_custom_color_title">Egyéni szín</string>
     <string name="f_edge_light_pulse_count_summary">Az élvilágítás villanásainak száma</string>
@@ -70,18 +67,13 @@
     <string name="f_edge_light_stroke_width_summary">Az élvilágítás-sáv vastagságának beállítása</string>
     <string name="f_edge_light_stroke_width_title">Körvonal-szélesség</string>
     <string name="f_edge_light_style_title">A fények stílusa</string>
-    <string name="f_edge_light_summary">A képernyő oldalsó széleit világítsa meg az értesítés villogó jelzése</string>
     <string name="f_edge_light_title">Oldalfény</string>
     <string name="f_enable">Engedélyezés</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Ujjlenyomatos feloldáskor hullámeffektus</string>
-    <string name="f_fp_error_vibrate_summary">Rezgéssel jelzi az ujjlenyomat sikertelen hitelesítését</string>
     <string name="f_fp_error_vibrate_title">Ujjlenyomat-hiba rezgő jelzése</string>
-    <string name="f_fp_success_vibrate_summary">Rezgés az ujjlenyomat sikeres hitelesítésekor</string>
     <string name="f_fp_success_vibrate_title">Ujjlenyomat-hitelesítési rezgés</string>
-    <string name="f_general_category_title">Általános</string>
     <string name="f_gradient_end_color_title">A színátmenet befejező színe</string>
     <string name="f_gradient_start_color_title">A színátmenet kezdeti színe</string>
-    <string name="f_heads_up_notifications_title">Felugró értesítés</string>
     <string name="f_heads_up_time_out_title">Időtúllépés</string>
     <string name="f_ls_media_art_blur_level_summary">Az elmosás intenzitása az elmosás szűrő alkalmazásakor</string>
     <string name="f_ls_media_art_blur_level_title">Médiaművészeti elmosódási szint</string>
@@ -90,7 +82,6 @@
     <string name="f_ls_media_art_filter_title">Médiaborító-szűrő</string>
     <string name="f_ls_media_art_summary">Ha elérhető, jelenítse meg a zenei album borítóját</string>
     <string name="f_ls_media_art_title">A média albumborítója</string>
-    <string name="f_misc_title">Egyebek</string>
     <string name="f_monet_engine_chroma_factor_summary">A magasabb értékek erősebb színeket eredményeznek</string>
     <string name="f_monet_engine_chroma_factor_title">Chorma-faktor</string>
     <string name="f_monet_engine_color_override_title">Egyéni szín</string>
@@ -106,7 +97,6 @@
     <string name="f_monet_engine_tint_background_title">Háttérkitöltés</string>
     <string name="f_monet_engine_whole_palette_summary">A \'Fényerősség\' és a \'Színesség\' kiválasztása a másodlagos színeket is befolyásolja</string>
     <string name="f_monet_engine_whole_palette_title">Az egész paletta</string>
-    <string name="f_notifications_title">Értesítések</string>
     <string name="f_pulse_bar_count_summary">Állítsa be, hogy hány sáv jelenjen meg a vizualizációban</string>
     <string name="f_pulse_bar_count_title">Sávok száma</string>
     <string name="f_pulse_bar_count_units">sáv</string>
@@ -124,7 +114,6 @@
     <string name="f_qs_show_auto_brightness_summary">Az alkalmazkodó fényerő kapcsolója a csúszka közelében</string>
     <string name="f_qs_show_auto_brightness_title">Az automatikus fényerő ikonja</string>
     <string name="f_qs_tile_shape_title">QS csempe alakja</string>
-    <string name="f_qs_title">Gyorsbeállítások</string>
     <string name="f_screen_off_animation_title">Képernyő-kikapcsolási animáció</string>
     <string name="f_volume_slider_gradient_title">Színátmenetes hangerőcsúszka</string>
 </resources>

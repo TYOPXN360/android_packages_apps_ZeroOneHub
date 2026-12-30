@@ -108,8 +108,7 @@ fun ZeroFreezeScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
     }
 
     HubPage(
-        title = stringResource(R.string.freeze_title),
-        subtitle = stringResource(R.string.freeze_subtitle),
+        title = stringResource(R.string.menu_freeze),
         onBack = onBack,
     ) {
         item(key = "zf_apps") {
@@ -157,10 +156,7 @@ internal fun perfProfileTitle(mode: Int): Int = when (mode) {
     else -> R.string.perf_mode_balanced
 }
 
-/**
- * The speed profile of the whole phone and of single apps. Games are left out: ZeroEngine sets
- * them, and ZeroOnePowerOpsService lets go of these profiles while a game is on screen.
- */
+/** The speed profile of the whole phone. */
 @Composable
 fun PerfProfilesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -168,60 +164,22 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val serene = rememberHubSerenePalette()
-
     var globalMode by remember { mutableIntStateOf(readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED)) }
-    var appModes by remember { mutableStateOf(parsePerfMap(readSysString(context, KEY_PERF_APPS))) }
-    var games by remember { mutableStateOf(ZeroEngineGames.load(cr)) }
-    var apps by remember { mutableStateOf(AppRules.cached) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
-    val engine = remember { ZeroEngineGames.launchIntent(context) }
 
-    fun saveAppModes(next: Map<String, Int>) {
-        appModes = next
-        writeSysString(context, KEY_PERF_APPS, next.entries.joinToString(",") { "${it.key}:${it.value}" })
-    }
-
-    // A game added in ZeroEngine leaves this list at once
+    // The Quick Settings tile changes it too
     DisposableEffect(cr) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
-                games = ZeroEngineGames.load(cr)
                 globalMode = readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED)
             }
         }
-        runCatching {
-            cr.registerContentObserver(
-                Settings.System.getUriFor(Settings.System.GAMESPACE_GAME_LIST), false, observer,
-            )
-            cr.registerContentObserver(Settings.System.getUriFor(KEY_PERF_PROFILE), false, observer)
-        }
+        runCatching { cr.registerContentObserver(Settings.System.getUriFor(KEY_PERF_PROFILE), false, observer) }
         onDispose { cr.unregisterContentObserver(observer) }
     }
-    LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { AppRules.loadApps(context) } }
-    // A profile set before the app became a game would come back once it is no longer one
-    LaunchedEffect(games) {
-        if (appModes.keys.any { it in games }) saveAppModes(appModes.filterKeys { it !in games })
-    }
 
-    val installedGames = remember(apps, games) { apps.orEmpty().count { it.packageName in games } }
-    val shown = remember(apps, games, query) {
-        val q = query.trim()
-        apps.orEmpty().filter { app ->
-            !app.core && app.packageName !in games && app.packageName != ZeroEngineGames.PACKAGE &&
-                (q.isEmpty() || app.label.contains(q, true) || app.packageName.contains(q, true))
-        }
-    }
-    // Sorted once per visit: a row must not jump away while its profile is chosen
-    val first = remember(apps) { appModes.keys }
-    val ordered = remember(shown, first) { shown.sortedByDescending { it.packageName in first } }
-
-    HubPage(
-        title = stringResource(R.string.perf_title),
-        onBack = onBack,
-    ) {
+    HubPage(title = stringResource(R.string.sys2_profile), onBack = onBack) {
         item(key = "perf_phone") {
-            HubGroup(stringResource(R.string.perf_whole_phone)) {
+            HubGroup(title = null) {
                 listOf(
                     Triple(PERF_ECO, Icons.Rounded.Eco, R.string.perf_eco_desc),
                     Triple(PERF_BALANCED, Icons.Rounded.Speed, R.string.perf_balanced_desc),
@@ -266,6 +224,70 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** How many apps have a profile of their own. */
+internal fun perfAppCount(context: Context): Int = parsePerfMap(readSysString(context, KEY_PERF_APPS)).size
+
+/**
+ * The speed profile of single apps. Games are left out: ZeroEngine sets them, and
+ * ZeroOnePowerOpsService lets go of these profiles while a game is on screen.
+ */
+@Composable
+fun PerfAppsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val cr = context.contentResolver
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+    val serene = rememberHubSerenePalette()
+
+    var appModes by remember { mutableStateOf(parsePerfMap(readSysString(context, KEY_PERF_APPS))) }
+    var games by remember { mutableStateOf(ZeroEngineGames.load(cr)) }
+    var apps by remember { mutableStateOf(AppRules.cached) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val engine = remember { ZeroEngineGames.launchIntent(context) }
+
+    fun saveAppModes(next: Map<String, Int>) {
+        appModes = next
+        writeSysString(context, KEY_PERF_APPS, next.entries.joinToString(",") { "${it.key}:${it.value}" })
+    }
+
+    // A game added in ZeroEngine leaves this list at once
+    DisposableEffect(cr) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                games = ZeroEngineGames.load(cr)
+            }
+        }
+        runCatching {
+            cr.registerContentObserver(
+                Settings.System.getUriFor(Settings.System.GAMESPACE_GAME_LIST), false, observer,
+            )
+        }
+        onDispose { cr.unregisterContentObserver(observer) }
+    }
+    LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { AppRules.loadApps(context) } }
+    // A profile set before the app became a game would come back once it is no longer one
+    LaunchedEffect(games) {
+        if (appModes.keys.any { it in games }) saveAppModes(appModes.filterKeys { it !in games })
+    }
+
+    val installedGames = remember(apps, games) { apps.orEmpty().count { it.packageName in games } }
+    val shown = remember(apps, games, query) {
+        val q = query.trim()
+        apps.orEmpty().filter { app ->
+            !app.core && app.packageName !in games && app.packageName != ZeroEngineGames.PACKAGE &&
+                (q.isEmpty() || app.label.contains(q, true) || app.packageName.contains(q, true))
+        }
+    }
+    // Sorted once per visit: a row must not jump away while its profile is chosen
+    val first = remember(apps) { appModes.keys }
+    val ordered = remember(shown, first) { shown.sortedByDescending { it.packageName in first } }
+
+    HubPage(title = stringResource(R.string.sys2_profile_apps), onBack = onBack) {
+        item(key = "perf_note") { HubNoteRow(stringResource(R.string.perf_apps_note)) }
         if (engine != null) {
             item(key = "perf_games") {
                 HubGroup(stringResource(R.string.perf_games)) {
@@ -281,9 +303,6 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
                     ) { runCatching { context.startActivity(engine) } }
                 }
             }
-        }
-        item(key = "perf_apps_title") {
-            HubSectionLabel(stringResource(R.string.perf_apps), stringResource(R.string.perf_apps_note))
         }
         item(key = "perf_find") { AppSearchField(query) { query = it } }
         if (apps == null) {
@@ -353,24 +372,6 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-/** A group title for lists that are not in one card. */
-@Composable
-internal fun HubSectionLabel(title: String, note: String? = null) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.onSurfaceVariant,
-        )
-        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
 }
 

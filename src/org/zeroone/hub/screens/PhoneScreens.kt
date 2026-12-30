@@ -39,9 +39,8 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import org.zeroone.hub.R
-import org.zeroone.hub.data.readSysString
+import org.zeroone.hub.data.readSysJson
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChoiceRow
@@ -56,9 +55,20 @@ private const val GB = 1024.0 * 1024.0 * 1024.0
 
 private class Space(val ramFree: Double, val ramTotal: Double, val dataFree: Double, val dataTotal: Double)
 
-/** Storage and memory, battery alerts and the weekly restart. */
+private fun gigabytes(v: Double, digits: Int) = String.format(Locale.getDefault(), "%.${digits}f", v)
+
+/** Free of all storage, such as "120.4 of 256 GB". */
 @Composable
-fun DeviceCareScreen(onBack: () -> Unit) {
+internal fun freeStorage(): String {
+    val data = remember { StatFs(Environment.getDataDirectory().path) }
+    return stringResource(
+        R.string.care2_of, gigabytes(data.availableBytes / GB, 1), gigabytes(data.totalBytes / GB, 0),
+    )
+}
+
+/** Free storage and memory, clearing app caches, and the largest files. */
+@Composable
+fun StorageScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptic()
@@ -66,51 +76,23 @@ fun DeviceCareScreen(onBack: () -> Unit) {
     var space by remember { mutableStateOf<Space?>(null) }
     var largeFiles by remember { mutableStateOf<List<LargeFileItem>>(emptyList()) }
     var cleaning by remember { mutableStateOf(false) }
-
-    val alert = remember {
-        runCatching { JSONObject(readSysString(context, "zeroone_battery_alert_config", "{}")) }.getOrElse { JSONObject() }
-    }
-    var highPct by remember { mutableIntStateOf(alert.optInt("highPct", 0)) }
-    var lowPct by remember { mutableIntStateOf(alert.optInt("lowPct", 0)) }
-    var vibrateOnly by remember { mutableStateOf(alert.optBoolean("vibrateOnly", false)) }
-    fun saveAlerts() = writeSysString(
-        context,
-        "zeroone_battery_alert_config",
-        alert.put("highPct", highPct).put("lowPct", lowPct).put("vibrateOnly", vibrateOnly).toString(),
-    )
-
-    val reboot = remember {
-        runCatching { JSONObject(readSysString(context, "zeroone_auto_reboot_config", "{}")) }.getOrElse { JSONObject() }
-    }
-    var rebootOn by remember { mutableStateOf(reboot.optBoolean("enabled", false)) }
-    var rebootDay by remember { mutableIntStateOf(reboot.optInt("dayOfWeek", Calendar.SUNDAY)) }
-    var rebootHour by remember { mutableIntStateOf(reboot.optInt("hour", 3)) }
-    fun saveReboot() = writeSysString(
-        context,
-        "zeroone_auto_reboot_config",
-        reboot.put("enabled", rebootOn).put("dayOfWeek", rebootDay).put("hour", rebootHour)
-            .put("minBattery", 30).toString(),
-    )
-
     LaunchedEffect(Unit) {
         space = withContext(Dispatchers.IO) { readSpace(context) }
         largeFiles = withContext(Dispatchers.IO) { findLargeFiles() }
     }
     val cleaned = stringResource(R.string.dcare_cache_done)
-    val off = stringResource(R.string.disp2_off)
-    fun gb(v: Double, digits: Int) = String.format(Locale.getDefault(), "%.${digits}f", v)
 
-    HubPage(title = stringResource(R.string.care2_title), onBack = onBack) {
-        item(key = "dc_space") {
-            HubGroup(stringResource(R.string.care2_storage)) {
+    HubPage(title = stringResource(R.string.care2_storage), onBack = onBack) {
+        item(key = "storage_space") {
+            HubGroup(title = null) {
                 space?.let { s ->
                     SpaceRow(
                         stringResource(R.string.care2_free_storage),
-                        stringResource(R.string.care2_of, gb(s.dataFree, 1), gb(s.dataTotal, 0)),
+                        stringResource(R.string.care2_of, gigabytes(s.dataFree, 1), gigabytes(s.dataTotal, 0)),
                     )
                     SpaceRow(
                         stringResource(R.string.care2_free_ram),
-                        stringResource(R.string.care2_of, gb(s.ramFree, 1), gb(s.ramTotal, 0)),
+                        stringResource(R.string.care2_of, gigabytes(s.ramFree, 1), gigabytes(s.ramTotal, 0)),
                     )
                 }
                 Button(
@@ -134,56 +116,68 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                 ) { Text(stringResource(if (cleaning) R.string.dcare_cleaning else R.string.care2_clean)) }
             }
         }
-        item(key = "dc_alerts") {
-            HubGroup(stringResource(R.string.care2_alerts)) {
-                HubChoiceRow(
-                    title = stringResource(R.string.care2_high),
-                    options = listOf(0 to off) +
-                        listOf(80, 85, 90, 95, 100).map { it to stringResource(R.string.rules_percent, it) },
-                    selected = highPct,
-                ) { highPct = it; saveAlerts() }
-                HubChoiceRow(
-                    title = stringResource(R.string.care2_low),
-                    options = listOf(0 to off) +
-                        listOf(15, 20, 25, 30).map { it to stringResource(R.string.rules_percent, it) },
-                    selected = lowPct,
-                ) { lowPct = it; saveAlerts() }
-                HubToggleRow(
-                    stringResource(R.string.care2_vib), vibrateOnly, enabled = highPct != 0 || lowPct != 0,
-                ) { vibrateOnly = it; saveAlerts() }
-            }
-        }
-        item(key = "dc_restart") {
-            HubGroup(stringResource(R.string.care2_restart)) {
-                HubToggleRow(
-                    stringResource(R.string.care2_restart_on),
-                    rebootOn,
-                    summary = stringResource(R.string.care2_restart_sub),
-                ) { rebootOn = it; saveReboot() }
-                if (rebootOn) {
-                    HubChoiceRow(
-                        title = stringResource(R.string.care2_day),
-                        options = listOf(
-                            Calendar.SUNDAY to stringResource(R.string.dcare_day_sun),
-                            Calendar.WEDNESDAY to stringResource(R.string.dcare_day_wed),
-                            Calendar.SATURDAY to stringResource(R.string.dcare_day_sat),
-                        ),
-                        selected = rebootDay,
-                    ) { rebootDay = it; saveReboot() }
-                    HubChoiceRow(
-                        title = stringResource(R.string.care2_time),
-                        options = listOf(2, 3, 4).map { it to String.format(Locale.US, "%02d:00", it) },
-                        selected = rebootHour,
-                    ) { rebootHour = it; saveReboot() }
-                }
-            }
-        }
         if (largeFiles.isNotEmpty()) {
-            item(key = "dc_large") {
+            item(key = "storage_large") {
                 HubGroup(stringResource(R.string.care2_large)) {
                     largeFiles.take(10).forEach { f ->
                         SpaceRow(f.name, stringResource(R.string.care2_mb, f.sizeMb.toInt()), f.folder)
                     }
+                }
+            }
+        }
+    }
+}
+
+private const val KEY_RESTART = "zeroone_auto_reboot_config"
+
+/** The time of the weekly restart as "Sunday 03:00", or that there is none. */
+@Composable
+internal fun weeklyRestartName(context: Context): String {
+    val restart = readSysJson(context, KEY_RESTART)
+    if (!restart.optBoolean("enabled", false)) return stringResource(R.string.state_off)
+    val day = restart.optInt("dayOfWeek", Calendar.SUNDAY)
+    val name = RESTART_DAYS.firstOrNull { it.first == day }?.second ?: return stringResource(R.string.state_on)
+    return stringResource(name) + " " + restartTime(restart.optInt("hour", 3))
+}
+
+private val RESTART_DAYS = listOf(
+    Calendar.SUNDAY to R.string.dcare_day_sun,
+    Calendar.WEDNESDAY to R.string.dcare_day_wed,
+    Calendar.SATURDAY to R.string.dcare_day_sat,
+)
+
+private fun restartTime(hour: Int) = String.format(Locale.US, "%02d:00", hour)
+
+@Composable
+fun WeeklyRestartScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val restart = remember { readSysJson(context, KEY_RESTART) }
+    var on by remember { mutableStateOf(restart.optBoolean("enabled", false)) }
+    var day by remember { mutableIntStateOf(restart.optInt("dayOfWeek", Calendar.SUNDAY)) }
+    var hour by remember { mutableIntStateOf(restart.optInt("hour", 3)) }
+    fun save() = writeSysString(
+        context,
+        KEY_RESTART,
+        restart.put("enabled", on).put("dayOfWeek", day).put("hour", hour).put("minBattery", 30).toString(),
+    )
+
+    HubPage(title = stringResource(R.string.care2_restart), onBack = onBack) {
+        item(key = "weekly_restart") {
+            HubGroup(title = null) {
+                HubToggleRow(
+                    stringResource(R.string.care2_restart_on), on, summary = stringResource(R.string.care2_restart_sub),
+                ) { on = it; save() }
+                if (on) {
+                    HubChoiceRow(
+                        title = stringResource(R.string.care2_day),
+                        options = RESTART_DAYS.map { (value, name) -> value to stringResource(name) },
+                        selected = day,
+                    ) { day = it; save() }
+                    HubChoiceRow(
+                        title = stringResource(R.string.care2_time),
+                        options = listOf(2, 3, 4).map { it to restartTime(it) },
+                        selected = hour,
+                    ) { hour = it; save() }
                 }
             }
         }

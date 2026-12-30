@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
@@ -95,7 +94,6 @@ import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.CookieIconBadge
@@ -146,7 +144,6 @@ fun IconPacksScreen(onBack: () -> Unit) {
     var storeFilter by remember { mutableIntStateOf(STORE_FILTER_ALL) }
     var installingId by remember { mutableStateOf<String?>(null) }
     var installProgress by remember { mutableFloatStateOf(0f) }
-    var coloredNotifIcons by remember { mutableStateOf(readColoredNotifIcons(context)) }
 
     suspend fun reloadLocal() {
         val (loaded, summary) = withContext(Dispatchers.IO) {
@@ -309,18 +306,6 @@ fun IconPacksScreen(onBack: () -> Unit) {
             )
         },
     ) {
-        // Colored (app) notification icons in the status bar, like HyperOS
-        item(key = "icon_packs_colored_notif") {
-            SettingSwitch(
-                title = stringResource(R.string.colored_notif_icons_title),
-                subtitle = stringResource(R.string.colored_notif_icons_summary),
-                checked = coloredNotifIcons,
-                icon = Icons.Rounded.Palette,
-            ) { on ->
-                if (writeColoredNotifIcons(context, on)) coloredNotifIcons = on
-            }
-        }
-
         // 2. Installed vs Online Theme Store Tab Bar
         item(key = "icon_packs_tabs") {
             val colors = MaterialTheme.colorScheme
@@ -1135,14 +1120,14 @@ private fun packScopeLine(pack: IconPackOption): String {
  * statusbar_colored_icons switch (NotificationIconContainer, which skips the tint for app icons),
  * so keep them in step.
  */
-private fun readColoredNotifIcons(context: android.content.Context): Boolean {
+internal fun readColoredNotifIcons(context: android.content.Context): Boolean {
     val cr = context.contentResolver
     val mode = Settings.System.getInt(cr, Settings.System.STATUSBAR_NOTIFICATION_ICON_MODE, -1)
     if (mode >= 0) return mode == Settings.System.STATUSBAR_NOTIFICATION_ICON_MODE_APP_ICONS
     return Settings.System.getInt(cr, Settings.System.STATUSBAR_COLORED_ICONS, 0) == 1
 }
 
-private fun writeColoredNotifIcons(context: android.content.Context, on: Boolean): Boolean {
+internal fun writeColoredNotifIcons(context: android.content.Context, on: Boolean): Boolean {
     val cr = context.contentResolver
     return runCatching {
         Settings.System.putInt(

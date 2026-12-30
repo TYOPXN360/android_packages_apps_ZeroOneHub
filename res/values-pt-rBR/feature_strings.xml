@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Arte da capa de mídia na Tela Ambiente</string>
     <string name="f_ambient_pulse_enabled_summary">Mostrar visualizador na Tela Ambiente</string>
     <string name="f_ambient_pulse_enabled_title">Pulse na Tela Ambiente</string>
-    <string name="f_brightness_category_title">Controle deslizante de brilho</string>
     <string name="f_buttons_title">Botões</string>
     <string name="f_charging_animation_title">Animação de carregamento</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Exibir notificações em tamanho compacto</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Aviso compacto</string>
     <string name="f_custom_color">Cor personalizada</string>
-    <string name="f_data_usage_category_title">Uso de dados</string>
     <string name="f_dynamic_bar">Barra Dinâmica</string>
     <string name="f_dynamic_bar_compact_notifications">Notificações compactas</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Exibir notificações primeiro como um pequeno chip, toque para expandir</string>
@@ -61,25 +59,19 @@
     <string name="f_dynamic_island_ongoing_activities_title">Atividades em andamento</string>
     <string name="f_dynamic_island_stopwatch_title">Cronômetro</string>
     <string name="f_edge_light_animation_effect_title">Efeito de animação</string>
-    <string name="f_edge_light_category_title">Iluminação nas bordas da tela</string>
     <string name="f_edge_light_color_mode_title">Esquema de cor</string>
     <string name="f_edge_light_custom_color_title">Cor personalizada</string>
     <string name="f_edge_light_pulse_count_summary">Número de pulsos para a luz de borda</string>
     <string name="f_edge_light_pulse_count_title">Contagem de pulso</string>
     <string name="f_edge_light_stroke_width_summary">Definir espessura para barras de luz de borda</string>
     <string name="f_edge_light_stroke_width_title">Largura do traço</string>
-    <string name="f_edge_light_summary">Iluminar as bordas laterais da tela ao receber notificação</string>
     <string name="f_edge_light_title">Iluminação nas bordas da tela</string>
     <string name="f_enable">Ativar</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Mostrar animação (efeito cascata) ao desbloquear usando a impressão digital</string>
-    <string name="f_fp_error_vibrate_summary">Resposta tátil ao falhar o desbloqueio por impressão digital</string>
     <string name="f_fp_error_vibrate_title">Vibrar quando a digital não for reconhecida</string>
-    <string name="f_fp_success_vibrate_summary">Resposta tátil ao desbloquear usando o leitor de impressão digital</string>
     <string name="f_fp_success_vibrate_title">Vibrar no desbloqueio por impressão digital</string>
-    <string name="f_general_category_title">Geral</string>
     <string name="f_gradient_end_color_title">Cor final do gradiente</string>
     <string name="f_gradient_start_color_title">Cor inicial do gradiente</string>
-    <string name="f_heads_up_notifications_title">Notificações flutuantes</string>
     <string name="f_heads_up_time_out_title">Tempo limite</string>
     <string name="f_ls_media_art_blur_level_summary">Intensidade do desfoque quando o filtro é aplicado</string>
     <string name="f_ls_media_art_blur_level_title">Nível de desfoque da arte da capa</string>
@@ -88,7 +80,6 @@
     <string name="f_ls_media_art_filter_title">Filtro de arte da capa de mídia</string>
     <string name="f_ls_media_art_summary">Mostrar capa do álbum quando disponível</string>
     <string name="f_ls_media_art_title">Arte da capa</string>
-    <string name="f_misc_title">Diversos</string>
     <string name="f_monet_engine_chroma_factor_summary">Valores maiores produzem cores mais fortes</string>
     <string name="f_monet_engine_chroma_factor_title">Coloração</string>
     <string name="f_monet_engine_color_override_title">Cor personalizada</string>
@@ -104,7 +95,6 @@
     <string name="f_monet_engine_tint_background_title">Tonalidade de fundo</string>
     <string name="f_monet_engine_whole_palette_summary">Faça com que a seleção de luminância e coloração também se aplique as cores secundárias</string>
     <string name="f_monet_engine_whole_palette_title">Paleta inteira</string>
-    <string name="f_notifications_title">Notificações</string>
     <string name="f_pulse_bar_count_summary">Definir quantas barras são exibidas no visualizador</string>
     <string name="f_pulse_bar_count_title">Número de barras</string>
     <string name="f_pulse_bar_count_units">barras</string>
@@ -122,7 +112,6 @@
     <string name="f_qs_show_auto_brightness_summary">Mostrar botão de brilho automático</string>
     <string name="f_qs_show_auto_brightness_title">Ícone de brilho automático</string>
     <string name="f_qs_tile_shape_title">Formato dos blocos das Configurações Rápidas</string>
-    <string name="f_qs_title">Configurações Rápidas</string>
     <string name="f_screen_off_animation_title">Animação ao desligar a tela</string>
     <string name="f_volume_slider_gradient_title">Gradiente do controle de volume</string>
 </resources>

@@ -27,12 +27,13 @@ RES = os.path.join(ROOT, 'res')
 OUT = os.path.join(ROOT, 'translations')
 FILES = ('strings.xml', 'feature_strings.xml')
 
-# <string name="x" ...>raw</string>, <string-array name="x">...</string-array> (raw source kept)
+# <string name="x" ...>raw</string>, <string-array name="x">...</string-array> and <plurals name="x">
+# (raw source kept)
 ELEMENT = re.compile(
-    r'(?P<lead>[ \t]*)<(?P<tag>string|string-array)\s+name="(?P<name>[^"]+)"(?P<attrs>[^>]*)>'
+    r'(?P<lead>[ \t]*)<(?P<tag>string|string-array|plurals)\s+name="(?P<name>[^"]+)"(?P<attrs>[^>]*)>'
     r'(?P<body>.*?)</(?P=tag)>',
     re.S)
-ITEM = re.compile(r'<item>(.*?)</item>', re.S)
+ITEM = re.compile(r'<item(?: quantity="\w+")?>(.*?)</item>', re.S)
 PLACEHOLDER = re.compile(r'%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfxXc%]')
 UNESCAPED_APOS = re.compile(r"(?<!\\)'")
 
@@ -51,7 +52,7 @@ class Entry:
 
     @property
     def items(self):
-        return ITEM.findall(self.body) if self.tag == 'string-array' else [self.body]
+        return ITEM.findall(self.body) if self.tag != 'string' else [self.body]
 
 
 def read(path):
@@ -182,10 +183,14 @@ def problems(q, f):
         if e.tag != base.tag:
             out.append('%s: is a %s, English has a %s' % (where, e.tag, base.tag))
             continue
-        if len(e.items) != len(base.items):
-            out.append('%s: %d items, English has %d' % (where, len(e.items), len(base.items)))
+        items = base.items
+        if e.tag == 'plurals':
+            # A language has its own set of quantities; each says the same as English "other"
+            items = items[-1:] * len(e.items)
+        if len(e.items) != len(items):
+            out.append('%s: %d items, English has %d' % (where, len(e.items), len(items)))
             continue
-        for t, b in zip(e.items, base.items):
+        for t, b in zip(e.items, items):
             if sorted(PLACEHOLDER.findall(t)) != sorted(PLACEHOLDER.findall(b)):
                 out.append('%s: placeholders %s, English has %s' % (
                     where, PLACEHOLDER.findall(t) or '[]', PLACEHOLDER.findall(b) or '[]'))

@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Ambientní obal alba</string>
     <string name="f_ambient_pulse_enabled_summary">Zobrazit na Ambientní obrazovce vizualizér</string>
     <string name="f_ambient_pulse_enabled_title">Ambientní ekvalizér</string>
-    <string name="f_brightness_category_title">Posuvník jasu</string>
     <string name="f_buttons_title">Tlačítka</string>
     <string name="f_charging_animation_title">Animace nabíjení</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Zobrazovat oznámení v kompaktní velikosti</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Kompaktní plovoucí oznámení</string>
     <string name="f_custom_color">Vlastní barva</string>
-    <string name="f_data_usage_category_title">Využití dat</string>
     <string name="f_dynamic_bar_event_audio_recording">Záznam zvuku</string>
     <string name="f_dynamic_bar_event_call">Probíhající hovor</string>
     <string name="f_dynamic_bar_event_call_summary">Příchozí a aktivní hovory</string>
@@ -24,7 +22,6 @@
     <string name="f_dynamic_island_flashlight_title">Svítilna</string>
     <string name="f_dynamic_island_ongoing_activities_title">Probíhající aktivity</string>
     <string name="f_edge_light_animation_effect_title">Efekt animace</string>
-    <string name="f_edge_light_category_title">Nasvícení okrajů</string>
     <string name="f_edge_light_color_mode_title">Režim barev</string>
     <string name="f_edge_light_custom_color_title">Vlastní barva</string>
     <string name="f_edge_light_pulse_count_summary">Počet pulzů nasvícení okrajů</string>
@@ -32,18 +29,13 @@
     <string name="f_edge_light_stroke_width_summary">Nastavení tloušťky sloupců nasvícení okrajů</string>
     <string name="f_edge_light_stroke_width_title">Šířka obrysu</string>
     <string name="f_edge_light_style_title">Styl vykreslení</string>
-    <string name="f_edge_light_summary">Rozsvítit boční okraje obrazovky po přijetí oznámení</string>
     <string name="f_edge_light_title">Nasvícení okrajů</string>
     <string name="f_enable">Povolit</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Zobrazit efekt zvlnění při odemknutí zařízení pomocí otisku prstu</string>
-    <string name="f_fp_error_vibrate_summary">Zavibrovat při selhání ověření otisku prstu</string>
     <string name="f_fp_error_vibrate_title">Vibrace při chybě otisku prstu</string>
-    <string name="f_fp_success_vibrate_summary">Zavibrovat při úspěšném ověření otisku prstu</string>
     <string name="f_fp_success_vibrate_title">Vibrace při ověření otisku prstu</string>
-    <string name="f_general_category_title">Obecné</string>
     <string name="f_gradient_end_color_title">Koncová barva gradientu</string>
     <string name="f_gradient_start_color_title">Počáteční barva gradientu</string>
-    <string name="f_heads_up_notifications_title">Plovoucí oznámení</string>
     <string name="f_heads_up_time_out_title">Doba trvání zobrazení</string>
     <string name="f_ls_media_art_blur_level_summary">Intenzita rozostření při použití filtru rozostření</string>
     <string name="f_ls_media_art_blur_level_title">Úroveň rozostření obalu alba</string>
@@ -52,7 +44,6 @@
     <string name="f_ls_media_art_filter_title">Filtr obalu alba</string>
     <string name="f_ls_media_art_summary">Zobrazit obal alba, je‑li dostupný</string>
     <string name="f_ls_media_art_title">Obal alba</string>
-    <string name="f_misc_title">Různé</string>
     <string name="f_monet_engine_chroma_factor_summary">Vyšší hodnoty vytvářejí výraznější barvy</string>
     <string name="f_monet_engine_chroma_factor_title">Faktor chromu</string>
     <string name="f_monet_engine_color_override_title">Vlastní barva</string>
@@ -68,7 +59,6 @@
     <string name="f_monet_engine_tint_background_title">Zvýraznit pozadí</string>
     <string name="f_monet_engine_whole_palette_summary">Výběr svítivosti a\u00a0chromatičnosti bude ovlivňovat také sekundární barvy</string>
     <string name="f_monet_engine_whole_palette_title">Celá paleta</string>
-    <string name="f_notifications_title">Oznámení</string>
     <string name="f_pulse_bar_count_summary">Nastavte, kolik sloupců se zobrazí ve vizualizéru</string>
     <string name="f_pulse_bar_count_title">Počet sloupců</string>
     <string name="f_pulse_bar_count_units">sloupce</string>
@@ -84,7 +74,6 @@
     <string name="f_qs_show_auto_brightness_summary">Zobrazit přepínač adaptivního jasu vedle posuvníku</string>
     <string name="f_qs_show_auto_brightness_title">Ikona automatického jasu</string>
     <string name="f_qs_tile_shape_title">Tvar dlaždic QS</string>
-    <string name="f_qs_title">Rychlá nastavení</string>
     <string name="f_screen_off_animation_title">Animace vypnutí obrazovky</string>
     <string name="f_volume_slider_gradient_title">Gradient posuvníku hlasitosti</string>
 </resources>

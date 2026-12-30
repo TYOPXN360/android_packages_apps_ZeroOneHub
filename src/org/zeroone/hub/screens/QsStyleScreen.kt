@@ -6,6 +6,7 @@
 package org.zeroone.hub.screens
 
 import android.app.StatusBarManager
+import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.provider.Settings
@@ -135,7 +136,7 @@ private val QS_TILE_STYLES = listOf(
     R.string.zeroone_qs_tile_style_pastel,
 )
 
-/** The style of the panel, how it opens and what it shows. Its look is edited in QS Studio. */
+/** The style of the panel. Its tiles and layout are edited in QS Studio. */
 @Composable
 fun QsStyleScreen(
     onOpen: (String) -> Unit = {},
@@ -143,12 +144,8 @@ fun QsStyleScreen(
 ) {
     val context = LocalContext.current
     val cr = context.contentResolver
-    val spec = remember(context) { FeatureSpec.page(context, "qs")?.sections?.flatMap { it.items }.orEmpty() }
     var look by remember { mutableStateOf(QsLook.read(cr)) }
     var sliders by remember { mutableStateOf(QsSliders.read(cr)) }
-    var separate by remember {
-        mutableStateOf(runCatching { Settings.Secure.getInt(cr, KEY_DUAL_SHADE, 1) == 1 }.getOrDefault(true))
-    }
     val wallpaper = rememberHomeWallpaper()
 
     // Back from the studio, or from the panel's edit mode
@@ -164,7 +161,7 @@ fun QsStyleScreen(
     }
 
     HubPage(
-        title = stringResource(R.string.qs_style_title),
+        title = stringResource(R.string.menu_qs_style),
         onBack = onBack,
         hero = {
             val serene = rememberHubSerenePalette()
@@ -225,23 +222,9 @@ fun QsStyleScreen(
                 }
             }
         }
-        item(key = "qs_opening") {
-            OpeningGroup(spec, separate) {
-                separate = it
-                runCatching { Settings.Secure.putInt(cr, KEY_DUAL_SHADE, if (it) 1 else 0) }
-            }
-        }
-        item(key = "qs_sliders") {
-            SlidersGroup(sliders, look.style, separate) {
-                it.write(cr, sliders)
-                sliders = it
-            }
-        }
-        item(key = "qs_notif_shade_style") { NotificationShadeStyleCard() }
-        item(key = "qs_show") { ShownGroup(spec) }
         item(key = "qs_standard") {
             if (look.style == 0) {
-                StandardStyleGroup(spec, look.columns) { look = QsLook.read(cr) }
+                StandardStyleGroup(look.columns) { look = QsLook.read(cr) }
             } else {
                 HubGroup(stringResource(R.string.qsh_standard)) {
                     HubNoteRow(stringResource(R.string.qsh_standard_off))
@@ -254,97 +237,116 @@ fun QsStyleScreen(
     }
 }
 
+/** Whether notifications and quick settings open on a side of their own. */
+private fun opensSeparately(cr: ContentResolver): Boolean =
+    runCatching { Settings.Secure.getInt(cr, KEY_DUAL_SHADE, 1) == 1 }.getOrDefault(true)
+
+@Composable
+internal fun qsOpeningName(cr: ContentResolver): String =
+    stringResource(if (opensSeparately(cr)) R.string.qsh_separate else R.string.qsh_together)
+
 /** Notifications and quick settings in one pull, or one on each side. */
 @Composable
-private fun OpeningGroup(spec: List<FeatureSpec.Item>, separate: Boolean, onSeparate: (Boolean) -> Unit) {
+fun QsOpeningScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val cr = context.contentResolver
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val serene = rememberHubSerenePalette()
+    var separate by remember { mutableStateOf(opensSeparately(cr)) }
     var side by remember {
         mutableIntStateOf(
             readSysInt(context, KEY_SHADE_SPLIT_PERCENT, DEFAULT_SHADE_SPLIT_PERCENT).coerceIn(10, 90),
         )
     }
-    HubGroup(stringResource(R.string.qsh_opening)) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            listOf(
-                Triple(false, R.string.qsh_together, R.string.qsh_together_sub),
-                Triple(true, R.string.qsh_separate, R.string.qsh_separate_sub),
-            ).forEach { (value, title, text) ->
-                val sel = separate == value
-                Surface(
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        onSeparate(value)
-                    },
-                    shape = RoundedCornerShape(22.dp),
-                    color = if (sel) serene.tonalActive else serene.well,
-                    contentColor = colors.onSurface,
-                    border = if (sel) BorderStroke(2.dp, colors.primary) else null,
-                    modifier = Modifier.weight(1f).semantics { role = Role.RadioButton; selected = sel },
+
+    HubPage(title = stringResource(R.string.menu_qs_opening), onBack = onBack) {
+        item(key = "qs_opening") {
+            HubGroup(title = null) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        ShadePhoneIllustration(value, sel, Modifier.width(78.dp).aspectRatio(0.56f))
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            stringResource(title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            stringResource(text),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-            }
-        }
-        if (separate) {
-            HubSliderRow(
-                title = stringResource(R.string.qsh_side),
-                valueText = stringResource(R.string.rules_percent, side),
-                value = side.toFloat(),
-                range = 10f..90f,
-                trailing = {
-                    if (side != DEFAULT_SHADE_SPLIT_PERCENT) {
-                        TextButton(
+                    listOf(
+                        Triple(false, R.string.qsh_together, R.string.qsh_together_sub),
+                        Triple(true, R.string.qsh_separate, R.string.qsh_separate_sub),
+                    ).forEach { (value, title, text) ->
+                        val sel = separate == value
+                        Surface(
                             onClick = {
-                                side = DEFAULT_SHADE_SPLIT_PERCENT
-                                writeSysInt(context, KEY_SHADE_SPLIT_PERCENT, side)
+                                haptic(Haptic.CLICK)
+                                separate = value
+                                runCatching { Settings.Secure.putInt(cr, KEY_DUAL_SHADE, if (value) 1 else 0) }
                             },
-                        ) { Text(stringResource(R.string.rules_default)) }
+                            shape = RoundedCornerShape(22.dp),
+                            color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = colors.onSurface,
+                            border = if (sel) BorderStroke(2.dp, colors.primary) else null,
+                            modifier = Modifier.weight(1f).semantics { role = Role.RadioButton; selected = sel },
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                ShadePhoneIllustration(value, sel, Modifier.width(78.dp).aspectRatio(0.56f))
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    stringResource(title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    stringResource(text),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
                     }
-                },
-            ) {
-                val next = (it / 5f).roundToInt() * 5
-                if (next != side) {
-                    side = next
-                    writeSysInt(context, KEY_SHADE_SPLIT_PERCENT, next)
                 }
+                if (separate) {
+                    HubSliderRow(
+                        title = stringResource(R.string.qsh_side),
+                        valueText = stringResource(R.string.rules_percent, side),
+                        value = side.toFloat(),
+                        range = 10f..90f,
+                        trailing = {
+                            if (side != DEFAULT_SHADE_SPLIT_PERCENT) {
+                                TextButton(
+                                    onClick = {
+                                        side = DEFAULT_SHADE_SPLIT_PERCENT
+                                        writeSysInt(context, KEY_SHADE_SPLIT_PERCENT, side)
+                                    },
+                                ) { Text(stringResource(R.string.rules_default)) }
+                            }
+                        },
+                    ) {
+                        val next = (it / 5f).roundToInt() * 5
+                        if (next != side) {
+                            side = next
+                            writeSysInt(context, KEY_SHADE_SPLIT_PERCENT, next)
+                        }
+                    }
+                }
+                SpecRow("qs_bouncy_motion_mechanics")
             }
         }
-        SpecRow(spec, "qs_bouncy_motion_mechanics")
     }
 }
 
 /** The same choices as in the panel's edit mode, plus how thick the sliders are. */
 @Composable
-private fun SlidersGroup(
-    sliders: QsSliders,
-    style: Int,
-    /** There is no small panel then, so "always" means the same as "open". */
-    separate: Boolean,
-    onChange: (QsSliders) -> Unit,
-) {
+fun QsSlidersScreen(onBack: () -> Unit) {
+    val cr = LocalContext.current.contentResolver
+    var sliders by remember { mutableStateOf(QsSliders.read(cr)) }
+    val style = remember { QsLook.read(cr).style }
+    // There is no small panel then, so "always" means the same as "open"
+    val separate = remember { opensSeparately(cr) }
+    fun change(next: QsSliders) {
+        next.write(cr, sliders)
+        sliders = next
+    }
     val hidden = SliderShown.HIDDEN to stringResource(R.string.qsh_slider_hidden)
     val options = if (separate) {
         listOf(SliderShown.OPEN to stringResource(R.string.qsh_slider_shown), hidden)
@@ -360,45 +362,48 @@ private fun SlidersGroup(
     val small = !separate && (sliders.brightness == SliderShown.ALWAYS || sliders.volume == SliderShown.ALWAYS)
     val linedUp = style in QsSliders.LINED_UP && !small
 
-    HubGroup(stringResource(R.string.qsh_sliders)) {
-        HubChoiceRow(
-            title = stringResource(R.string.qsh_slider_brightness),
-            summary = summary,
-            options = options,
-            selected = chosen(sliders.brightness),
-        ) { onChange(sliders.copy(brightness = it)) }
-        HubChoiceRow(
-            title = stringResource(R.string.qsh_slider_volume),
-            options = options,
-            selected = chosen(sliders.volume),
-        ) { onChange(sliders.copy(volume = it)) }
-        HubChoiceRow(
-            title = stringResource(R.string.qsh_slider_size),
-            summary = if (linedUp) stringResource(R.string.qsh_slider_size_fixed) else null,
-            options = listOf(
-                1 to stringResource(R.string.qsh_slider_thin),
-                0 to stringResource(R.string.qsh_slider_normal),
-                2 to stringResource(R.string.qsh_slider_thick),
-            ),
-            selected = sliders.thickness,
-            enabled = !linedUp,
-        ) { onChange(sliders.copy(thickness = it)) }
+    HubPage(title = stringResource(R.string.menu_sliders), onBack = onBack) {
+        item(key = "qs_sliders") {
+            HubGroup(title = null) {
+                HubChoiceRow(
+                    title = stringResource(R.string.qsh_slider_brightness),
+                    summary = summary,
+                    options = options,
+                    selected = chosen(sliders.brightness),
+                ) { change(sliders.copy(brightness = it)) }
+                HubChoiceRow(
+                    title = stringResource(R.string.qsh_slider_volume),
+                    options = options,
+                    selected = chosen(sliders.volume),
+                ) { change(sliders.copy(volume = it)) }
+                HubChoiceRow(
+                    title = stringResource(R.string.qsh_slider_size),
+                    summary = if (linedUp) stringResource(R.string.qsh_slider_size_fixed) else null,
+                    options = listOf(
+                        1 to stringResource(R.string.qsh_slider_thin),
+                        0 to stringResource(R.string.qsh_slider_normal),
+                        2 to stringResource(R.string.qsh_slider_thick),
+                    ),
+                    selected = sliders.thickness,
+                    enabled = !linedUp,
+                ) { change(sliders.copy(thickness = it)) }
+            }
+        }
     }
 }
 
-/** A setting of the generated page (feature_pages.json), so its texts keep their translations. */
+/** A setting of feature_pages.json, where its texts have their translations. */
 @Composable
-private fun SpecRow(spec: List<FeatureSpec.Item>, key: String, onChange: () -> Unit = {}) {
+private fun SpecRow(key: String) {
     val context = LocalContext.current
     val cr = context.contentResolver
-    val item = spec.firstOrNull { it.key == key } ?: return
+    val item = remember(key) { FeatureSpec.item(context, key) } ?: return
     val title = FeatureSpec.text(context, item.title) ?: return
     if (item.type == FeatureSpec.Type.SWITCH) {
         var on by remember(key) { mutableStateOf(FeatureSpec.switchValue(cr, item)) }
         HubToggleRow(title, on) {
             on = it
             FeatureSpec.setSwitch(cr, item, it)
-            onChange()
         }
     } else {
         var value by remember(key) { mutableStateOf(FeatureSpec.listValue(cr, item)) }
@@ -411,20 +416,20 @@ private fun SpecRow(spec: List<FeatureSpec.Item>, key: String, onChange: () -> U
         ) {
             value = it
             FeatureSpec.putString(cr, item.ns.orEmpty(), key, it)
-            onChange()
         }
     }
 }
 
-@Composable
-private fun ShownGroup(spec: List<FeatureSpec.Item>) {
-    val context = LocalContext.current
-    val cr = context.contentResolver
-    val scope = rememberCoroutineScope()
-    val usage = spec.firstOrNull { it.key == "qs_show_data_usage" }
-    var usageOn by remember { mutableStateOf(usage != null && FeatureSpec.switchValue(cr, usage)) }
+internal fun qsHeaderOn(context: Context): Boolean =
+    readSysInt(context, Settings.System.STATUS_BAR_CUSTOM_HEADER, 0) != 0
 
-    var header by remember { mutableStateOf(readSysInt(context, Settings.System.STATUS_BAR_CUSTOM_HEADER, 0) != 0) }
+/** A picture at the top of the panel. */
+@Composable
+fun QsHeaderScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var header by remember { mutableStateOf(qsHeaderOn(context)) }
     var path by remember { mutableStateOf(readSysString(context, Settings.System.STATUS_BAR_FILE_HEADER_IMAGE)) }
     var height by remember {
         mutableIntStateOf(
@@ -453,41 +458,38 @@ private fun ShownGroup(spec: List<FeatureSpec.Item>) {
         }
     }
 
-    HubGroup(stringResource(R.string.qsh_show)) {
-        SpecRow(spec, "qs_show_edit_button")
-        SpecRow(spec, "qs_show_settings_icon")
-        SpecRow(spec, "qs_show_power_menu_icon")
-        SpecRow(spec, "qs_show_data_usage") {
-            usageOn = usage != null && FeatureSpec.switchValue(cr, usage)
-        }
-        if (usageOn) SpecRow(spec, "qs_data_usage_cycle_type")
-        SpecRow(spec, "qs_show_lunar_calendar")
-        HubToggleRow(stringResource(R.string.qsh_header), header) {
-            if (it && path.isBlank()) pick.launch(arrayOf("image/*")) else showHeader(it)
-        }
-        if (header) {
-            HubValueRow(stringResource(R.string.qsh_header_change)) { pick.launch(arrayOf("image/*")) }
-            HubSliderRow(
-                title = stringResource(R.string.qsh_header_height),
-                valueText = stringResource(R.string.disp2_dp, height),
-                value = height.toFloat(),
-                range = 80f..240f,
-                onFinished = { writeSysInt(context, Settings.System.STATUS_BAR_CUSTOM_HEADER_HEIGHT, height) },
-            ) { height = it.roundToInt() }
-            HubSliderRow(
-                title = stringResource(R.string.qsh_header_dim),
-                valueText = stringResource(R.string.rules_percent, shadow),
-                value = shadow.toFloat(),
-                range = 0f..100f,
-                onFinished = { writeSysInt(context, Settings.System.STATUS_BAR_CUSTOM_HEADER_SHADOW, shadow) },
-            ) { shadow = it.roundToInt() }
+    HubPage(title = stringResource(R.string.qsh_header), onBack = onBack) {
+        item(key = "qs_header") {
+            HubGroup(title = null) {
+                HubToggleRow(stringResource(R.string.qsh_header), header) {
+                    if (it && path.isBlank()) pick.launch(arrayOf("image/*")) else showHeader(it)
+                }
+                if (header) {
+                    HubValueRow(stringResource(R.string.qsh_header_change)) { pick.launch(arrayOf("image/*")) }
+                    HubSliderRow(
+                        title = stringResource(R.string.qsh_header_height),
+                        valueText = stringResource(R.string.disp2_dp, height),
+                        value = height.toFloat(),
+                        range = 80f..240f,
+                        onFinished = { writeSysInt(context, Settings.System.STATUS_BAR_CUSTOM_HEADER_HEIGHT, height) },
+                    ) { height = it.roundToInt() }
+                    HubSliderRow(
+                        title = stringResource(R.string.qsh_header_dim),
+                        valueText = stringResource(R.string.rules_percent, shadow),
+                        value = shadow.toFloat(),
+                        range = 0f..100f,
+                        onFinished = { writeSysInt(context, Settings.System.STATUS_BAR_CUSTOM_HEADER_SHADOW, shadow) },
+                    ) { shadow = it.roundToInt() }
+                }
+                SpecRow("qs_show_lunar_calendar")
+            }
         }
     }
 }
 
 /** Settings that only Android's own layout reads; the other styles draw their own tiles. */
 @Composable
-private fun StandardStyleGroup(spec: List<FeatureSpec.Item>, columns: Int, onColumns: () -> Unit) {
+private fun StandardStyleGroup(columns: Int, onColumns: () -> Unit) {
     val context = LocalContext.current
     val cr = context.contentResolver
     fun secure(key: String) = runCatching { Settings.Secure.getInt(cr, key, 0) }.getOrDefault(0)
@@ -562,9 +564,9 @@ private fun StandardStyleGroup(spec: List<FeatureSpec.Item>, columns: Int, onCol
             if (classic) null else stringResource(R.string.qsh_columns_n, columns),
             open == "grid", { toggle("grid") },
         ) { GridSliders(classic, onColumns) }
-        SpecRow(spec, "qs_tile_shape")
-        SpecRow(spec, "qs_brightness_slider_shape")
-        SpecRow(spec, "qs_show_auto_brightness")
+        SpecRow("qs_tile_shape")
+        SpecRow("qs_brightness_slider_shape")
+        SpecRow("qs_show_auto_brightness")
     }
 }
 

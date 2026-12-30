@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.content.ContentResolver
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,36 +46,46 @@ import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.HubChips
 import org.zeroone.hub.ui.HubGroup
+import org.zeroone.hub.ui.HubPage
 
 internal const val KEY_NOTIF_SHADE_STYLE = "zeroone_notif_shade_style"
 
-/**
- * Live Notification Shade design picker shared between ZeroOne Hub's Notifications page
- * and Quick Settings page so users can match notification card appearance with any Control Center.
- */
+private val NOTIFICATION_STYLES = listOf(
+    R.string.notif_style_m3_title,
+    R.string.notif_style_glass_title,
+    R.string.notif_style_hyperos_title,
+    R.string.notif_style_outline_title,
+    R.string.notif_style_liquid_acrylic_title,
+)
+
+private fun readNotificationStyle(cr: ContentResolver): Int =
+    runCatching { Settings.Secure.getInt(cr, KEY_NOTIF_SHADE_STYLE, 0) }
+        .getOrDefault(0)
+        .coerceIn(NOTIFICATION_STYLES.indices)
+
 @Composable
-fun NotificationShadeStyleCard() {
+internal fun notificationStyleName(cr: ContentResolver): String =
+    stringResource(NOTIFICATION_STYLES[readNotificationStyle(cr)])
+
+/** What notifications look like in the shade. */
+@Composable
+fun NotificationStyleScreen(onBack: () -> Unit) {
+    HubPage(title = stringResource(R.string.notif_style_section_title), onBack = onBack) {
+        item(key = "notification_style") { NotificationShadeStyleCard() }
+    }
+}
+
+@Composable
+private fun NotificationShadeStyleCard() {
     val context = LocalContext.current
     val cr = context.contentResolver
-    var style by remember {
-        mutableIntStateOf(
-            runCatching { Settings.Secure.getInt(cr, KEY_NOTIF_SHADE_STYLE, 0) }
-                .getOrDefault(0)
-                .coerceIn(0, 4),
-        )
-    }
+    var style by remember { mutableIntStateOf(readNotificationStyle(cr)) }
 
-    HubGroup(stringResource(R.string.notif_style_section_title)) {
+    HubGroup(title = null) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) { NotificationShadeLivePreview(style = style) }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             HubChips(
-                options = listOf(
-                    R.string.notif_style_m3_title,
-                    R.string.notif_style_glass_title,
-                    R.string.notif_style_hyperos_title,
-                    R.string.notif_style_outline_title,
-                    R.string.notif_style_liquid_acrylic_title,
-                ).mapIndexed { i, title -> i to stringResource(title) },
+                options = NOTIFICATION_STYLES.mapIndexed { i, title -> i to stringResource(title) },
                 selected = style,
             ) { next ->
                 style = next

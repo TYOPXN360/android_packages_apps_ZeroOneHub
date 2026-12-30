@@ -10,26 +10,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.DataArray
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Crop75
-import androidx.compose.material.icons.rounded.Crop169
-import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Gradient
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.ViewQuilt
-import androidx.compose.material.icons.rounded.ViewModule
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Water
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,81 +26,172 @@ import org.zeroone.hub.data.HubSettings
 /** Where each page is in the navigation graph. */
 object Routes {
     const val HOME = "home"
-    const val CAT_INTERFACE = "cat_interface"
-    const val CAT_PRIVACY = "cat_privacy"
-    const val CAT_SYSTEM = "cat_system"
-    const val BOOT_ANIMATION = "boot_animation"
-    const val INTEGRITY = "integrity"
-    const val KEYBOX_EXCLUSIONS = "keybox_exclusions"
-    const val ANIMATIONS = "animations"
-    const val ABOUT = "about"
-    const val DUAL_APPS = "dual_apps"
-    const val ROOT = "root"
-    const val QS_STYLE = "qs_style"
-    const val QS_ADVANCED = "qs_advanced"
-    const val QS_CUSTOMIZER = "qs_customizer"
-    const val DYNAMIC_ISLAND_STYLE = "dynamic_island_style"
-    const val VOLUME_PANEL_STYLE = "volume_panel_style"
-    const val BACK_ARROW_STYLE = "back_arrow_style"
-    const val LOCK_STUDIO = "lock_studio"
-    const val FONTS = "fonts"
-    const val ICON_PACKS = "icon_packs"
-    const val SETTINGS_STYLE = "settings_style"
-    const val MONET = "monet"
-    const val LYRICS = "lyrics"
-    const val HEADS_UP = "heads_up"
-    const val NETWORK_SPEED = "network_speed"
-    const val BATTERY_ICON_STYLE = "battery_icon_style"
-    const val REVANCED = "revanced"
-    const val APP_SPOOF = "app_spoof"
-    const val AUTO_BRIGHTNESS_CURVE = "auto_brightness_curve"
-    const val HAPTICS_STUDIO = "haptics_studio"
-    const val RECENTS_STYLE = "recents_style"
-    const val APP_REFRESH_RATE = "app_refresh_rate"
-    const val PROFILE_BACKUP = "profile_backup"
-    const val NETWORK_FIREWALL = "network_firewall"
-    const val CLIPBOARD_GUARD = "clipboard_guard"
-    const val DISPLAY_COLOR = "display_color"
-    const val SMART_APP_DISPLAY = "smart_app_display"
-    const val NOTIFICATION_FILTER = "notification_filter"
-    const val BUTTON_ACTIONS = "button_actions"
-    const val CHARGING_ANIMATION = "charging_animation"
-    const val LOCK_INFO = "lock_info"
-    const val CHARGING_HISTORY = "charging_history"
+    const val SEARCH = "search"
+    // focus: a setting key to scroll to (from search); "subject/<id>" alone still matches
+    const val SUBJECT = "subject/{id}?focus={focus}"
+    internal fun subject(subject: Subject, focus: String? = null) =
+        "subject/${subject.id}" + if (focus == null) "" else "?focus=$focus"
+
+    // Battery and performance
+    const val PERF_PROFILES = "perf_profiles"
+    const val PERF_APPS = "perf_apps"
     const val IDLE_DRAIN = "idle_drain"
+    const val CHARGING_HISTORY = "charging_history"
+    const val ZERO_FREEZE = "zero_freeze"
     const val SLEEP_MODE = "sleep_mode"
+    const val BATTERY_ALERTS = "battery_alerts"
+    const val WAKELOCKS = "wakelocks"
+
+    // Sound and vibration
+    const val VOLUME_STEPS = "volume_steps"
+    const val HEADPHONES = "headphones"
+    const val MONO_BALANCE = "mono_balance"
+    const val HAPTICS_STUDIO = "haptics_studio"
+    const val CALLS = "calls"
+    const val BLOCKED_NUMBERS = "blocked_numbers"
+
+    // Display
+    const val AUTO_BRIGHTNESS_CURVE = "auto_brightness_curve"
+    const val EXTRA_DIM = "extra_dim"
+    const val ADAPTIVE_TONE = "adaptive_tone"
+    const val DISPLAY_COLOR = "display_color"
+    const val SMART_PIXELS = "smart_pixels"
+
+    // Network
     const val SMART_5G = "smart_5g"
     const val HOTSPOT_GUARD = "hotspot_guard"
-    const val AUTO_START = "auto_start"
-    const val ZERO_FREEZE = "zero_freeze"
-    const val APP_DPI = "app_dpi"
-    const val PERF_PROFILES = "perf_profiles"
-    const val SENSOR_BLOCKER = "sensor_blocker"
+    const val PRIVATE_DNS = "private_dns"
+    const val RADIO_OFF = "radio_off"
+
+    // Lock screen
+    const val LOCK_STUDIO = "lock_studio"
+    const val CHARGING_ANIMATION = "charging_animation"
+    const val ALWAYS_ON = "always_on"
+    const val LOCK_INFO = "lock_info"
+    const val WEATHER = "weather"
+
+    // Status bar and Dynamic Island
+    const val DYNAMIC_ISLAND_STYLE = "dynamic_island_style"
+    const val BATTERY_ICON_STYLE = "battery_icon_style"
+    const val NETWORK_SPEED = "network_speed"
+    const val LYRICS = "lyrics"
+    const val BATTERY_LINE = "battery_line"
+
+    // Theme and icons
+    const val SYSTEM_LOOK = "system_look"
+    const val MONET = "monet"
+    const val ICON_PACKS = "icon_packs"
+    const val FONTS = "fonts"
+    const val SETTINGS_STYLE = "settings_style"
+    const val BOOT_ANIMATION = "boot_animation"
+
+    // Notifications
+    const val NOTIFICATION_STYLE = "notification_style"
+    const val HEADS_UP = "heads_up"
+    const val NOTIFICATION_FILTER = "notification_filter"
     const val NOTIF_VAULT = "notif_vault"
-    const val CLIPBOARD_HISTORY = "clipboard_history"
-    const val PRIVACY_RADAR = "privacy_radar"
-    const val SECURITY_GUARD = "security_guard"
-    const val DISPLAY_AOD_STUDIO = "display_aod_studio"
-    const val SOUND_CALL_STUDIO = "sound_call_studio"
-    const val GESTURES_STUDIO = "gestures_studio"
-    const val DEVICE_CARE = "device_care"
+
+    // Quick Settings and volume
+    const val QS_STYLE = "qs_style"
+    const val QS_CUSTOMIZER = "qs_customizer"
+    const val QS_OPENING = "qs_opening"
+    const val QS_HEADER = "qs_header"
+    const val QS_SLIDERS = "qs_sliders"
+    const val VOLUME_PANEL_STYLE = "volume_panel_style"
+
+    // Animations
+    const val ANIM_SCREEN_OFF = "anim_screen_off"
+    const val ANIM_SCREEN_ON = "anim_screen_on"
+    const val LOCK_SOUNDS = "lock_sounds"
+    const val ANIM_APPS = "anim_apps"
+    const val RECENTS_STYLE = "recents_style"
+    const val ANIM_SCROLL = "anim_scroll"
+    const val ANIM_SPEED = "anim_speed"
+
+    // Gestures and buttons
+    const val BACK_ARROW_STYLE = "back_arrow_style"
+    const val EDGE_SWIPES = "edge_swipes"
+    const val BACK_TAP = "back_tap"
+    const val MOTION_GESTURES = "motion_gestures"
+    const val HARDWARE_BUTTONS = "hardware_buttons"
+    const val SCREENSHOTS = "screenshots"
+
+    // Apps
+    // filter: a group of rules to show first (display, network, privacy, battery, notifications)
+    const val APP_RULES = "app_rules?filter={filter}"
+    fun appRules(filter: String? = null) = if (filter == null) "app_rules" else "app_rules?filter=$filter"
+    const val APP_RULES_APP = "app_rules_app/{pkg}"
+    fun appRulesApp(packageName: String) = "app_rules_app/$packageName"
+    const val DUAL_APPS = "dual_apps"
+    const val APP_SPOOF = "app_spoof"
+    const val REVANCED = "revanced"
+
+    // Privacy and security
+    const val INTEGRITY = "integrity"
+    const val KEYBOX_EXCLUSIONS = "keybox_exclusions"
     const val AD_BLOCK = "ad_block"
     const val AD_BLOCK_FIX = "ad_block_fix"
     const val AD_BLOCK_APPS = "ad_block_apps"
     const val AD_BLOCK_RULES = "ad_block_rules"
     const val AD_BLOCK_LOG = "ad_block_log"
     const val AD_BLOCK_LISTS = "ad_block_lists"
-    // filter: a group of rules to show first (display, network, privacy, battery, notifications)
-    const val APP_RULES = "app_rules?filter={filter}"
-    fun appRules(filter: String? = null) = if (filter == null) "app_rules" else "app_rules?filter=$filter"
-    const val APP_RULES_APP = "app_rules_app/{pkg}"
-    fun appRulesApp(packageName: String) = "app_rules_app/$packageName"
+    const val PRIVACY_RADAR = "privacy_radar"
+    const val CLIPBOARD_HISTORY = "clipboard_history"
+    const val CLIPBOARD_GUARD = "clipboard_guard"
+
+    // Phone
+    const val STORAGE = "storage"
+    const val PROFILE_BACKUP = "profile_backup"
+    const val WEEKLY_RESTART = "weekly_restart"
+    const val ROOT = "root"
+    const val ABOUT = "about"
     const val CHANGELOG = "changelog"
     const val DEVICE_CHANGELOG = "changelog/device"
-    const val SEARCH = "search"
-    // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches
+
+    /** A page of feature_pages.json; "feature/<id>" alone still matches. */
     const val FEATURE = "feature/{id}?focus={focus}"
     fun feature(id: String) = "feature/$id"
+
+    /**
+     * Pages earlier versions of the Hub had, and where their settings are now. Settings, tiles and
+     * shortcuts made back then still ask for them.
+     */
+    private val MOVED = mapOf(
+        "cat_interface" to HOME,
+        "cat_privacy" to subject(Subject.PRIVACY),
+        "cat_system" to HOME,
+        "security_guard" to subject(Subject.PRIVACY),
+        "display_aod_studio" to subject(Subject.DISPLAY),
+        "sound_call_studio" to subject(Subject.SOUND),
+        "gestures_studio" to subject(Subject.GESTURES),
+        "button_actions" to subject(Subject.GESTURES),
+        "device_care" to subject(Subject.PHONE),
+        "animations" to subject(Subject.MOTION),
+        "qs_advanced" to subject(Subject.SHADE),
+        "app_refresh_rate" to appRules("display"),
+        "smart_app_display" to appRules("display"),
+        "app_dpi" to appRules("display"),
+        "network_firewall" to appRules("network"),
+        "sensor_blocker" to appRules("privacy"),
+        "auto_start" to appRules(AUTO_START_TAB),
+        feature("lockscreen") to subject(Subject.LOCK),
+        feature("notifications") to subject(Subject.NOTIFICATIONS),
+        feature("qs") to subject(Subject.SHADE),
+        feature("misc") to HOME,
+        feature("heads_up") to HEADS_UP,
+        feature("live_status") to DYNAMIC_ISLAND_STYLE,
+        feature("dynamic_island") to DYNAMIC_ISLAND_STYLE,
+        feature("network_speed") to NETWORK_SPEED,
+        feature("revanced") to REVANCED,
+        feature("icon_packs") to ICON_PACKS,
+        feature("weather") to WEATHER,
+        feature("charging_animation") to CHARGING_ANIMATION,
+        feature("lock_info") to LOCK_INFO,
+        feature("monet") to MONET,
+    )
+
+    /** Where [page] is now. */
+    fun now(page: String): String = MOVED[page] ?: page
 }
 
 private const val MEDIA_DIR = "/product/media"
@@ -165,23 +242,3 @@ val ANIM_PRESETS = listOf(
 )
 
 fun animPreset(key: String): AnimPreset = ANIM_PRESETS.firstOrNull { it.key == key } ?: ANIM_PRESETS.first()
-
-/** The icon of a feature page, by the name gen_hub_pages.py gives it. */
-fun featureIcon(name: String): androidx.compose.ui.graphics.vector.ImageVector = when (name) {
-    "GridView" -> Icons.Rounded.GridView
-    "ViewModule" -> Icons.Rounded.ViewModule
-    "ViewQuilt" -> Icons.Rounded.ViewQuilt
-    "Lock" -> Icons.Rounded.Lock
-    "Notifications" -> Icons.Rounded.Notifications
-    "NotificationsActive" -> Icons.Rounded.NotificationsActive
-    "AutoAwesome" -> Icons.Rounded.AutoAwesome
-    "GraphicEq" -> Icons.Rounded.GraphicEq
-    "Album" -> Icons.Rounded.Album
-    "SmartButton" -> Icons.Rounded.SmartButton
-    "Gradient" -> Icons.Rounded.Gradient
-    "RadioButtonChecked" -> Icons.Rounded.RadioButtonChecked
-    "Crop169" -> Icons.Rounded.Crop169
-    "Crop75" -> Icons.Rounded.Crop75
-    "Palette" -> Icons.Rounded.Palette
-    else -> Icons.Rounded.Tune
-}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: feature_strings.xml for values-ta (308 texts still in English).
+    ZeroOne Hub translation template: feature_strings.xml for values-ta (290 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge ta
     See TRANSLATING.md.
@@ -18,7 +18,6 @@
     <string name="f_compact_heads_up_notifications_enabled_summary">Display notifications in compact size</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Compact heads-up</string>
     <string name="f_dashboard_category_title">Dashboard</string>
-    <string name="f_data_usage_category_title">Data usage</string>
     <string name="f_dynamic_bar">Dynamic Bar</string>
     <string name="f_dynamic_bar_chip_style_title">Status bar chip style</string>
     <string name="f_dynamic_bar_compact_notifications">Compact notifications</string>
@@ -101,7 +100,6 @@
     <string name="f_dynamic_island_width_summary">Modify the horizontal length of the Dynamic Island chip</string>
     <string name="f_dynamic_island_width_title">Dynamic Island width</string>
     <string name="f_edge_light_animation_effect_title">Animation effect</string>
-    <string name="f_edge_light_category_title">Edge light</string>
     <string name="f_edge_light_color_mode_title">Color mode</string>
     <string name="f_edge_light_in_game_summary">Replace heads-up banners with an edge glow while playing games</string>
     <string name="f_edge_light_in_game_title">Edge lighting in games</string>
@@ -110,20 +108,15 @@
     <string name="f_edge_light_stroke_width_summary">Set thickness for edge light bars</string>
     <string name="f_edge_light_stroke_width_title">Stroke width</string>
     <string name="f_edge_light_style_title">Render style</string>
-    <string name="f_edge_light_summary">Light up the side edges of the screen on notification pulse</string>
     <string name="f_edge_light_title">Edge light</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Show ripple effect on unlock with fingerprint</string>
     <string name="f_enable_fingerprint_ripple_effect_title">Unlock animation</string>
-    <string name="f_flashlight_category_title">Flashlight</string>
     <string name="f_flashlight_on_call_ignore_dnd_summary">Blink during Do Not Disturb for the silent and always modes. A call that is actually ringing blinks either way.</string>
     <string name="f_flashlight_on_call_ignore_dnd_title">Ignore DND</string>
     <string name="f_flashlight_on_call_rate_title">Blink rate</string>
     <string name="f_flashlight_on_call_title">Blink flashlight for call</string>
-    <string name="f_footer_category_title">Footer items</string>
-    <string name="f_fp_error_vibrate_summary">Vibrate when fingerprint authentication fails</string>
-    <string name="f_fp_error_vibrate_title">Fingerprint error vibration</string>
-    <string name="f_fp_success_vibrate_summary">Vibrate when fingerprint authentication is successful</string>
-    <string name="f_fp_success_vibrate_title">Fingerprint authentication vibration</string>
+    <string name="f_fp_error_vibrate_title">Vibrate when it is not recognized</string>
+    <string name="f_fp_success_vibrate_title">Vibrate when it is recognized</string>
     <string name="f_gradient_colors_category_title">Custom colors</string>
     <string name="f_gradient_end_color_summary">Set to 0 or reset to use default. Applied when any gradient above is enabled.</string>
     <string name="f_gradient_end_color_title">Gradient end color</string>
@@ -134,25 +127,21 @@
     <string name="f_heads_up_blacklist_summary">Disable all heads up notifications from specific applications</string>
     <string name="f_heads_up_blacklist_title">Blacklist apps</string>
     <string name="f_heads_up_notifications_enable">Enable Heads up</string>
-    <string name="f_heads_up_notifications_summary">Customise heads up notifications settings</string>
-    <string name="f_heads_up_notifications_title">Heads up</string>
     <string name="f_heads_up_snooze_title">Snooze timer</string>
     <string name="f_heads_up_stoplist_summary">Disable all heads up notifications in specific applications</string>
     <string name="f_heads_up_stoplist_title">Stoplist apps</string>
-    <string name="f_hide_screen_capture_status_summary">Hide screen capture/record status from apps. Useful but may risk privacy. Restart apps to apply.</string>
-    <string name="f_hide_screen_capture_status_title">Hide screen capture status</string>
-    <string name="f_ignore_window_secure_summary">Remove screenshot and screenrecord limits for all apps. This can be convenient in some cases but may lead to privacy leaks.</string>
-    <string name="f_ignore_window_secure_title">Ignore window secure flags</string>
+    <string name="f_hide_screen_capture_status_summary">Apps are not told. Restart them to apply.</string>
+    <string name="f_hide_screen_capture_status_title">Hide screen capture from apps</string>
+    <string name="f_ignore_window_secure_summary">Any app you let record the screen then sees these apps too</string>
+    <string name="f_ignore_window_secure_title">Screenshots in protected apps</string>
     <string name="f_capture_all_audio_summary">Screen recording also captures audio from apps that block it, and from games that use low-latency audio. Game audio may cut out for a moment when recording starts. Any app you allow to record the screen gets this audio too.</string>
     <string name="f_capture_all_audio_title">Record audio from all apps</string>
     <string name="f_less_boring_heads_up_summary">Show heads up only for dialer or messaging app if they are not in foreground</string>
     <string name="f_less_boring_heads_up_title">Make heads up less annoying</string>
     <string name="f_live_status_title">Live status</string>
-    <string name="f_lockscreen_battery_info_summary">Show charger current, voltage, and battery temperature on the lockscreen while charging</string>
-    <string name="f_lockscreen_battery_info_title">Lockscreen charging info</string>
-    <string name="f_lockscreen_hide_status_bar_summary">When enabled, statusbar will be hidden on lockscreen</string>
+    <string name="f_lockscreen_battery_info_summary">Current, voltage and temperature</string>
+    <string name="f_lockscreen_battery_info_title">Charging info</string>
     <string name="f_lockscreen_hide_status_bar_title">Hide Statusbar</string>
-    <string name="f_lockscreen_title">Lockscreen</string>
     <string name="f_ls_media_art_blur_level_summary">Blur intensity when blur filter is applied</string>
     <string name="f_ls_media_art_blur_level_title">Media art blur level</string>
     <string name="f_ls_media_art_fade_level_summary">Set media cover art fade level</string>
@@ -190,7 +179,6 @@
     <string name="f_pulse_rounded_bars_title">Rounded bars</string>
     <string name="f_pulse_settings_summary">Show a music visualizer on the lock screen and Ambient Display</string>
     <string name="f_pulse_settings_title">Pulse Visualizer</string>
-    <string name="f_pulse_visualizer_category_title">Pulse visualizer</string>
     <string name="f_qqs_classic_layout_columns_landscape_summary">Collapsed Quick Settings in landscape</string>
     <string name="f_qqs_classic_layout_columns_landscape_title">QQS columns (landscape)</string>
     <string name="f_qqs_classic_layout_columns_summary">Collapsed Quick Settings row when using circular style</string>
@@ -204,7 +192,6 @@
     <string name="f_qqs_layout_rows_landscape_title">Rows (Landscape)</string>
     <string name="f_qqs_layout_rows_summary">rows</string>
     <string name="f_qqs_layout_rows_title">Rows</string>
-    <string name="f_qs_appearance_category_title">Appearance</string>
     <string name="f_qs_bouncy_motion_mechanics_summary">Allow bouncy spring physics when expanding Quick Settings</string>
     <string name="f_qs_bouncy_motion_mechanics_title">Bouncy motion mechanics</string>
     <string name="f_qs_brightness_gradient_enabled_summary">Enable gradient styling for the brightness slider</string>
@@ -266,7 +253,6 @@
     <string name="f_qs_tiles_classic_random_accent_summary">Make your QS Tiles colorful!</string>
     <string name="f_qs_tiles_classic_random_accent_title">QS Tile Disco</string>
     <string name="f_screen_off_animation_title">Screen off animation</string>
-    <string name="f_security_category_title">Security</string>
     <string name="f_status_bar_dynamic_island_summary">Bring live activities, controls, and updates to the camera cutout</string>
     <string name="f_status_bar_dynamic_island_title">Dynamic Island</string>
     <string name="f_theming_settings_dashboard_icons_title">Settings dashboard icons</string>
@@ -376,12 +362,10 @@
         <item>Transparent background / Plain foreground</item>
         <item>Transparent background / Accent foreground</item>
     </string-array>
-    <string name="f_battery_saver_category_title">Battery saver</string>
     <string name="f_low_power_rr_switch_title">Limit to 60 Hz in battery saver</string>
     <string name="f_low_power_rr_switch_summary">Turn off to keep the full refresh rate while battery saver is on. Uses more battery</string>
     <string name="f_lockscreen_show_emergency_button_title">Show emergency button</string>
     <string name="f_lockscreen_show_emergency_button_summary">Display the Emergency call button on the lock screen unlock prompt</string>
-    <string name="f_lockscreen_security_category_title">Lock screen security</string>
     <string name="f_secure_lockscreen_qs_disabled_title">Disable Quick Settings on lock screen</string>
     <string name="f_secure_lockscreen_qs_disabled_summary">Block pulling down Quick Settings and Control Center while the device is securely locked</string>
     <string name="f_lockscreen_enable_power_menu_title">Allow power menu on lock screen</string>
@@ -390,10 +374,8 @@
     <string name="f_lockscreen_scramble_pin_summary">Randomize PIN keypad digit positions every time you unlock</string>
     <string name="f_lockscreen_quick_unlock_title">Quick PIN unlock</string>
     <string name="f_lockscreen_quick_unlock_summary">Unlock automatically as soon as the correct PIN is entered without pressing Enter</string>
-    <string name="f_gestures_category_title">Gestures &amp; quick actions</string>
-    <string name="f_three_finger_gesture_title">Three-finger swipe screenshot</string>
-    <string name="f_three_finger_gesture_summary">Swipe down anywhere with three fingers to capture a screenshot</string>
-    <string name="f_navbar_pill_category_title">Gesture navigation bar</string>
+    <string name="f_three_finger_gesture_title">Three-finger screenshot</string>
+    <string name="f_three_finger_gesture_summary">Swipe down with three fingers</string>
     <string name="f_gesture_pill_hidden_title">Hide gesture pill</string>
     <string name="f_gesture_pill_hidden_summary">Hide the bottom gesture indicator bar while keeping swipe gestures active</string>
     <string name="f_gesture_pill_width_title">Gesture pill width</string>

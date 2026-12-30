@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Sampul seni media ambient</string>
     <string name="f_ambient_pulse_enabled_summary">Tampilkan visualisasi di Tampilan Ambient</string>
     <string name="f_ambient_pulse_enabled_title">Visual Audio Layar Ambien</string>
-    <string name="f_brightness_category_title">Slider kecerahan</string>
     <string name="f_buttons_title">Tombol</string>
     <string name="f_charging_animation_title">Animasi pengisian daya</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Tampilkan notifikasi dalam ukuran ringkas</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Peringatan yang ringkas</string>
     <string name="f_custom_color">Warna kustom</string>
-    <string name="f_data_usage_category_title">Penggunaan data</string>
     <string name="f_dynamic_bar">Bilah Dinamis</string>
     <string name="f_dynamic_bar_compact_notifications">Notifikasi ringkas</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Tampilkan pemberitahuan dalam bentuk ikon kecil terlebih dahulu, ketuk untuk memperluas</string>
@@ -58,7 +56,6 @@
     <string name="f_dynamic_island_flashlight_title">Senter</string>
     <string name="f_dynamic_island_ongoing_activities_title">Aktivitas yang berlangsung</string>
     <string name="f_edge_light_animation_effect_title">Efek animasi</string>
-    <string name="f_edge_light_category_title">Cahaya Tepi</string>
     <string name="f_edge_light_color_mode_title">Mode warna</string>
     <string name="f_edge_light_custom_color_title">Warna kustom</string>
     <string name="f_edge_light_pulse_count_summary">Berapa kali detakan untuk cahaya tepi</string>
@@ -66,18 +63,13 @@
     <string name="f_edge_light_stroke_width_summary">Atur ketebalan untuk bilah cahaya tepi</string>
     <string name="f_edge_light_stroke_width_title">Tebal garis</string>
     <string name="f_edge_light_style_title">Gaya render</string>
-    <string name="f_edge_light_summary">Menambahkan pencahayaan sisi samping dari layar di denyut pemberitahuan</string>
     <string name="f_edge_light_title">Cahaya Tepi</string>
     <string name="f_enable">Aktifkan</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Tampilkan efek riak saat membuka kunci dengan sidik jari</string>
-    <string name="f_fp_error_vibrate_summary">Bergetar saat autentikasi sidik jari gagal</string>
-    <string name="f_fp_error_vibrate_title">Getaran kesalahan sidik jari</string>
-    <string name="f_fp_success_vibrate_summary">Bergetar saat autentikasi sidik jari berhasil</string>
-    <string name="f_fp_success_vibrate_title">Getaran autentikasi sidik jari</string>
-    <string name="f_general_category_title">Umum</string>
+    <string name="f_fp_error_vibrate_title">Getar saat tidak dikenali</string>
+    <string name="f_fp_success_vibrate_title">Getar saat dikenali</string>
     <string name="f_gradient_end_color_title">Warna akhir gradien</string>
     <string name="f_gradient_start_color_title">Warna awal gradien</string>
-    <string name="f_heads_up_notifications_title">Notifikasi mengambang</string>
     <string name="f_heads_up_time_out_title">Waktu habis</string>
     <string name="f_ls_media_art_blur_level_summary">Intensitas blur saat filter blur diterapkan</string>
     <string name="f_ls_media_art_blur_level_title">Tingkat blur seni media</string>
@@ -86,7 +78,6 @@
     <string name="f_ls_media_art_filter_title">Filter seni sampul media</string>
     <string name="f_ls_media_art_summary">Tampilkan sampul media jika tersedia</string>
     <string name="f_ls_media_art_title">Sampul album media</string>
-    <string name="f_misc_title">Lain-lain</string>
     <string name="f_monet_engine_chroma_factor_summary">Nilai yang lebih tinggi menghasilkan warna yang lebih kuat</string>
     <string name="f_monet_engine_chroma_factor_title">Faktor kroma</string>
     <string name="f_monet_engine_color_override_title">Warna kustom</string>
@@ -102,7 +93,6 @@
     <string name="f_monet_engine_tint_background_title">Warna latar belakang</string>
     <string name="f_monet_engine_whole_palette_summary">Membuat efek pemilihan luminansi dan kroma menjadi warna sekunder juga</string>
     <string name="f_monet_engine_whole_palette_title">Palet whole</string>
-    <string name="f_notifications_title">Notifikasi</string>
     <string name="f_pulse_bar_count_summary">Atur seberapa banyak bar yang tampil pada visualisasi</string>
     <string name="f_pulse_bar_count_title">Jumlah bar</string>
     <string name="f_pulse_color">Warna visualisasi</string>
@@ -117,7 +107,6 @@
     <string name="f_qs_show_auto_brightness_summary">Tampilkan tombol kecerahan otomatis di dekat slider kecerahan</string>
     <string name="f_qs_show_auto_brightness_title">Ikon Kecerahan Otomatis</string>
     <string name="f_qs_tile_shape_title">Bentuk ubin Setelan Cepat</string>
-    <string name="f_qs_title">Setelan Cepat</string>
     <string name="f_screen_off_animation_title">Animasi layar mati</string>
     <string name="f_volume_slider_gradient_title">Gradien penggeser volume</string>
     <string name="f_capture_all_audio_summary">Rekam layar juga menangkap audio dari aplikasi yang memblokirnya dan dari game yang memakai audio latensi rendah. Audio game bisa terputus sebentar saat perekaman dimulai. Aplikasi lain yang kamu izinkan merekam layar juga mendapat audio ini.</string>
@@ -169,12 +158,10 @@
     <string name="f_edge_light_in_game_summary">Ganti banner heads-up dengan cahaya tepi saat bermain game</string>
     <string name="f_edge_light_in_game_title">Edge lighting saat main game</string>
     <string name="f_enable_fingerprint_ripple_effect_title">Animasi buka kunci</string>
-    <string name="f_flashlight_category_title">Senter</string>
     <string name="f_flashlight_on_call_ignore_dnd_summary">Tetap berkedip saat Jangan Ganggu untuk mode senyap dan selalu. Panggilan yang benar-benar berdering tetap berkedip.</string>
     <string name="f_flashlight_on_call_ignore_dnd_title">Abaikan Jangan Ganggu</string>
     <string name="f_flashlight_on_call_rate_title">Kecepatan kedip</string>
     <string name="f_flashlight_on_call_title">Kedipkan senter saat ada panggilan</string>
-    <string name="f_footer_category_title">Item footer</string>
     <string name="f_gradient_colors_category_title">Warna kustom</string>
     <string name="f_gradient_end_color_summary">Isi 0 atau reset untuk memakai bawaan. Berlaku jika salah satu gradien di atas aktif.</string>
     <string name="f_gradient_start_color_summary">Isi 0 atau reset untuk memakai bawaan. Berlaku jika salah satu gradien di atas aktif.</string>
@@ -183,22 +170,19 @@
     <string name="f_heads_up_blacklist_summary">Matikan semua notifikasi heads-up dari aplikasi tertentu</string>
     <string name="f_heads_up_blacklist_title">Aplikasi diblokir</string>
     <string name="f_heads_up_notifications_enable">Aktifkan heads-up</string>
-    <string name="f_heads_up_notifications_summary">Atur setelan notifikasi heads-up</string>
     <string name="f_heads_up_snooze_title">Timer tunda</string>
     <string name="f_heads_up_stoplist_summary">Matikan semua notifikasi heads-up saat aplikasi tertentu dibuka</string>
     <string name="f_heads_up_stoplist_title">Aplikasi penghenti</string>
-    <string name="f_hide_screen_capture_status_summary">Sembunyikan status tangkapan/rekam layar dari aplikasi. Berguna tapi bisa berisiko untuk privasi. Mulai ulang aplikasi untuk menerapkan.</string>
-    <string name="f_hide_screen_capture_status_title">Sembunyikan status tangkapan layar</string>
-    <string name="f_ignore_window_secure_summary">Hapus batasan screenshot dan rekam layar untuk semua aplikasi. Praktis dalam beberapa kasus, tapi bisa membocorkan privasi.</string>
-    <string name="f_ignore_window_secure_title">Abaikan flag jendela aman</string>
+    <string name="f_hide_screen_capture_status_summary">Aplikasi tidak diberi tahu. Buka ulang aplikasinya agar berlaku.</string>
+    <string name="f_hide_screen_capture_status_title">Sembunyikan tangkapan layar dari aplikasi</string>
+    <string name="f_ignore_window_secure_summary">Aplikasi yang kamu izinkan merekam layar jadi ikut melihat isinya</string>
+    <string name="f_ignore_window_secure_title">Tangkapan layar di aplikasi terlindungi</string>
     <string name="f_less_boring_heads_up_summary">Tampilkan heads-up hanya untuk aplikasi telepon atau pesan jika tidak sedang dibuka</string>
     <string name="f_less_boring_heads_up_title">Kurangi gangguan heads-up</string>
     <string name="f_live_status_title">Status live</string>
-    <string name="f_lockscreen_battery_info_summary">Tampilkan arus charger, tegangan, dan suhu baterai di layar kunci saat mengisi daya</string>
-    <string name="f_lockscreen_battery_info_title">Info pengisian di layar kunci</string>
-    <string name="f_lockscreen_hide_status_bar_summary">Jika aktif, bilah status disembunyikan di layar kunci</string>
+    <string name="f_lockscreen_battery_info_summary">Arus, tegangan, dan suhu</string>
+    <string name="f_lockscreen_battery_info_title">Info pengisian daya</string>
     <string name="f_lockscreen_hide_status_bar_title">Sembunyikan bilah status</string>
-    <string name="f_lockscreen_title">Layar kunci</string>
     <string name="f_monet_engine_wallpaper_color_summary">Pemilih warna wallpaper</string>
     <string name="f_monet_engine_wallpaper_color_title">Pilih warna aksen lain dari wallpaper kamu</string>
     <string name="f_monet_settings_title">Personalisasi Monet</string>
@@ -211,7 +195,6 @@
     <string name="f_pulse_height_multiplier_summary">Atur tinggi visualizer yang ditampilkan</string>
     <string name="f_pulse_height_multiplier_title">Tinggi pulse</string>
     <string name="f_pulse_settings_summary">Tampilkan visualizer musik di layar kunci dan Ambient Display</string>
-    <string name="f_pulse_visualizer_category_title">Visualizer pulse</string>
     <string name="f_qqs_classic_layout_columns_landscape_summary">Setelan Cepat yang diciutkan dalam mode lanskap</string>
     <string name="f_qqs_classic_layout_columns_landscape_title">Kolom QQS (lanskap)</string>
     <string name="f_qqs_classic_layout_columns_summary">Baris Setelan Cepat yang diciutkan saat memakai gaya lingkaran</string>
@@ -225,7 +208,6 @@
     <string name="f_qqs_layout_rows_landscape_title">Baris (lanskap)</string>
     <string name="f_qqs_layout_rows_summary">baris</string>
     <string name="f_qqs_layout_rows_title">Baris</string>
-    <string name="f_qs_appearance_category_title">Tampilan</string>
     <string name="f_qs_bouncy_motion_mechanics_summary">Pakai fisika pegas yang memantul saat membuka Setelan Cepat</string>
     <string name="f_qs_bouncy_motion_mechanics_title">Gerakan memantul</string>
     <string name="f_qs_brightness_gradient_enabled_summary">Aktifkan gaya gradien untuk slider kecerahan</string>
@@ -281,7 +263,6 @@
     <string name="f_qs_tile_label_hide_title">Sembunyikan label tile</string>
     <string name="f_qs_tiles_classic_random_accent_summary">Bikin tile QS kamu warna-warni</string>
     <string name="f_qs_tiles_classic_random_accent_title">QS Tile Disco</string>
-    <string name="f_security_category_title">Keamanan</string>
     <string name="f_status_bar_dynamic_island_summary">Tampilkan aktivitas live, kontrol, dan pembaruan di sekitar lubang kamera</string>
     <string name="f_status_bar_dynamic_island_title">Dynamic Island</string>
     <string name="f_theming_settings_dashboard_icons_title">Ikon dasbor Setelan</string>
@@ -390,12 +371,10 @@
         <item>Latar transparan / depan polos</item>
         <item>Latar transparan / depan aksen</item>
     </string-array>
-    <string name="f_battery_saver_category_title">Penghemat baterai</string>
     <string name="f_low_power_rr_switch_title">Batasi ke 60 Hz saat penghemat baterai</string>
     <string name="f_low_power_rr_switch_summary">Matikan untuk tetap memakai refresh rate penuh saat penghemat baterai aktif. Lebih boros baterai</string>
     <string name="f_lockscreen_show_emergency_button_title">Tampilkan tombol darurat</string>
     <string name="f_lockscreen_show_emergency_button_summary">Tampilkan tombol panggilan Darurat pada layar kunci pola/PIN</string>
-    <string name="f_lockscreen_security_category_title">Keamanan layar kunci</string>
     <string name="f_secure_lockscreen_qs_disabled_title">Nonaktifkan Setelan Cepat di layar kunci</string>
     <string name="f_secure_lockscreen_qs_disabled_summary">Cegah menarik Setelan Cepat dan Pusat Kontrol saat perangkat terkunci aman</string>
     <string name="f_lockscreen_enable_power_menu_title">Izinkan menu daya di layar kunci</string>
@@ -404,10 +383,8 @@
     <string name="f_lockscreen_scramble_pin_summary">Acak posisi angka keypad PIN setiap kali membuka kunci</string>
     <string name="f_lockscreen_quick_unlock_title">Buka cepat PIN</string>
     <string name="f_lockscreen_quick_unlock_summary">Langsung buka kunci otomatis begitu PIN benar dimasukkan tanpa tekan Enter</string>
-    <string name="f_gestures_category_title">Gestur &amp; aksi cepat</string>
-    <string name="f_three_finger_gesture_title">Screenshot gesek 3 jari</string>
-    <string name="f_three_finger_gesture_summary">Gesek ke bawah dengan tiga jari di mana saja untuk mengambil tangkapan layar</string>
-    <string name="f_navbar_pill_category_title">Bilah navigasi gestur</string>
+    <string name="f_three_finger_gesture_title">Tangkapan layar tiga jari</string>
+    <string name="f_three_finger_gesture_summary">Usap ke bawah dengan tiga jari</string>
     <string name="f_gesture_pill_hidden_title">Sembunyikan pil gestur</string>
     <string name="f_gesture_pill_hidden_summary">Sembunyikan indikator bar gestur bawah sementara gestur gesek tetap aktif</string>
     <string name="f_gesture_pill_width_title">Lebar pil gestur</string>

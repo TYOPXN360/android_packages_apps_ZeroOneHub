@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Обложка на Ambient Media</string>
     <string name="f_ambient_pulse_enabled_summary">Покажи визуализатор на Ambient Display</string>
     <string name="f_ambient_pulse_enabled_title">Визуализатор на Винаги включен екран</string>
-    <string name="f_brightness_category_title">Плъзгач за яркост</string>
     <string name="f_buttons_title">Бутони</string>
     <string name="f_charging_animation_title">Анимация при зареждане</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Покажи известия в смален размер</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Смален екран на предупреждение</string>
     <string name="f_custom_color">Потребителски цвят</string>
-    <string name="f_data_usage_category_title">Използване на данни</string>
     <string name="f_dynamic_bar_compact_notifications">Смалени известия</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Покажи известия като малък чип, натисни за разширяване</string>
     <string name="f_dynamic_bar_enable">Включи Dynamic Bar</string>
@@ -71,14 +69,10 @@
     <string name="f_edge_light_style_title">Стил на рендиране</string>
     <string name="f_enable">Включване</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Покажи ефект на вълни при отключване с пръстов отпечатък</string>
-    <string name="f_fp_error_vibrate_summary">Вибриране когато удостоверяването на пръстовия отпечатък е неуспешно</string>
     <string name="f_fp_error_vibrate_title">Вибриране при грешка на пръстов отпечатък</string>
-    <string name="f_fp_success_vibrate_summary">Вибрация при успешно удостоверяване с пръстов отпечатък</string>
     <string name="f_fp_success_vibrate_title">Вибрация при удостоверяване с пръстов отпечатък</string>
-    <string name="f_general_category_title">Основни</string>
     <string name="f_gradient_end_color_title">Краен цвят на градиента</string>
     <string name="f_gradient_start_color_title">Начален цвят на градиента</string>
-    <string name="f_heads_up_notifications_title">Изскачащи известия</string>
     <string name="f_heads_up_time_out_title">Изтекло време</string>
     <string name="f_ls_media_art_blur_level_summary">Ниво на замъгляване, когато филтър за замъгляване е в ефект</string>
     <string name="f_ls_media_art_blur_level_title">Ниво на замъгляване на медийно съдържание</string>
@@ -87,7 +81,6 @@
     <string name="f_ls_media_art_filter_title">Филтър обложки медия</string>
     <string name="f_ls_media_art_summary">Да се показват обложките на песните, когато са налице</string>
     <string name="f_ls_media_art_title">Обложки на песните</string>
-    <string name="f_misc_title">Разни</string>
     <string name="f_monet_engine_chroma_factor_title">Цветност фактор</string>
     <string name="f_monet_engine_color_override_title">Потребителски цвят</string>
     <string name="f_monet_engine_color_source_title">Източник за цвят</string>
@@ -96,7 +89,6 @@
     <string name="f_monet_engine_style_title">Стил на темата</string>
     <string name="f_monet_engine_whole_palette_summary">Изборът на яркост и наситеност също засяга вторичните цветове</string>
     <string name="f_monet_engine_whole_palette_title">Цялата палитра</string>
-    <string name="f_notifications_title">Известия</string>
     <string name="f_pulse_bar_count_summary">Задайте колко ленти да се показват във визуализатора</string>
     <string name="f_pulse_bar_count_title">Брой барове</string>
     <string name="f_pulse_bar_count_units">ленти</string>
@@ -112,7 +104,6 @@
     <string name="f_qs_show_auto_brightness_summary">Показване на превключвател за адаптивна яркост близо до плъзгача</string>
     <string name="f_qs_show_auto_brightness_title">Автоматична яркост</string>
     <string name="f_qs_tile_shape_title">Стил на QS плочки</string>
-    <string name="f_qs_title">Бързи настройки</string>
     <string name="f_screen_off_animation_title">Анимация за изключване на екрана</string>
     <string name="f_volume_slider_gradient_title">Градиент на плъзгача за обем</string>
 </resources>

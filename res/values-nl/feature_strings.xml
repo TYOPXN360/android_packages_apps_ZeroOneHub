@@ -3,13 +3,11 @@
 <resources>
     <string name="f_ambient_media_art_summary">Toon media cover art op Ambient display indien beschikbaar</string>
     <string name="f_ambient_pulse_enabled_summary">Toon visualizer op Ambient Display</string>
-    <string name="f_brightness_category_title">Helderheidsregelaar</string>
     <string name="f_buttons_title">Knoppen</string>
     <string name="f_charging_animation_title">Oplaad animatie</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Meldingen weergeven in compacte grootte</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Compacte heads-up</string>
     <string name="f_custom_color">Aangepaste kleur</string>
-    <string name="f_data_usage_category_title">Dataverbruik</string>
     <string name="f_dynamic_bar">Dynamische balk</string>
     <string name="f_dynamic_bar_compact_notifications">Compacte meldingen</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Toon meldingen als een kleine chip eerst, tik om uit te breiden</string>
@@ -55,7 +53,6 @@
     <string name="f_dynamic_island_flashlight_title">Zaklamp</string>
     <string name="f_dynamic_island_ongoing_activities_title">Lopende activiteiten</string>
     <string name="f_edge_light_animation_effect_title">Animatie effect</string>
-    <string name="f_edge_light_category_title">Randverlichting</string>
     <string name="f_edge_light_color_mode_title">Kleurmodus</string>
     <string name="f_edge_light_custom_color_title">Aangepaste kleur</string>
     <string name="f_edge_light_pulse_count_summary">Aantal pulsen voor randlicht</string>
@@ -63,18 +60,13 @@
     <string name="f_edge_light_stroke_width_summary">Dikte instellen voor rand licht balken</string>
     <string name="f_edge_light_stroke_width_title">Lijndikte</string>
     <string name="f_edge_light_style_title">Stijl renderen</string>
-    <string name="f_edge_light_summary">Licht de zijkant van het scherm op bij notificatie puls</string>
     <string name="f_edge_light_title">Randverlichting</string>
     <string name="f_enable">Inschakelen</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Toon rimpeleffect bij ontgrendelen met vingerafdruk</string>
-    <string name="f_fp_error_vibrate_summary">Trillen wanneer vingerafdruk verificatie mislukt</string>
     <string name="f_fp_error_vibrate_title">Vingerafdrukfout trillen</string>
-    <string name="f_fp_success_vibrate_summary">Trillen bij succesvolle vingerafdruk verificatie</string>
     <string name="f_fp_success_vibrate_title">Vingerafdruk authenticatie trillen</string>
-    <string name="f_general_category_title">Algemeen</string>
     <string name="f_gradient_end_color_title">Gradient eind kleur</string>
     <string name="f_gradient_start_color_title">Gradient start kleur</string>
-    <string name="f_heads_up_notifications_title">Heads-up</string>
     <string name="f_heads_up_time_out_title">Timeout</string>
     <string name="f_ls_media_art_blur_level_summary">Intensiteit vervagen wanneer vervaging filter wordt toegepast</string>
     <string name="f_ls_media_art_blur_level_title">Media art vervaging niveau</string>
@@ -83,7 +75,6 @@
     <string name="f_ls_media_art_filter_title">Kaft-afbeeldingenfilter</string>
     <string name="f_ls_media_art_summary">Weergeven media hoezen indien beschikbaar</string>
     <string name="f_ls_media_art_title">Media albumhoes</string>
-    <string name="f_misc_title">Overige</string>
     <string name="f_monet_engine_chroma_factor_summary">Hogere waarden produceren sterkere kleuren</string>
     <string name="f_monet_engine_color_override_title">Aangepaste kleur</string>
     <string name="f_monet_engine_color_source_title">Kleurbron</string>
@@ -98,7 +89,6 @@
     <string name="f_monet_engine_tint_background_title">Tint achtergrond</string>
     <string name="f_monet_engine_whole_palette_summary">Maak Luminance en Chroma selectie van invloed op de secundaire kleuren</string>
     <string name="f_monet_engine_whole_palette_title">Hele palet</string>
-    <string name="f_notifications_title">Meldingen</string>
     <string name="f_pulse_bar_count_summary">Stel in hoeveel balken worden weergegeven in de visualizer</string>
     <string name="f_pulse_bar_count_title">Aantal balken</string>
     <string name="f_pulse_bar_count_units">balken</string>
@@ -114,7 +104,6 @@
     <string name="f_qs_show_auto_brightness_summary">Schakelaar voor adaptieve helderheid naast de schuifregelaar</string>
     <string name="f_qs_show_auto_brightness_title">Automatische helderheidspictogram</string>
     <string name="f_qs_tile_shape_title">QS tegel stijl</string>
-    <string name="f_qs_title">Snelle Instellingen</string>
     <string name="f_screen_off_animation_title">Scherm-uit animatie</string>
     <string name="f_volume_slider_gradient_title">Volumeschuifregelaar gradient</string>
 </resources>

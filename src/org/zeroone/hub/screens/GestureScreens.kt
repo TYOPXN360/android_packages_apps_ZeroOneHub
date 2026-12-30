@@ -73,9 +73,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import lineageos.providers.LineageSettings
-import org.json.JSONObject
 import org.zeroone.hub.R
-import org.zeroone.hub.data.readSysString
+import org.zeroone.hub.data.readSysJson
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChoiceRow
@@ -113,96 +112,100 @@ private enum class Trigger(val title: Int) {
     THREE(R.string.gest2_three),
 }
 
-private fun config(context: Context, key: String): JSONObject =
-    runCatching { JSONObject(readSysString(context, key, "{}")) }.getOrElse { JSONObject() }
+private const val KEY_EDGE = "zeroone_edge_gestures_config"
+private const val KEY_BACK_TAP = "zeroone_back_tap_config"
+private const val KEY_MOTION = "zeroone_motion_gestures_config"
 
-/** Edge swipes, back tap, motion, the hardware buttons and screenshots. */
+internal fun edgeSwipesOn(context: Context): Boolean = readSysJson(context, KEY_EDGE).optBoolean("enabled", false)
+
+internal fun backTapOn(context: Context): Boolean = readSysJson(context, KEY_BACK_TAP).optBoolean("enabled", false)
+
+internal fun motionOn(context: Context): Boolean =
+    readSysJson(context, KEY_MOTION).let { it.optBoolean("flipDnd", false) || it.optBoolean("chopTorch", false) }
+
 @Composable
-fun GesturesAndScreenshotScreen(onOpenClipboardHistory: () -> Unit, onBack: () -> Unit) {
+fun EdgeSwipesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val cr = context.contentResolver
-    val scope = rememberCoroutineScope()
-
-    val edge = remember { config(context, "zeroone_edge_gestures_config") }
-    val tap = remember { config(context, "zeroone_back_tap_config") }
-    var edgeOn by remember { mutableStateOf(edge.optBoolean("enabled", false)) }
-    var tapOn by remember { mutableStateOf(tap.optBoolean("enabled", false)) }
-    var strength by remember { mutableIntStateOf(tap.optInt("sensitivity", 2)) }
+    val edge = remember { readSysJson(context, KEY_EDGE) }
+    var on by remember { mutableStateOf(edge.optBoolean("enabled", false)) }
     var chosen by remember {
         mutableStateOf(
             mapOf(
                 Trigger.IN to edge.optString("rightStraight", "back"),
                 Trigger.UP to edge.optString("rightUp", "notifications"),
                 Trigger.DOWN to edge.optString("rightDown", "screenshot"),
-                Trigger.TWO to tap.optString("doubleAction", "screenshot"),
-                Trigger.THREE to tap.optString("tripleAction", "torch"),
             ),
         )
     }
-    var edgePick by remember { mutableStateOf(Trigger.IN) }
-    var tapPick by remember { mutableStateOf(Trigger.TWO) }
-
-    fun saveEdge() {
-        edge.put("enabled", edgeOn)
+    var picked by remember { mutableStateOf(Trigger.IN) }
+    fun save() {
+        edge.put("enabled", on)
         for (side in listOf("left", "right")) {
             edge.put(side + "Straight", chosen[Trigger.IN])
             edge.put(side + "Up", chosen[Trigger.UP])
             edge.put(side + "Down", chosen[Trigger.DOWN])
         }
-        writeSysString(context, "zeroone_edge_gestures_config", edge.toString())
-    }
-    fun saveTap() {
-        tap.put("enabled", tapOn)
-            .put("doubleAction", chosen[Trigger.TWO])
-            .put("tripleAction", chosen[Trigger.THREE])
-            .put("sensitivity", strength)
-        writeSysString(context, "zeroone_back_tap_config", tap.toString())
+        writeSysString(context, KEY_EDGE, edge.toString())
     }
 
-    val motion = remember { config(context, "zeroone_motion_gestures_config") }
-    var flip by remember { mutableStateOf(motion.optBoolean("flipDnd", false)) }
-    var chop by remember { mutableStateOf(motion.optBoolean("chopTorch", false)) }
-    fun saveMotion() = writeSysString(
-        context, "zeroone_motion_gestures_config", motion.put("flipDnd", flip).put("chopTorch", chop).toString(),
-    )
-
-    var shotSound by remember {
-        mutableStateOf(SystemProperties.getBoolean("persist.sys.zeroone.screenshot_sound", true))
-    }
-    var askClean by remember { mutableStateOf(false) }
-    val cleaned = stringResource(R.string.gest_shot_cleaned)
-
-    HubPage(title = stringResource(R.string.gest2_title), onBack = onBack) {
-        item(key = "gest_edge") {
-            HubGroup(stringResource(R.string.gest2_edge)) {
+    HubPage(title = stringResource(R.string.gest2_edge), onBack = onBack) {
+        item(key = "edge_swipes") {
+            HubGroup(title = null) {
                 HubToggleRow(
-                    stringResource(R.string.gest2_edge), edgeOn, summary = stringResource(R.string.gest2_edge_sub),
-                ) { edgeOn = it; saveEdge() }
-                if (edgeOn) {
+                    stringResource(R.string.gest2_edge), on, summary = stringResource(R.string.gest2_edge_sub),
+                ) { on = it; save() }
+                if (on) {
                     TriggerPicker(
                         triggers = listOf(Trigger.UP, Trigger.IN, Trigger.DOWN),
-                        picked = edgePick,
+                        picked = picked,
                         chosen = chosen,
-                        onPick = { edgePick = it },
-                        onAction = { chosen = chosen + (edgePick to it); saveEdge() },
+                        onPick = { picked = it },
+                        onAction = { chosen = chosen + (picked to it); save() },
                     )
                 }
             }
         }
-        item(key = "gest_tap") {
-            HubGroup(stringResource(R.string.gest2_tap)) {
+    }
+}
+
+@Composable
+fun BackTapScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val tap = remember { readSysJson(context, KEY_BACK_TAP) }
+    var on by remember { mutableStateOf(tap.optBoolean("enabled", false)) }
+    var strength by remember { mutableIntStateOf(tap.optInt("sensitivity", 2)) }
+    var chosen by remember {
+        mutableStateOf(
+            mapOf(
+                Trigger.TWO to tap.optString("doubleAction", "screenshot"),
+                Trigger.THREE to tap.optString("tripleAction", "torch"),
+            ),
+        )
+    }
+    var picked by remember { mutableStateOf(Trigger.TWO) }
+    fun save() {
+        tap.put("enabled", on)
+            .put("doubleAction", chosen[Trigger.TWO])
+            .put("tripleAction", chosen[Trigger.THREE])
+            .put("sensitivity", strength)
+        writeSysString(context, KEY_BACK_TAP, tap.toString())
+    }
+
+    HubPage(title = stringResource(R.string.gest2_tap), onBack = onBack) {
+        item(key = "back_tap") {
+            HubGroup(title = null) {
                 HubToggleRow(
-                    stringResource(R.string.gest2_tap), tapOn, summary = stringResource(R.string.gest2_tap_sub),
-                ) { tapOn = it; saveTap() }
-                if (tapOn) {
+                    stringResource(R.string.gest2_tap), on, summary = stringResource(R.string.gest2_tap_sub),
+                ) { on = it; save() }
+                if (on) {
                     TriggerPicker(
                         triggers = listOf(Trigger.TWO, Trigger.THREE),
-                        picked = tapPick,
+                        picked = picked,
                         chosen = chosen,
-                        onPick = { tapPick = it },
+                        onPick = { picked = it },
                         onAction = {
-                            chosen = chosen + (tapPick to if (it == "notifications") "notif" else it)
-                            saveTap()
+                            chosen = chosen + (picked to if (it == "notifications") "notif" else it)
+                            save()
                         },
                     )
                     HubChoiceRow(
@@ -213,19 +216,46 @@ fun GesturesAndScreenshotScreen(onOpenClipboardHistory: () -> Unit, onBack: () -
                             3 to stringResource(R.string.gest2_light),
                         ),
                         selected = strength,
-                    ) { strength = it; saveTap() }
+                    ) { strength = it; save() }
                 }
             }
         }
-        item(key = "gest_motion") {
-            HubGroup(stringResource(R.string.gest2_motion)) {
-                HubToggleRow(stringResource(R.string.gest2_flip), flip) { flip = it; saveMotion() }
-                HubToggleRow(stringResource(R.string.gest2_chop), chop) { chop = it; saveMotion() }
+    }
+}
+
+/** What turning or shaking the phone does. */
+@Composable
+fun MotionGesturesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val motion = remember { readSysJson(context, KEY_MOTION) }
+    var flip by remember { mutableStateOf(motion.optBoolean("flipDnd", false)) }
+    var chop by remember { mutableStateOf(motion.optBoolean("chopTorch", false)) }
+    fun save() = writeSysString(context, KEY_MOTION, motion.put("flipDnd", flip).put("chopTorch", chop).toString())
+
+    HubPage(title = stringResource(R.string.menu_face_down), onBack = onBack) {
+        item(key = "motion_gestures") {
+            HubGroup(title = null) {
+                HubToggleRow(stringResource(R.string.gest2_flip), flip) { flip = it; save() }
+                HubToggleRow(stringResource(R.string.gest2_chop), chop) { chop = it; save() }
             }
         }
-        item(key = "gest_buttons") { ButtonsGroup() }
-        item(key = "gest_shots") {
-            HubGroup(stringResource(R.string.gest2_shots)) {
+    }
+}
+
+@Composable
+fun ScreenshotsScreen(onOpenClipboardHistory: () -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val cr = context.contentResolver
+    val scope = rememberCoroutineScope()
+    var shotSound by remember {
+        mutableStateOf(SystemProperties.getBoolean("persist.sys.zeroone.screenshot_sound", true))
+    }
+    var askClean by remember { mutableStateOf(false) }
+    val cleaned = stringResource(R.string.gest_shot_cleaned)
+
+    HubPage(title = stringResource(R.string.gest2_shots), onBack = onBack) {
+        item(key = "screenshots") {
+            HubGroup(title = null) {
                 HubToggleRow(stringResource(R.string.gest2_shot_sound), shotSound) {
                     shotSound = it
                     runCatching { SystemProperties.set("persist.sys.zeroone.screenshot_sound", it.toString()) }
@@ -452,8 +482,9 @@ private fun DrawScope.drawPhoneBack(ink: Color, accent: Color, taps: Int) {
     }
 }
 
+/** What the volume and power buttons do. */
 @Composable
-private fun ButtonsGroup() {
+fun HardwareButtonsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val cr = context.contentResolver
     fun lineage(key: String, def: Int) = runCatching { LineageSettings.System.getInt(cr, key, def) }.getOrDefault(def)
@@ -464,52 +495,52 @@ private fun ButtonsGroup() {
     var wake by remember { mutableStateOf(lineage(LineageSettings.System.VOLUME_WAKE_SCREEN, 0) != 0) }
     var torch by remember { mutableStateOf(lineage(LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, 0) != 0) }
     var torchOff by remember { mutableIntStateOf(lineage(LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, 0)) }
-    var dt2s by remember { mutableStateOf(lineage(LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, 1) != 0) }
     var cursor by remember {
         mutableIntStateOf(
             runCatching { Settings.System.getInt(cr, Settings.System.VOLUME_KEY_CURSOR_CONTROL, 0) }
                 .getOrDefault(0).coerceIn(0, 2),
         )
     }
-    HubGroup(stringResource(R.string.gest2_buttons)) {
-        HubToggleRow(stringResource(R.string.gest2_skip), skip, summary = stringResource(R.string.gest2_skip_sub)) {
-            skip = it
-            save(LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0)
-        }
-        HubToggleRow(stringResource(R.string.gest2_wake), wake) {
-            wake = it
-            save(LineageSettings.System.VOLUME_WAKE_SCREEN, if (it) 1 else 0)
-        }
-        HubChoiceRow(
-            title = stringResource(R.string.gest2_cursor),
-            options = listOf(
-                0 to stringResource(R.string.disp2_off),
-                1 to stringResource(R.string.gest2_cursor_a),
-                2 to stringResource(R.string.gest2_cursor_b),
-            ),
-            selected = cursor,
-        ) {
-            cursor = it
-            runCatching { Settings.System.putInt(cr, Settings.System.VOLUME_KEY_CURSOR_CONTROL, it) }
-        }
-        HubToggleRow(stringResource(R.string.gest2_torch), torch, summary = stringResource(R.string.gest2_skip_sub)) {
-            torch = it
-            save(LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, if (it) 1 else 0)
-        }
-        if (torch) {
-            HubChoiceRow(
-                title = stringResource(R.string.gest2_torch_off),
-                options = listOf(0 to stringResource(R.string.sec2_never)) +
-                    listOf(60, 120, 300, 600).map { it to stringResource(R.string.sec2_minutes, it / 60) },
-                selected = torchOff,
-            ) {
-                torchOff = it
-                save(LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, it)
+
+    HubPage(title = stringResource(R.string.menu_buttons), onBack = onBack) {
+        item(key = "hardware_buttons") {
+            HubGroup(title = null) {
+                HubToggleRow(stringResource(R.string.gest2_skip), skip, summary = stringResource(R.string.gest2_skip_sub)) {
+                    skip = it
+                    save(LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0)
+                }
+                HubToggleRow(stringResource(R.string.gest2_wake), wake) {
+                    wake = it
+                    save(LineageSettings.System.VOLUME_WAKE_SCREEN, if (it) 1 else 0)
+                }
+                HubChoiceRow(
+                    title = stringResource(R.string.gest2_cursor),
+                    options = listOf(
+                        0 to stringResource(R.string.disp2_off),
+                        1 to stringResource(R.string.gest2_cursor_a),
+                        2 to stringResource(R.string.gest2_cursor_b),
+                    ),
+                    selected = cursor,
+                ) {
+                    cursor = it
+                    runCatching { Settings.System.putInt(cr, Settings.System.VOLUME_KEY_CURSOR_CONTROL, it) }
+                }
+                HubToggleRow(stringResource(R.string.gest2_torch), torch, summary = stringResource(R.string.gest2_skip_sub)) {
+                    torch = it
+                    save(LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, if (it) 1 else 0)
+                }
+                if (torch) {
+                    HubChoiceRow(
+                        title = stringResource(R.string.gest2_torch_off),
+                        options = listOf(0 to stringResource(R.string.sec2_never)) +
+                            listOf(60, 120, 300, 600).map { it to stringResource(R.string.sec2_minutes, it / 60) },
+                        selected = torchOff,
+                    ) {
+                        torchOff = it
+                        save(LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, it)
+                    }
+                }
             }
-        }
-        HubToggleRow(stringResource(R.string.gest2_dt2s), dt2s) {
-            dt2s = it
-            save(LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, if (it) 1 else 0)
         }
     }
 }

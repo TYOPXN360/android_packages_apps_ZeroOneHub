@@ -148,6 +148,23 @@ private val ALERT_TIMEOUT_OPTIONS = listOf(
     8000 to "8s",
 )
 
+/** Whether there is an island, in the middle or beside the clock. */
+internal fun islandOn(cr: android.content.ContentResolver): Boolean = runCatching {
+    Settings.System.getInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1 ||
+        Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1
+}.getOrDefault(false)
+
+/** The event of an app's pop-up notification. */
+private const val EVENT_NOTIFICATION = "notification"
+
+internal fun islandPopUps(cr: android.content.ContentResolver): Boolean =
+    EVENT_NOTIFICATION !in readDisabledIslandEvents(cr)
+
+internal fun setIslandPopUps(cr: android.content.ContentResolver, on: Boolean): Boolean {
+    val off = readDisabledIslandEvents(cr)
+    return writeDisabledIslandEvents(cr, if (on) off - EVENT_NOTIFICATION else off + EVENT_NOTIFICATION)
+}
+
 private fun readDisabledIslandEvents(cr: android.content.ContentResolver): Set<String> {
     val raw = runCatching { Settings.Secure.getString(cr, KEY_DYNAMIC_BAR_EVENTS) }.getOrNull().orEmpty()
     if (raw.isBlank()) return emptySet()
@@ -157,10 +174,10 @@ private fun readDisabledIslandEvents(cr: android.content.ContentResolver): Set<S
     }.getOrDefault(emptySet())
 }
 
-private fun writeDisabledIslandEvents(cr: android.content.ContentResolver, disabled: Set<String>) {
+private fun writeDisabledIslandEvents(cr: android.content.ContentResolver, disabled: Set<String>): Boolean {
     val arr = JSONArray()
     disabled.sorted().forEach { arr.put(it) }
-    runCatching { Settings.Secure.putString(cr, KEY_DYNAMIC_BAR_EVENTS, arr.toString()) }
+    return runCatching { Settings.Secure.putString(cr, KEY_DYNAMIC_BAR_EVENTS, arr.toString()) }.getOrDefault(false)
 }
 
 private data class IslandThemeOption(
@@ -233,7 +250,7 @@ fun DynamicIslandStyleScreen(
                 .coerceIn(-100, 100),
         )
     }
-    var notifAlertsEnabled by remember { mutableStateOf("notification" !in readDisabledIslandEvents(cr)) }
+    var notifAlertsEnabled by remember { mutableStateOf(islandPopUps(cr)) }
     var compactNotifs by remember {
         mutableStateOf(
             runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_COMPACT_NOTIFS, 1) == 1 }
@@ -768,11 +785,7 @@ fun DynamicIslandStyleScreen(
                     enabled = anyActive,
                     onCheckedChange = { on ->
                         notifAlertsEnabled = on
-                        val disabled = readDisabledIslandEvents(cr)
-                        writeDisabledIslandEvents(
-                            cr,
-                            if (on) disabled - "notification" else disabled + "notification",
-                        )
+                        setIslandPopUps(cr, on)
                     },
                 )
                 SettingSwitch(

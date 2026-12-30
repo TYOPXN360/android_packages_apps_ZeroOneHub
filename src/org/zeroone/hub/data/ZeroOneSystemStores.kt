@@ -526,6 +526,14 @@ internal fun writeSysString(context: Context, key: String, value: String) {
     runCatching { Settings.System.putString(context.contentResolver, key, value) }
 }
 
+/** A setting that holds several values as one JSON object; empty when it was never set. */
+internal fun readSysJson(context: Context, key: String): JSONObject =
+    runCatching { JSONObject(readSysString(context, key, "{}")) }.getOrElse { JSONObject() }
+
+/** Changes what [change] puts and keeps the rest, for values that several pages share. */
+internal fun changeSysJson(context: Context, key: String, change: JSONObject.() -> Unit) =
+    writeSysString(context, key, readSysJson(context, key).apply(change).toString())
+
 internal fun readSysInt(context: Context, key: String, default: Int = 0): Int =
     runCatching { Settings.System.getInt(context.contentResolver, key, default) }.getOrDefault(default)
 

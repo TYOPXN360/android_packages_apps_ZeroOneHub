@@ -6,8 +6,8 @@
 package org.zeroone.hub.screens
 
 import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,25 +27,34 @@ import org.zeroone.hub.ui.HubValueRow
 
 internal const val KEY_CLIPBOARD_AUTO_CLEAR_SEC = "zeroone_clipboard_auto_clear_sec"
 
+private val CLEAR_AFTER = listOf(
+    0 to R.string.sec2_never,
+    30 to R.string.clip_timeout_30s,
+    60 to R.string.clip_timeout_60s,
+    180 to R.string.clip_timeout_3m,
+    300 to R.string.clip_timeout_5m,
+)
+
+/** When copied text is cleared, or null when it stays. */
+@Composable
+internal fun clipboardClearName(context: Context): String? = when (val sec = readSysInt(context, KEY_CLIPBOARD_AUTO_CLEAR_SEC, 0)) {
+    0 -> null
+    else -> CLEAR_AFTER.firstOrNull { it.first == sec }?.let { stringResource(it.second) } ?: stringResource(R.string.state_on)
+}
+
 /** When copied text is cleared. Which apps may read it is one of the app rules. */
 @Composable
-fun ClipboardGuardScreen(onOpenAppRules: () -> Unit, onOpenHistory: () -> Unit, onBack: () -> Unit) {
+fun ClipboardGuardScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     var clearSec by remember { mutableIntStateOf(readSysInt(context, KEY_CLIPBOARD_AUTO_CLEAR_SEC, 0)) }
     var cleared by remember { mutableStateOf(false) }
 
-    HubPage(title = stringResource(R.string.clip2_title), onBack = onBack) {
+    HubPage(title = stringResource(R.string.menu_clip_clear), onBack = onBack) {
         item(key = "clip_clear") {
             HubGroup(title = null) {
                 HubChoiceRow(
                     title = stringResource(R.string.clip2_after),
-                    options = listOf(
-                        0 to stringResource(R.string.sec2_never),
-                        30 to stringResource(R.string.clip_timeout_30s),
-                        60 to stringResource(R.string.clip_timeout_60s),
-                        180 to stringResource(R.string.clip_timeout_3m),
-                        300 to stringResource(R.string.clip_timeout_5m),
-                    ),
+                    options = CLEAR_AFTER.map { (sec, name) -> sec to stringResource(name) },
                     selected = clearSec,
                 ) {
                     clearSec = it
@@ -67,12 +76,6 @@ fun ClipboardGuardScreen(onOpenAppRules: () -> Unit, onOpenHistory: () -> Unit, 
                     summary = stringResource(R.string.clip2_apps_sub),
                     icon = Icons.Rounded.Rule,
                     onClick = onOpenAppRules,
-                )
-                HubValueRow(
-                    title = stringResource(R.string.clip_hist_title),
-                    summary = stringResource(R.string.clip2_history_sub),
-                    icon = Icons.Rounded.ContentPaste,
-                    onClick = onOpenHistory,
                 )
             }
         }

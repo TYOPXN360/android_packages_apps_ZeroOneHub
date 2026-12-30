@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.content.ContentResolver
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
@@ -15,7 +16,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,12 +25,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
@@ -53,14 +51,12 @@ import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
 import androidx.compose.material.icons.rounded.SettingsOverscan
 import androidx.compose.material.icons.rounded.ShutterSpeed
-import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.ViewDay
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Water
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.WbSunny
@@ -98,7 +94,6 @@ import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.ui.ChoiceGrid
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.Haptic
-import org.zeroone.hub.ui.HubChip
 import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSliderRow
@@ -108,16 +103,6 @@ import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ConnectedSegmentedGroup
-
-private enum class StudioTab(val labelRes: Int, val icon: ImageVector) {
-    SCREEN(R.string.anim_tab_screen, Icons.Rounded.PowerSettingsNew),
-    APPS(R.string.anim_tab_apps, Icons.Rounded.Apps),
-    SCROLLING(R.string.anim_tab_scrolling, Icons.Rounded.SwapVert),
-    SOUNDS(R.string.anim_tab_sounds, Icons.Rounded.VolumeUp),
-    SPEED(R.string.anim_tab_speed, Icons.Rounded.Speed),
-}
-
-private enum class ScreenAnimSubTab { OFF, ON }
 
 private enum class AnimStyleMode { OFF, SUBTLE, EXPRESSIVE }
 
@@ -250,54 +235,248 @@ private fun soundSummaryRes(key: String): Int = when (key) {
     else -> R.string.sound_preset_default_desc
 }
 
+/** The name of a style; the first one when a setting holds something unknown. */
+private fun nameOf(options: List<StyleOption>, id: Int): Int =
+    (options.firstOrNull { it.id == id } ?: options.first()).titleRes
+
 @Composable
-fun AnimationsScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val cr = context.contentResolver
+internal fun screenOffName(cr: ContentResolver): String =
+    stringResource(nameOf(SCREEN_OFF_OPTIONS, HubSettings.screenOffAnimation(cr)))
+
+@Composable
+internal fun screenOnName(cr: ContentResolver): String =
+    stringResource(nameOf(SCREEN_ON_OPTIONS, HubSettings.screenOnAnimation(cr)))
+
+@Composable
+internal fun appOpenName(cr: ContentResolver): String =
+    stringResource(nameOf(APP_OPEN_OPTIONS, HubSettings.appOpenAnimation(cr)))
+
+@Composable
+internal fun scrollAnimationName(cr: ContentResolver): String =
+    stringResource(nameOf(SCROLL_ANIM_OPTIONS, HubSettings.listViewAnimation(cr)))
+
+@Composable
+internal fun animationSpeedName(cr: ContentResolver): String = speedName(HubSettings.animationScale(cr))
+
+private fun speedName(scale: Float) = String.format("%.2g×", scale)
+
+/** How the screen turns off, or how it turns on. */
+@Composable
+fun ScreenPowerScreen(isOn: Boolean, onBack: () -> Unit) {
+    val cr = LocalContext.current.contentResolver
     val haptic = rememberHaptic()
-
-    var activeTab by remember { mutableStateOf(StudioTab.SCREEN) }
-    var screenSubTab by remember { mutableStateOf(ScreenAnimSubTab.OFF) }
-    var appPreviewMode by remember { mutableStateOf(AppPreviewMode.OPEN) }
-
-    // Screen-off & Screen-on states
-    var screenOffStyle by remember { mutableIntStateOf(HubSettings.screenOffAnimation(cr)) }
-    var screenOnStyle by remember { mutableIntStateOf(HubSettings.screenOnAnimation(cr)) }
+    var curStyle by remember {
+        mutableIntStateOf(if (isOn) HubSettings.screenOnAnimation(cr) else HubSettings.screenOffAnimation(cr))
+    }
     var screenReplay by remember { mutableIntStateOf(0) }
+    val curOptions = if (isOn) SCREEN_ON_OPTIONS else SCREEN_OFF_OPTIONS
+    val curNameRes = nameOf(curOptions, curStyle)
 
-    // App open / close / activity states
+    HubPage(title = stringResource(if (isOn) R.string.menu_screen_on else R.string.menu_screen_off), onBack = onBack) {
+        item(key = "screen_preview") {
+            ScreenPowerPreviewStage(
+                isScreenOn = isOn,
+                style = curStyle,
+                styleName = stringResource(curNameRes),
+                replayToken = screenReplay,
+                onReplay = {
+                    haptic(Haptic.CLICK)
+                    screenReplay++
+                },
+            )
+        }
+
+        item(key = "screen_picker") {
+            SettingsCard(title = null) {
+                ChoiceGrid(
+                    choices = curOptions.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
+                    selected = curStyle,
+                ) { picked ->
+                    val saved =
+                        if (isOn) HubSettings.setScreenOnAnimation(cr, picked)
+                        else HubSettings.setScreenOffAnimation(cr, picked)
+                    if (saved) {
+                        curStyle = picked
+                        screenReplay++
+                    }
+                }
+            }
+        }
+
+        item(key = "screen_hint") {
+            InfoBannerCard(stringResource(R.string.anim_screen_hint))
+        }
+    }
+}
+
+/** How apps open, close and change pages. */
+@Composable
+fun AppAnimationsScreen(onBack: () -> Unit) {
+    val cr = LocalContext.current.contentResolver
+    val haptic = rememberHaptic()
+    var appPreviewMode by remember { mutableStateOf(AppPreviewMode.OPEN) }
     var appOpenStyle by remember { mutableIntStateOf(HubSettings.appOpenAnimation(cr)) }
     var appCloseStyle by remember { mutableIntStateOf(HubSettings.appCloseAnimation(cr)) }
     var activityStyle by remember { mutableIntStateOf(HubSettings.activityAnimation(cr)) }
     var appReplay by remember { mutableIntStateOf(0) }
     var fullLauncherAnims by remember { mutableStateOf(HubSettings.fullLauncherAnimations(cr)) }
+    val speed = remember { HubSettings.animationScale(cr) }
+    val curStyle = when (appPreviewMode) {
+        AppPreviewMode.OPEN -> appOpenStyle
+        AppPreviewMode.CLOSE -> appCloseStyle
+        AppPreviewMode.ACTIVITY -> activityStyle
+    }
+    val curOptions = when (appPreviewMode) {
+        AppPreviewMode.OPEN -> APP_OPEN_OPTIONS
+        AppPreviewMode.CLOSE -> APP_CLOSE_OPTIONS
+        AppPreviewMode.ACTIVITY -> ACTIVITY_OPTIONS
+    }
+    val curNameRes = nameOf(curOptions, curStyle)
 
-    // RR8 Scrolling animation states
+    HubPage(title = stringResource(R.string.menu_app_animations), onBack = onBack) {
+        item(key = "app_preview") {
+            AppTransitionPreviewStage(
+                mode = appPreviewMode,
+                style = curStyle,
+                styleName = stringResource(curNameRes),
+                speed = speed,
+                replayToken = appReplay,
+                onReplay = {
+                    haptic(Haptic.CLICK)
+                    appReplay++
+                },
+            )
+        }
+
+        item(key = "app_subtab") {
+            ConnectedSegmentedGroup(
+                options = listOf(
+                    AppPreviewMode.OPEN to stringResource(R.string.anim_apps_open_tab),
+                    AppPreviewMode.CLOSE to stringResource(R.string.anim_apps_close_tab),
+                    AppPreviewMode.ACTIVITY to stringResource(R.string.anim_apps_activity_tab),
+                ),
+                selected = appPreviewMode,
+                onSelect = {
+                    haptic(Haptic.CLICK)
+                    appPreviewMode = it
+                    appReplay++
+                },
+            )
+        }
+
+        item(key = "app_picker") {
+            SettingsCard(
+                title = stringResource(
+                    when (appPreviewMode) {
+                        AppPreviewMode.OPEN -> R.string.anim_apps_open_title
+                        AppPreviewMode.CLOSE -> R.string.anim_apps_close_title
+                        AppPreviewMode.ACTIVITY -> R.string.anim_apps_activity_title
+                    },
+                ),
+            ) {
+                ChoiceGrid(
+                    choices = curOptions.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
+                    selected = curStyle,
+                ) { picked ->
+                    val ok = when (appPreviewMode) {
+                        AppPreviewMode.OPEN -> HubSettings.setAppOpenAnimation(cr, picked).also { if (it) appOpenStyle = picked }
+                        AppPreviewMode.CLOSE -> HubSettings.setAppCloseAnimation(cr, picked).also { if (it) appCloseStyle = picked }
+                        AppPreviewMode.ACTIVITY -> HubSettings.setActivityAnimation(cr, picked).also { if (it) activityStyle = picked }
+                    }
+                    if (ok) appReplay++
+                }
+            }
+        }
+
+        if (HubSettings.fullLauncherAnimationsSupported()) {
+            item(key = "app_full") {
+                SettingsCard(title = stringResource(R.string.anim_full_section)) {
+                    SettingSwitch(
+                        title = stringResource(R.string.anim_full_title),
+                        subtitle = stringResource(R.string.anim_full_summary),
+                        checked = fullLauncherAnims,
+                        onCheckedChange = { on ->
+                            haptic(Haptic.CLICK)
+                            if (HubSettings.setFullLauncherAnimations(cr, on)) fullLauncherAnims = on
+                        },
+                    )
+                }
+            }
+        }
+
+        item(key = "app_hint") {
+            InfoBannerCard(stringResource(R.string.anim_apps_hint))
+        }
+    }
+}
+
+/** How lists move while scrolling. */
+@Composable
+fun ScrollAnimationScreen(onBack: () -> Unit) {
+    val cr = LocalContext.current.contentResolver
+    val haptic = rememberHaptic()
     var scrollAnimMode by remember { mutableIntStateOf(HubSettings.listViewAnimation(cr)) }
     var scrollInterp by remember { mutableIntStateOf(HubSettings.listViewInterpolator(cr)) }
     var scrollReplay by remember { mutableIntStateOf(0) }
 
-    // Lock/Unlock sound states
+    HubPage(title = stringResource(R.string.anim_tab_scrolling), onBack = onBack) {
+        item(key = "scroll_preview") {
+            ScrollingPreviewStage(
+                animMode = scrollAnimMode,
+                interpolator = scrollInterp,
+                animName = stringResource(nameOf(SCROLL_ANIM_OPTIONS, scrollAnimMode)),
+                interpName = stringResource(nameOf(SCROLL_INTERP_OPTIONS, scrollInterp)),
+                replayToken = scrollReplay,
+                onReplay = {
+                    haptic(Haptic.CLICK)
+                    scrollReplay++
+                },
+            )
+        }
+
+        item(key = "scroll_style") {
+            SettingsCard(title = stringResource(R.string.scroll_anim_title)) {
+                ChoiceGrid(
+                    choices = SCROLL_ANIM_OPTIONS.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
+                    selected = scrollAnimMode,
+                ) { picked ->
+                    if (HubSettings.setListViewAnimation(cr, picked)) {
+                        scrollAnimMode = picked
+                        scrollReplay++
+                    }
+                }
+            }
+        }
+
+        item(key = "scroll_interp") {
+            SettingsCard(title = stringResource(R.string.scroll_interp_title)) {
+                ChoiceGrid(
+                    choices = SCROLL_INTERP_OPTIONS.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
+                    selected = scrollInterp,
+                ) { picked ->
+                    if (HubSettings.setListViewInterpolator(cr, picked)) {
+                        scrollInterp = picked
+                        scrollReplay++
+                    }
+                }
+            }
+        }
+
+        item(key = "scroll_hint") {
+            InfoBannerCard(stringResource(R.string.scroll_anim_hint))
+        }
+    }
+}
+
+/** The sounds of locking and unlocking. */
+@Composable
+fun LockSoundsScreen(onBack: () -> Unit) {
+    val cr = LocalContext.current.contentResolver
+    val haptic = rememberHaptic()
     var lockSoundsEnabled by remember { mutableStateOf(HubSettings.lockscreenSoundsEnabled(cr)) }
     var activeSoundKey by remember { mutableStateOf(HubSettings.activeSoundPresetKey(cr)) }
     var soundPulseToken by remember { mutableIntStateOf(0) }
     var lastPlayedUnlock by remember { mutableStateOf(false) }
-
-    // Physics & Speed states
-    var preset by remember { mutableStateOf(animPreset(HubSettings.animationPreset(cr)).key) }
-    var speed by remember { mutableFloatStateOf(HubSettings.animationScale(cr)) }
-    var windowScale by remember { mutableFloatStateOf(HubSettings.windowAnimationScale(cr)) }
-    var transitionScale by remember { mutableFloatStateOf(HubSettings.transitionAnimationScale(cr)) }
-    var animatorScale by remember { mutableFloatStateOf(HubSettings.animationScale(cr)) }
-    var mode by remember {
-        mutableStateOf(
-            when {
-                speed <= 0.01f -> AnimStyleMode.OFF
-                speed <= 0.6f -> AnimStyleMode.SUBTLE
-                else -> AnimStyleMode.EXPRESSIVE
-            },
-        )
-    }
 
     // Managed MediaPlayer for live lock/unlock sound preview
     val playerHolder = remember { arrayOfNulls<MediaPlayer>(1) }
@@ -335,459 +514,247 @@ fun AnimationsScreen(onBack: () -> Unit) {
         }.onFailure { Log.w("AnimationsScreen", "Failed to preview sound $path", it) }
     }
 
-    HubPage(
-        title = stringResource(R.string.anim_title),
-        subtitle = stringResource(R.string.hub_anim_studio_subtitle),
-        onBack = onBack,
-    ) {
-        // Category Studio Switcher
-        item(key = "studio_tabs") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                StudioTab.entries.forEach { tab ->
-                    val selected = activeTab == tab
-                    HubChip(
-                        label = stringResource(tab.labelRes),
-                        selected = selected,
-                        icon = tab.icon,
-                        onClick = { activeTab = tab },
-                    )
+    val activeSound = HubSettings.LOCK_SOUND_PRESETS.firstOrNull { it.key == activeSoundKey }
+        ?: HubSettings.LOCK_SOUND_PRESETS.first()
+
+    HubPage(title = stringResource(R.string.menu_lock_sounds), onBack = onBack) {
+        item(key = "sound_preview") {
+            SoundPreviewStage(
+                presetName = stringResource(soundTitleRes(activeSound.key)),
+                pulseToken = soundPulseToken,
+                lastWasUnlock = lastPlayedUnlock,
+                onPlayLock = { playPreviewAudio(activeSound.lockPath, isUnlock = false) },
+                onPlayUnlock = { playPreviewAudio(activeSound.unlockPath, isUnlock = true) },
+            )
+        }
+
+        item(key = "sound_master") {
+            SettingsCard(title = stringResource(R.string.sound_section_control)) {
+                SettingSwitch(
+                    title = stringResource(R.string.sound_enable_title),
+                    subtitle = stringResource(R.string.sound_enable_summary),
+                    checked = lockSoundsEnabled,
+                    onCheckedChange = { on ->
+                        haptic(Haptic.CLICK)
+                        if (HubSettings.setLockscreenSoundsEnabled(cr, on)) {
+                            lockSoundsEnabled = on
+                        }
+                    },
+                )
+            }
+        }
+
+        item(key = "sound_presets") {
+            val colors = MaterialTheme.colorScheme
+            HubGroup(title = stringResource(R.string.sound_section_presets)) {
+                HubSettings.LOCK_SOUND_PRESETS.forEachIndexed { idx, sound ->
+                    val selected = sound.key == activeSoundKey
+                    Surface(
+                        onClick = {
+                            if (HubSettings.applySoundPreset(cr, sound)) {
+                                activeSoundKey = sound.key
+                            }
+                            playPreviewAudio(sound.unlockPath, isUnlock = true)
+                        },
+                        shape = RoundedCornerShape(7.dp),
+                        color = if (selected) colors.primaryContainer else Color.Transparent,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 68.dp)
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = if (selected) colors.primary else colors.surfaceContainerHighest,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (selected) Icons.Rounded.Check else Icons.Rounded.MusicNote,
+                                        contentDescription = null,
+                                        tint = if (selected) colors.onPrimary else colors.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(soundTitleRes(sound.key)),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) colors.onPrimaryContainer else colors.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = stringResource(soundSummaryRes(sound.key)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (selected) {
+                                        colors.onPrimaryContainer.copy(alpha = 0.8f)
+                                    } else {
+                                        colors.onSurfaceVariant
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            IconButton(
+                                onClick = { playPreviewAudio(sound.lockPath, isUnlock = false) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = stringResource(R.string.sound_preview_lock),
+                                    tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
+                            IconButton(
+                                onClick = { playPreviewAudio(sound.unlockPath, isUnlock = true) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.LockOpen,
+                                    contentDescription = stringResource(R.string.sound_preview_unlock),
+                                    tint = if (selected) colors.onPrimaryContainer else colors.primary,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        when (activeTab) {
-            StudioTab.SCREEN -> {
-                val isOn = screenSubTab == ScreenAnimSubTab.ON
-                val curStyle = if (isOn) screenOnStyle else screenOffStyle
-                val curOptions = if (isOn) SCREEN_ON_OPTIONS else SCREEN_OFF_OPTIONS
-                val curNameRes = curOptions.firstOrNull { it.id == curStyle }?.titleRes ?: curOptions.first().titleRes
+        item(key = "sound_hint") {
+            InfoBannerCard(stringResource(R.string.sound_hint))
+        }
+    }
+}
 
-                item(key = "screen_preview") {
-                    ScreenPowerPreviewStage(
-                        isScreenOn = isOn,
-                        style = curStyle,
-                        styleName = stringResource(curNameRes),
-                        replayToken = screenReplay,
-                        onReplay = {
-                            haptic(Haptic.CLICK)
-                            screenReplay++
-                        },
-                    )
-                }
+/** How fast everything moves, and how bouncy. */
+@Composable
+fun AnimationSpeedScreen(onBack: () -> Unit) {
+    val cr = LocalContext.current.contentResolver
+    val haptic = rememberHaptic()
+    var preset by remember { mutableStateOf(animPreset(HubSettings.animationPreset(cr)).key) }
+    var speed by remember { mutableFloatStateOf(HubSettings.animationScale(cr)) }
+    var windowScale by remember { mutableFloatStateOf(HubSettings.windowAnimationScale(cr)) }
+    var transitionScale by remember { mutableFloatStateOf(HubSettings.transitionAnimationScale(cr)) }
+    var animatorScale by remember { mutableFloatStateOf(HubSettings.animationScale(cr)) }
+    var mode by remember {
+        mutableStateOf(
+            when {
+                speed <= 0.01f -> AnimStyleMode.OFF
+                speed <= 0.6f -> AnimStyleMode.SUBTLE
+                else -> AnimStyleMode.EXPRESSIVE
+            },
+        )
+    }
 
-                item(key = "screen_subtab") {
-                    ConnectedSegmentedGroup(
-                        options = listOf(
-                            ScreenAnimSubTab.OFF to stringResource(R.string.anim_screen_off_tab),
-                            ScreenAnimSubTab.ON to stringResource(R.string.anim_screen_on_tab),
-                        ),
-                        selected = screenSubTab,
-                        onSelect = {
-                            haptic(Haptic.CLICK)
-                            screenSubTab = it
-                            screenReplay++
-                        },
-                    )
-                }
+    HubPage(title = stringResource(R.string.menu_anim_speed), onBack = onBack) {
+        item(key = "anim_stage") {
+            LiveAnimationStage(mode = mode, speed = speed)
+        }
 
-                item(key = "screen_picker") {
-                    SettingsCard(
-                        title = stringResource(
-                            if (isOn) R.string.anim_screen_on_title else R.string.anim_screen_off_title,
-                        ),
-                    ) {
-                        ChoiceGrid(
-                            choices = curOptions.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
-                            selected = curStyle,
-                        ) { picked ->
-                            if (isOn) {
-                                if (HubSettings.setScreenOnAnimation(cr, picked)) {
-                                    screenOnStyle = picked
-                                    screenReplay++
-                                }
-                            } else {
-                                if (HubSettings.setScreenOffAnimation(cr, picked)) {
-                                    screenOffStyle = picked
-                                    screenReplay++
-                                }
-                            }
+        item(key = "anim_mode_group") {
+            ConnectedSegmentedGroup(
+                options = listOf(
+                    AnimStyleMode.OFF to stringResource(R.string.hub_anim_mode_off),
+                    AnimStyleMode.SUBTLE to stringResource(R.string.hub_anim_mode_subtle),
+                    AnimStyleMode.EXPRESSIVE to stringResource(R.string.hub_anim_mode_expressive),
+                ),
+                selected = mode,
+                onSelect = { next ->
+                    mode = next
+                    val targetScale = when (next) {
+                        AnimStyleMode.OFF -> 0f
+                        AnimStyleMode.SUBTLE -> 0.5f
+                        AnimStyleMode.EXPRESSIVE -> if (speed <= 0.6f) 1.0f else speed
+                    }
+                    if (HubSettings.setAnimationScale(cr, targetScale)) {
+                        speed = targetScale
+                        windowScale = targetScale
+                        transitionScale = targetScale
+                        animatorScale = targetScale
+                    }
+                    if (next == AnimStyleMode.SUBTLE && preset != HubSettings.PRESET_DEFAULT) {
+                        if (HubSettings.setAnimationPreset(cr, HubSettings.PRESET_DEFAULT)) {
+                            preset = HubSettings.PRESET_DEFAULT
                         }
                     }
-                }
+                },
+            )
+        }
 
-                item(key = "screen_hint") {
-                    InfoBannerCard(stringResource(R.string.anim_screen_hint))
+        item(key = "anim_speed") {
+            HubGroup(title = null) {
+                ScaleSliderRow(
+                    label = stringResource(R.string.hub_anim_speed),
+                    value = speed,
+                    onChange = { snapped ->
+                        haptic(Haptic.CLICK)
+                        speed = snapped
+                        windowScale = snapped
+                        transitionScale = snapped
+                        animatorScale = snapped
+                        mode = when {
+                            snapped <= 0.01f -> AnimStyleMode.OFF
+                            snapped <= 0.6f -> AnimStyleMode.SUBTLE
+                            else -> AnimStyleMode.EXPRESSIVE
+                        }
+                        HubSettings.setAnimationScale(cr, snapped)
+                    },
+                )
+                ScaleSliderRow(
+                    label = stringResource(R.string.anim_scale_window),
+                    value = windowScale,
+                    onChange = { snapped ->
+                        haptic(Haptic.CLICK)
+                        windowScale = snapped
+                        HubSettings.setWindowAnimationScale(cr, snapped)
+                    },
+                )
+                ScaleSliderRow(
+                    label = stringResource(R.string.anim_scale_transition),
+                    value = transitionScale,
+                    onChange = { snapped ->
+                        haptic(Haptic.CLICK)
+                        transitionScale = snapped
+                        HubSettings.setTransitionAnimationScale(cr, snapped)
+                    },
+                )
+                ScaleSliderRow(
+                    label = stringResource(R.string.anim_scale_animator),
+                    value = animatorScale,
+                    onChange = { snapped ->
+                        haptic(Haptic.CLICK)
+                        animatorScale = snapped
+                        speed = snapped
+                        HubSettings.setAnimatorDurationScale(cr, snapped)
+                    },
+                )
+            }
+        }
+
+        item(key = "anim_presets") {
+            SettingsCard(title = stringResource(R.string.anim_style)) {
+                ChoiceGrid(
+                    choices = ANIM_PRESETS.map { ChoiceItem(it.key, stringResource(it.title), icon = it.icon) },
+                    selected = preset,
+                ) { key ->
+                    if (HubSettings.setAnimationPreset(cr, key)) {
+                        preset = key
+                    }
                 }
             }
+        }
 
-            StudioTab.APPS -> {
-                val curStyle = when (appPreviewMode) {
-                    AppPreviewMode.OPEN -> appOpenStyle
-                    AppPreviewMode.CLOSE -> appCloseStyle
-                    AppPreviewMode.ACTIVITY -> activityStyle
-                }
-                val curOptions = when (appPreviewMode) {
-                    AppPreviewMode.OPEN -> APP_OPEN_OPTIONS
-                    AppPreviewMode.CLOSE -> APP_CLOSE_OPTIONS
-                    AppPreviewMode.ACTIVITY -> ACTIVITY_OPTIONS
-                }
-                val curNameRes = curOptions.firstOrNull { it.id == curStyle }?.titleRes ?: curOptions.first().titleRes
-
-                item(key = "app_preview") {
-                    AppTransitionPreviewStage(
-                        mode = appPreviewMode,
-                        style = curStyle,
-                        styleName = stringResource(curNameRes),
-                        speed = speed,
-                        replayToken = appReplay,
-                        onReplay = {
-                            haptic(Haptic.CLICK)
-                            appReplay++
-                        },
-                    )
-                }
-
-                item(key = "app_subtab") {
-                    ConnectedSegmentedGroup(
-                        options = listOf(
-                            AppPreviewMode.OPEN to stringResource(R.string.anim_apps_open_tab),
-                            AppPreviewMode.CLOSE to stringResource(R.string.anim_apps_close_tab),
-                            AppPreviewMode.ACTIVITY to stringResource(R.string.anim_apps_activity_tab),
-                        ),
-                        selected = appPreviewMode,
-                        onSelect = {
-                            haptic(Haptic.CLICK)
-                            appPreviewMode = it
-                            appReplay++
-                        },
-                    )
-                }
-
-                item(key = "app_picker") {
-                    SettingsCard(
-                        title = stringResource(
-                            when (appPreviewMode) {
-                                AppPreviewMode.OPEN -> R.string.anim_apps_open_title
-                                AppPreviewMode.CLOSE -> R.string.anim_apps_close_title
-                                AppPreviewMode.ACTIVITY -> R.string.anim_apps_activity_title
-                            },
-                        ),
-                    ) {
-                        ChoiceGrid(
-                            choices = curOptions.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
-                            selected = curStyle,
-                        ) { picked ->
-                            val ok = when (appPreviewMode) {
-                                AppPreviewMode.OPEN -> HubSettings.setAppOpenAnimation(cr, picked).also { if (it) appOpenStyle = picked }
-                                AppPreviewMode.CLOSE -> HubSettings.setAppCloseAnimation(cr, picked).also { if (it) appCloseStyle = picked }
-                                AppPreviewMode.ACTIVITY -> HubSettings.setActivityAnimation(cr, picked).also { if (it) activityStyle = picked }
-                            }
-                            if (ok) appReplay++
-                        }
-                    }
-                }
-
-                if (HubSettings.fullLauncherAnimationsSupported()) {
-                    item(key = "app_full") {
-                        SettingsCard(title = stringResource(R.string.anim_full_section)) {
-                            SettingSwitch(
-                                title = stringResource(R.string.anim_full_title),
-                                subtitle = stringResource(R.string.anim_full_summary),
-                                checked = fullLauncherAnims,
-                                onCheckedChange = { on ->
-                                    haptic(Haptic.CLICK)
-                                    if (HubSettings.setFullLauncherAnimations(cr, on)) fullLauncherAnims = on
-                                },
-                            )
-                        }
-                    }
-                }
-
-                item(key = "app_hint") {
-                    InfoBannerCard(stringResource(R.string.anim_apps_hint))
-                }
-            }
-
-            StudioTab.SCROLLING -> {
-                val animNameRes = SCROLL_ANIM_OPTIONS.firstOrNull { it.id == scrollAnimMode }?.titleRes
-                    ?: R.string.scroll_anim_off
-                val interpNameRes = SCROLL_INTERP_OPTIONS.firstOrNull { it.id == scrollInterp }?.titleRes
-                    ?: R.string.scroll_interp_default
-
-                item(key = "scroll_preview") {
-                    ScrollingPreviewStage(
-                        animMode = scrollAnimMode,
-                        interpolator = scrollInterp,
-                        animName = stringResource(animNameRes),
-                        interpName = stringResource(interpNameRes),
-                        replayToken = scrollReplay,
-                        onReplay = {
-                            haptic(Haptic.CLICK)
-                            scrollReplay++
-                        },
-                    )
-                }
-
-                item(key = "scroll_style") {
-                    SettingsCard(title = stringResource(R.string.scroll_anim_title)) {
-                        ChoiceGrid(
-                            choices = SCROLL_ANIM_OPTIONS.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
-                            selected = scrollAnimMode,
-                        ) { picked ->
-                            if (HubSettings.setListViewAnimation(cr, picked)) {
-                                scrollAnimMode = picked
-                                scrollReplay++
-                            }
-                        }
-                    }
-                }
-
-                item(key = "scroll_interp") {
-                    SettingsCard(title = stringResource(R.string.scroll_interp_title)) {
-                        ChoiceGrid(
-                            choices = SCROLL_INTERP_OPTIONS.map { ChoiceItem(it.id, stringResource(it.titleRes), icon = it.icon) },
-                            selected = scrollInterp,
-                        ) { picked ->
-                            if (HubSettings.setListViewInterpolator(cr, picked)) {
-                                scrollInterp = picked
-                                scrollReplay++
-                            }
-                        }
-                    }
-                }
-
-                item(key = "scroll_hint") {
-                    InfoBannerCard(stringResource(R.string.scroll_anim_hint))
-                }
-            }
-
-            StudioTab.SOUNDS -> {
-                val activeSound = HubSettings.LOCK_SOUND_PRESETS.firstOrNull { it.key == activeSoundKey }
-                    ?: HubSettings.LOCK_SOUND_PRESETS.first()
-
-                item(key = "sound_preview") {
-                    SoundPreviewStage(
-                        presetName = stringResource(soundTitleRes(activeSound.key)),
-                        pulseToken = soundPulseToken,
-                        lastWasUnlock = lastPlayedUnlock,
-                        onPlayLock = { playPreviewAudio(activeSound.lockPath, isUnlock = false) },
-                        onPlayUnlock = { playPreviewAudio(activeSound.unlockPath, isUnlock = true) },
-                    )
-                }
-
-                item(key = "sound_master") {
-                    SettingsCard(title = stringResource(R.string.sound_section_control)) {
-                        SettingSwitch(
-                            title = stringResource(R.string.sound_enable_title),
-                            subtitle = stringResource(R.string.sound_enable_summary),
-                            checked = lockSoundsEnabled,
-                            onCheckedChange = { on ->
-                                haptic(Haptic.CLICK)
-                                if (HubSettings.setLockscreenSoundsEnabled(cr, on)) {
-                                    lockSoundsEnabled = on
-                                }
-                            },
-                        )
-                    }
-                }
-
-                item(key = "sound_presets") {
-                    val colors = MaterialTheme.colorScheme
-                    HubGroup(title = stringResource(R.string.sound_section_presets)) {
-                        HubSettings.LOCK_SOUND_PRESETS.forEachIndexed { idx, sound ->
-                            val selected = sound.key == activeSoundKey
-                            Surface(
-                                onClick = {
-                                    if (HubSettings.applySoundPreset(cr, sound)) {
-                                        activeSoundKey = sound.key
-                                    }
-                                    playPreviewAudio(sound.unlockPath, isUnlock = true)
-                                },
-                                shape = RoundedCornerShape(7.dp),
-                                color = if (selected) colors.primaryContainer else Color.Transparent,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .defaultMinSize(minHeight = 68.dp)
-                                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                                        modifier = Modifier.size(40.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = if (selected) Icons.Rounded.Check else Icons.Rounded.MusicNote,
-                                                contentDescription = null,
-                                                tint = if (selected) colors.onPrimary else colors.primary,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = stringResource(soundTitleRes(sound.key)),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (selected) colors.onPrimaryContainer else colors.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            text = stringResource(soundSummaryRes(sound.key)),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (selected) {
-                                                colors.onPrimaryContainer.copy(alpha = 0.8f)
-                                            } else {
-                                                colors.onSurfaceVariant
-                                            },
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = { playPreviewAudio(sound.lockPath, isUnlock = false) },
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Lock,
-                                            contentDescription = stringResource(R.string.sound_preview_lock),
-                                            tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                                            modifier = Modifier.size(19.dp),
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = { playPreviewAudio(sound.unlockPath, isUnlock = true) },
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.LockOpen,
-                                            contentDescription = stringResource(R.string.sound_preview_unlock),
-                                            tint = if (selected) colors.onPrimaryContainer else colors.primary,
-                                            modifier = Modifier.size(19.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item(key = "sound_hint") {
-                    InfoBannerCard(stringResource(R.string.sound_hint))
-                }
-            }
-
-            StudioTab.SPEED -> {
-                item(key = "anim_stage") {
-                    LiveAnimationStage(mode = mode, speed = speed)
-                }
-
-                item(key = "anim_mode_group") {
-                    ConnectedSegmentedGroup(
-                        options = listOf(
-                            AnimStyleMode.OFF to stringResource(R.string.hub_anim_mode_off),
-                            AnimStyleMode.SUBTLE to stringResource(R.string.hub_anim_mode_subtle),
-                            AnimStyleMode.EXPRESSIVE to stringResource(R.string.hub_anim_mode_expressive),
-                        ),
-                        selected = mode,
-                        onSelect = { next ->
-                            mode = next
-                            val targetScale = when (next) {
-                                AnimStyleMode.OFF -> 0f
-                                AnimStyleMode.SUBTLE -> 0.5f
-                                AnimStyleMode.EXPRESSIVE -> if (speed <= 0.6f) 1.0f else speed
-                            }
-                            if (HubSettings.setAnimationScale(cr, targetScale)) {
-                                speed = targetScale
-                                windowScale = targetScale
-                                transitionScale = targetScale
-                                animatorScale = targetScale
-                            }
-                            if (next == AnimStyleMode.SUBTLE && preset != HubSettings.PRESET_DEFAULT) {
-                                if (HubSettings.setAnimationPreset(cr, HubSettings.PRESET_DEFAULT)) {
-                                    preset = HubSettings.PRESET_DEFAULT
-                                }
-                            }
-                        },
-                    )
-                }
-
-                item(key = "anim_speed") {
-                    HubGroup(title = null) {
-                        ScaleSliderRow(
-                            label = stringResource(R.string.hub_anim_speed),
-                            value = speed,
-                            onChange = { snapped ->
-                                haptic(Haptic.CLICK)
-                                speed = snapped
-                                windowScale = snapped
-                                transitionScale = snapped
-                                animatorScale = snapped
-                                mode = when {
-                                    snapped <= 0.01f -> AnimStyleMode.OFF
-                                    snapped <= 0.6f -> AnimStyleMode.SUBTLE
-                                    else -> AnimStyleMode.EXPRESSIVE
-                                }
-                                HubSettings.setAnimationScale(cr, snapped)
-                            },
-                        )
-                        ScaleSliderRow(
-                            label = stringResource(R.string.anim_scale_window),
-                            value = windowScale,
-                            onChange = { snapped ->
-                                haptic(Haptic.CLICK)
-                                windowScale = snapped
-                                HubSettings.setWindowAnimationScale(cr, snapped)
-                            },
-                        )
-                        ScaleSliderRow(
-                            label = stringResource(R.string.anim_scale_transition),
-                            value = transitionScale,
-                            onChange = { snapped ->
-                                haptic(Haptic.CLICK)
-                                transitionScale = snapped
-                                HubSettings.setTransitionAnimationScale(cr, snapped)
-                            },
-                        )
-                        ScaleSliderRow(
-                            label = stringResource(R.string.anim_scale_animator),
-                            value = animatorScale,
-                            onChange = { snapped ->
-                                haptic(Haptic.CLICK)
-                                animatorScale = snapped
-                                speed = snapped
-                                HubSettings.setAnimatorDurationScale(cr, snapped)
-                            },
-                        )
-                    }
-                }
-
-                item(key = "anim_presets") {
-                    SettingsCard(title = stringResource(R.string.anim_style)) {
-                        ChoiceGrid(
-                            choices = ANIM_PRESETS.map { ChoiceItem(it.key, stringResource(it.title), icon = it.icon) },
-                            selected = preset,
-                        ) { key ->
-                            if (HubSettings.setAnimationPreset(cr, key)) {
-                                preset = key
-                            }
-                        }
-                    }
-                }
-
-                item(key = "anim_hint") {
-                    InfoBannerCard(stringResource(R.string.anim_hint))
-                }
-            }
+        item(key = "anim_hint") {
+            InfoBannerCard(stringResource(R.string.anim_hint))
         }
     }
 }
@@ -795,7 +762,7 @@ fun AnimationsScreen(onBack: () -> Unit) {
 @Composable
 private fun ScaleSliderRow(label: String, value: Float, onChange: (Float) -> Unit) = HubSliderRow(
     title = label,
-    valueText = String.format("%.2g×", value),
+    valueText = speedName(value),
     value = value,
     range = 0f..2f,
     steps = 7,

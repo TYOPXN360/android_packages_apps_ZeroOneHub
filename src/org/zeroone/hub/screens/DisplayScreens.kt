@@ -5,12 +5,11 @@
 
 package org.zeroone.hub.screens
 
+import android.content.Context
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.zeroone.hub.R
 import org.zeroone.hub.data.readSysInt
@@ -59,25 +57,29 @@ private fun RingSlider(
 
 private fun window(raw: String) = raw.replace("-", " – ")
 
-/** Always-on display hours, extra dim, the battery line and Smart Pixels. */
-@Composable
-fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current
-    var aodMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_aod_schedule_mode", 0)) }
-    var aodWindow by remember { mutableStateOf(readSysString(context, "zeroone_aod_schedule_window", "07:00-23:00")) }
-    var dimWindow by remember { mutableStateOf(readSysString(context, "zeroone_extra_dim_schedule", "")) }
-    var barMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_mode", 0)) }
-    var barTenthsMm by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_tenths_mm", 5)) }
-    var ringThickness by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_thickness", 2)) }
-    var ringSize by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_size", 0)) }
-    var ringX by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_x", 0)) }
-    var ringY by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_y", 0)) }
-    var spMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_mode", 0)) }
-    var spPct by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_pct", 25)) }
+private const val KEY_AOD_WHEN = "zeroone_aod_schedule_mode"
+private const val KEY_AOD_HOURS = "zeroone_aod_schedule_window"
+private const val KEY_DIM = "zeroone_extra_dim_schedule"
+private const val KEY_BATTERY_LINE = "zeroone_battery_bar_mode"
+private const val KEY_SMART_PIXELS = "zeroone_smart_pixels_mode"
 
-    HubPage(title = stringResource(R.string.disp2_title), onBack = onBack) {
-        item(key = "daod_aod") {
-            HubGroup(stringResource(R.string.disp2_aod)) {
+/** What the always-on display is set to. */
+@Composable
+internal fun alwaysOnName(context: Context): String = when (readSysInt(context, KEY_AOD_WHEN, 0)) {
+    1 -> window(readSysString(context, KEY_AOD_HOURS, "07:00-23:00"))
+    2 -> stringResource(R.string.disp2_aod_charging)
+    else -> stringResource(R.string.disp2_aod_system)
+}
+
+@Composable
+fun AlwaysOnScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var aodMode by remember { mutableIntStateOf(readSysInt(context, KEY_AOD_WHEN, 0)) }
+    var aodWindow by remember { mutableStateOf(readSysString(context, KEY_AOD_HOURS, "07:00-23:00")) }
+
+    HubPage(title = stringResource(R.string.disp2_aod), onBack = onBack) {
+        item(key = "always_on") {
+            HubGroup(title = null) {
                 HubChoiceRow(
                     title = stringResource(R.string.disp2_aod_when),
                     options = listOf(
@@ -88,7 +90,7 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     selected = aodMode,
                 ) {
                     aodMode = it
-                    writeSysInt(context, "zeroone_aod_schedule_mode", it)
+                    writeSysInt(context, KEY_AOD_WHEN, it)
                 }
                 if (aodMode == 1) {
                     HubChoiceRow(
@@ -99,13 +101,27 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                         chips = true,
                     ) {
                         aodWindow = it
-                        writeSysString(context, "zeroone_aod_schedule_window", it)
+                        writeSysString(context, KEY_AOD_HOURS, it)
                     }
                 }
             }
         }
-        item(key = "daod_dim") {
-            HubGroup(stringResource(R.string.disp2_dim)) {
+    }
+}
+
+/** The hours of extra dim, or that it is off. */
+@Composable
+internal fun extraDimName(context: Context): String =
+    readSysString(context, KEY_DIM, "").let { if (it.isEmpty()) stringResource(R.string.state_off) else window(it) }
+
+@Composable
+fun ExtraDimScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var dimWindow by remember { mutableStateOf(readSysString(context, KEY_DIM, "")) }
+
+    HubPage(title = stringResource(R.string.disp2_dim), onBack = onBack) {
+        item(key = "extra_dim") {
+            HubGroup(title = null) {
                 HubChoiceRow(
                     title = stringResource(R.string.disp2_dim_when),
                     options = listOf("" to stringResource(R.string.disp2_off)) +
@@ -115,12 +131,37 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     chips = true,
                 ) {
                     dimWindow = it
-                    writeSysString(context, "zeroone_extra_dim_schedule", it)
+                    writeSysString(context, KEY_DIM, it)
                 }
             }
         }
-        item(key = "daod_bar") {
-            HubGroup(stringResource(R.string.disp2_bar)) {
+    }
+}
+
+/** Where the battery line is, or that it is off. */
+@Composable
+internal fun batteryLineName(context: Context): String = stringResource(
+    when (readSysInt(context, KEY_BATTERY_LINE, 0)) {
+        1 -> R.string.disp2_bar_top
+        2 -> R.string.disp2_bar_ring
+        else -> R.string.state_off
+    },
+)
+
+/** The battery level as a line at the edge of the screen or a ring around the camera. */
+@Composable
+fun BatteryLineScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var barMode by remember { mutableIntStateOf(readSysInt(context, KEY_BATTERY_LINE, 0)) }
+    var barTenthsMm by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_tenths_mm", 5)) }
+    var ringThickness by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_thickness", 2)) }
+    var ringSize by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_size", 0)) }
+    var ringX by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_x", 0)) }
+    var ringY by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_y", 0)) }
+
+    HubPage(title = stringResource(R.string.menu_battery_line), onBack = onBack) {
+        item(key = "battery_line") {
+            HubGroup(title = null) {
                 HubChoiceRow(
                     title = stringResource(R.string.disp2_bar_where),
                     options = listOf(
@@ -131,7 +172,7 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     selected = barMode,
                 ) {
                     barMode = it
-                    writeSysInt(context, "zeroone_battery_bar_mode", it)
+                    writeSysInt(context, KEY_BATTERY_LINE, it)
                 }
                 when (barMode) {
                     // A real length: people ask for a bar they can see, not for a number of dp
@@ -191,8 +232,28 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                 }
             }
         }
-        item(key = "daod_pixels") {
-            HubGroup(stringResource(R.string.disp2_sp)) {
+    }
+}
+
+/** When Smart Pixels turns pixels off, or that it does not. */
+@Composable
+internal fun smartPixelsName(context: Context): String = stringResource(
+    when (readSysInt(context, KEY_SMART_PIXELS, 0)) {
+        1 -> R.string.state_on
+        2 -> R.string.disp2_sp_saver
+        else -> R.string.state_off
+    },
+)
+
+@Composable
+fun SmartPixelsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var spMode by remember { mutableIntStateOf(readSysInt(context, KEY_SMART_PIXELS, 0)) }
+    var spPct by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_pct", 25)) }
+
+    HubPage(title = stringResource(R.string.disp2_sp), onBack = onBack) {
+        item(key = "smart_pixels") {
+            HubGroup(title = null) {
                 HubChoiceRow(
                     title = stringResource(R.string.disp2_sp_when),
                     summary = stringResource(R.string.disp2_sp_sub),
@@ -204,7 +265,7 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     selected = spMode,
                 ) {
                     spMode = it
-                    writeSysInt(context, "zeroone_smart_pixels_mode", it)
+                    writeSysInt(context, KEY_SMART_PIXELS, it)
                 }
                 if (spMode != 0) {
                     HubChoiceRow(
@@ -216,16 +277,6 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                         writeSysInt(context, "zeroone_smart_pixels_pct", it)
                     }
                 }
-            }
-        }
-        item(key = "daod_apps") {
-            HubGroup(stringResource(R.string.disp2_apps)) {
-                HubValueRow(
-                    title = stringResource(R.string.sec2_rules),
-                    summary = stringResource(R.string.disp2_rules_sub),
-                    icon = Icons.Rounded.Rule,
-                    onClick = onOpenAppRules,
-                )
             }
         }
     }

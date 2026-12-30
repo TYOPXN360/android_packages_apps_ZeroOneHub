@@ -9,14 +9,12 @@
     <string name="f_ambient_pulse_enabled_title">主動式螢幕上的 Pulse</string>
     <string name="f_bouncer_user_switcher_summary">在解鎖介面上顯示使用者切換器（適用於大螢幕裝置）</string>
     <string name="f_bouncer_user_switcher_title">鎖定螢幕使用者切換器</string>
-    <string name="f_brightness_category_title">亮度滑桿</string>
     <string name="f_buttons_title">按鍵</string>
     <string name="f_charging_animation_title">充電動畫</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">以精簡尺寸顯示通知</string>
     <string name="f_compact_heads_up_notifications_enabled_title">精簡懸浮通知</string>
     <string name="f_custom_color">自訂顏色</string>
     <string name="f_dashboard_category_title">儀錶板</string>
-    <string name="f_data_usage_category_title">資料用量</string>
     <string name="f_dynamic_bar">動態列</string>
     <string name="f_dynamic_bar_chip_style_title">狀態列卡片樣式</string>
     <string name="f_dynamic_bar_compact_notifications">精簡通知</string>
@@ -101,7 +99,6 @@
     <string name="f_dynamic_island_width_summary">調整動態島卡片的水平長度</string>
     <string name="f_dynamic_island_width_title">動態島寬度</string>
     <string name="f_edge_light_animation_effect_title">動畫效果</string>
-    <string name="f_edge_light_category_title">邊緣光效</string>
     <string name="f_edge_light_color_mode_title">顏色模式</string>
     <string name="f_edge_light_custom_color_title">自訂顏色</string>
     <string name="f_edge_light_pulse_count_summary">設定邊緣光效的閃爍次數</string>
@@ -109,17 +106,12 @@
     <string name="f_edge_light_stroke_width_summary">設定邊緣光條的粗細</string>
     <string name="f_edge_light_stroke_width_title">光效寬度</string>
     <string name="f_edge_light_style_title">繪製風格</string>
-    <string name="f_edge_light_summary">收到通知時點亮螢幕邊緣</string>
     <string name="f_edge_light_title">邊緣光效</string>
     <string name="f_enable">啟用</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">指紋解鎖時顯示漣漪效果</string>
     <string name="f_enable_fingerprint_ripple_effect_title">解鎖動畫</string>
-    <string name="f_footer_category_title">頁尾項目</string>
-    <string name="f_fp_error_vibrate_summary">指紋辨識失敗時震動</string>
     <string name="f_fp_error_vibrate_title">指紋辨識失敗震動</string>
-    <string name="f_fp_success_vibrate_summary">指紋辨識成功時震動</string>
     <string name="f_fp_success_vibrate_title">指紋辨識成功震動</string>
-    <string name="f_general_category_title">一般</string>
     <string name="f_gradient_colors_category_title">自訂顏色</string>
     <string name="f_gradient_end_color_summary">設定為 0 或重設以使用預設值。在啟用上方任意漸層選項時生效。</string>
     <string name="f_gradient_end_color_title">漸層終止色</string>
@@ -130,8 +122,6 @@
     <string name="f_heads_up_blacklist_summary">停用特定應用程式發送的懸浮通知</string>
     <string name="f_heads_up_blacklist_title">黑名單應用程式</string>
     <string name="f_heads_up_notifications_enable">啟用懸浮通知</string>
-    <string name="f_heads_up_notifications_summary">自訂懸浮通知設定</string>
-    <string name="f_heads_up_notifications_title">懸浮通知</string>
     <string name="f_heads_up_snooze_title">暫停計時器</string>
     <string name="f_heads_up_stoplist_summary">在特定應用程式中停用所有懸浮通知</string>
     <string name="f_heads_up_stoplist_title">停用列表應用程式</string>
@@ -145,9 +135,7 @@
     <string name="f_live_status_title">即時狀態</string>
     <string name="f_lockscreen_battery_info_summary">充電時在鎖定螢幕上顯示充電器電流、電壓和電池溫度</string>
     <string name="f_lockscreen_battery_info_title">鎖定螢幕充電資訊</string>
-    <string name="f_lockscreen_hide_status_bar_summary">啟用後，狀態列將在鎖定畫面隱藏</string>
     <string name="f_lockscreen_hide_status_bar_title">隱藏狀態列</string>
-    <string name="f_lockscreen_title">鎖定畫面</string>
     <string name="f_ls_media_art_blur_level_summary">應用模糊濾鏡時的模糊強度</string>
     <string name="f_ls_media_art_blur_level_title">媒體藝術模糊程度</string>
     <string name="f_ls_media_art_fade_level_summary">設定媒體封面藝術的淡化程度</string>
@@ -155,7 +143,6 @@
     <string name="f_ls_media_art_filter_title">媒體封面藝術濾鏡</string>
     <string name="f_ls_media_art_summary">可用時顯示媒體封面藝術</string>
     <string name="f_ls_media_art_title">媒體封面藝術</string>
-    <string name="f_misc_title">其他</string>
     <string name="f_monet_engine_chroma_factor_summary">數值越高顏色越鮮豔</string>
     <string name="f_monet_engine_chroma_factor_title">彩度因子</string>
     <string name="f_monet_engine_color_override_title">自訂顏色</string>
@@ -174,7 +161,6 @@
     <string name="f_monet_engine_whole_palette_summary">讓亮度與彩度選擇同時影響次要顏色</string>
     <string name="f_monet_engine_whole_palette_title">完整調色盤</string>
     <string name="f_monet_settings_title">Monet 個人化</string>
-    <string name="f_notifications_title">通知</string>
     <string name="f_pulse_bar_count_summary">設定音樂視覺化效果顯示的長條數量</string>
     <string name="f_pulse_bar_count_title">條形數量</string>
     <string name="f_pulse_bar_count_units">條</string>
@@ -187,7 +173,6 @@
     <string name="f_pulse_rounded_bars_title">圓角條形</string>
     <string name="f_pulse_settings_summary">在鎖定畫面與主動式螢幕上顯示音樂視覺化效果</string>
     <string name="f_pulse_settings_title">Pulse 音樂視覺化</string>
-    <string name="f_pulse_visualizer_category_title">Pulse 音樂視覺化</string>
     <string name="f_qqs_classic_layout_columns_landscape_summary">橫向模式下的精簡快速設定</string>
     <string name="f_qqs_classic_layout_columns_landscape_title">精簡快速設定欄數（橫向）</string>
     <string name="f_qqs_classic_layout_columns_summary">使用圓形樣式時，收合的快速設定列</string>
@@ -201,7 +186,6 @@
     <string name="f_qqs_layout_rows_landscape_title">列數 (橫向)</string>
     <string name="f_qqs_layout_rows_summary">列數</string>
     <string name="f_qqs_layout_rows_title">列數</string>
-    <string name="f_qs_appearance_category_title">外觀</string>
     <string name="f_qs_bouncy_motion_mechanics_summary">展開快速設定時允許彈簧回彈效果</string>
     <string name="f_qs_bouncy_motion_mechanics_title">彈性動態效果</string>
     <string name="f_qs_brightness_gradient_enabled_summary">為亮度調節滑桿啟用漸層樣式</string>
@@ -263,9 +247,7 @@
     <string name="f_qs_tile_shape_title">快速設定圖示形狀</string>
     <string name="f_qs_tiles_classic_random_accent_summary">讓您的快速設定圖塊變得五彩繽紛！</string>
     <string name="f_qs_tiles_classic_random_accent_title">快速設定圖塊迪斯可</string>
-    <string name="f_qs_title">快速設定</string>
     <string name="f_screen_off_animation_title">螢幕關閉動畫</string>
-    <string name="f_security_category_title">安全性</string>
     <string name="f_status_bar_dynamic_island_summary">在相機開孔周圍顯示即時活動、控制項與更新資訊</string>
     <string name="f_status_bar_dynamic_island_title">動態島</string>
     <string name="f_theming_settings_dashboard_icons_title">設定儀錶板圖示</string>

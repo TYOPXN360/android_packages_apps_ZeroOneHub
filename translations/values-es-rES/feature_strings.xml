@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: feature_strings.xml for values-es-rES (45 texts still in English).
+    ZeroOne Hub translation template: feature_strings.xml for values-es-rES (41 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge es-rES
     See TRANSLATING.md.
@@ -113,12 +113,10 @@
         <item>Transparent background / Plain foreground</item>
         <item>Transparent background / Accent foreground</item>
     </string-array>
-    <string name="f_battery_saver_category_title">Battery saver</string>
     <string name="f_low_power_rr_switch_title">Limit to 60 Hz in battery saver</string>
     <string name="f_low_power_rr_switch_summary">Turn off to keep the full refresh rate while battery saver is on. Uses more battery</string>
     <string name="f_lockscreen_show_emergency_button_title">Show emergency button</string>
     <string name="f_lockscreen_show_emergency_button_summary">Display the Emergency call button on the lock screen unlock prompt</string>
-    <string name="f_lockscreen_security_category_title">Lock screen security</string>
     <string name="f_secure_lockscreen_qs_disabled_title">Disable Quick Settings on lock screen</string>
     <string name="f_secure_lockscreen_qs_disabled_summary">Block pulling down Quick Settings and Control Center while the device is securely locked</string>
     <string name="f_lockscreen_enable_power_menu_title">Allow power menu on lock screen</string>
@@ -127,10 +125,8 @@
     <string name="f_lockscreen_scramble_pin_summary">Randomize PIN keypad digit positions every time you unlock</string>
     <string name="f_lockscreen_quick_unlock_title">Quick PIN unlock</string>
     <string name="f_lockscreen_quick_unlock_summary">Unlock automatically as soon as the correct PIN is entered without pressing Enter</string>
-    <string name="f_gestures_category_title">Gestures &amp; quick actions</string>
-    <string name="f_three_finger_gesture_title">Three-finger swipe screenshot</string>
-    <string name="f_three_finger_gesture_summary">Swipe down anywhere with three fingers to capture a screenshot</string>
-    <string name="f_navbar_pill_category_title">Gesture navigation bar</string>
+    <string name="f_three_finger_gesture_title">Three-finger screenshot</string>
+    <string name="f_three_finger_gesture_summary">Swipe down with three fingers</string>
     <string name="f_gesture_pill_hidden_title">Hide gesture pill</string>
     <string name="f_gesture_pill_hidden_summary">Hide the bottom gesture indicator bar while keeping swipe gestures active</string>
     <string name="f_gesture_pill_width_title">Gesture pill width</string>

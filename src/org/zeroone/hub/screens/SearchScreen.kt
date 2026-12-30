@@ -31,39 +31,55 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Brightness6
 import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Crop169
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.Gradient
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCell
 import androidx.compose.material.icons.rounded.NightlightRound
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Rule
+import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -287,41 +303,56 @@ private val TONES = listOf(
     ExpressiveTone.TERTIARY, ExpressiveTone.AMBER, ExpressiveTone.TEAL,
 )
 
-/** The icons of the hand-built screens; feature pages use their own (featureIcon). */
+/** The icons HubSearch and feature_pages.json name. */
 private fun searchIcon(name: String): ImageVector = when (name) {
-    "Dashboard" -> Icons.Rounded.Dashboard
-    "Animation" -> Icons.Rounded.Animation
-    "VerifiedUser" -> Icons.Rounded.VerifiedUser
-    "VolumeUp" -> Icons.Rounded.VolumeUp
-    "FontDownload" -> Icons.Rounded.FontDownload
-    "Style" -> Icons.Rounded.Style
-    "Speed" -> Icons.Rounded.Speed
+    "AcUnit" -> Icons.Rounded.AcUnit
     "Album" -> Icons.Rounded.Album
-    "RestartAlt" -> Icons.Rounded.RestartAlt
-    "Memory" -> Icons.Rounded.Memory
-    "ContentCopy" -> Icons.Rounded.ContentCopy
-    "PlayCircle" -> Icons.Rounded.PlayCircle
-    "BrightnessAuto" -> Icons.Rounded.BrightnessAuto
-    "Vibration" -> Icons.Rounded.Vibration
-    "ViewCarousel" -> Icons.Rounded.ViewCarousel
+    "Animation" -> Icons.Rounded.Animation
+    "Apps" -> Icons.Rounded.Apps
+    "AutoAwesome" -> Icons.Rounded.AutoAwesome
     "Backup" -> Icons.Rounded.Backup
-    "Palette" -> Icons.Rounded.Palette
-    "NotificationsOff" -> Icons.Rounded.NotificationsOff
-    "Rule" -> Icons.Rounded.Rule
-    "Security" -> Icons.Rounded.Security
-    "Shield" -> Icons.Rounded.Shield
-    "Key" -> Icons.Rounded.Key
     "BatteryChargingFull" -> Icons.Rounded.BatteryChargingFull
     "Bedtime" -> Icons.Rounded.Bedtime
-    "NetworkCell" -> Icons.Rounded.NetworkCell
-    "WifiTethering" -> Icons.Rounded.WifiTethering
-    "AcUnit" -> Icons.Rounded.AcUnit
+    "Bolt" -> Icons.Rounded.Bolt
+    "Brightness" -> Icons.Rounded.Brightness6
+    "BrightnessAuto" -> Icons.Rounded.BrightnessAuto
+    "Call" -> Icons.Rounded.Call
+    "ContentCopy" -> Icons.Rounded.ContentCopy
     "ContentPaste" -> Icons.Rounded.ContentPaste
-    "Radar" -> Icons.Rounded.Radar
-    "NightlightRound" -> Icons.Rounded.NightlightRound
-    "GraphicEq" -> Icons.Rounded.GraphicEq
+    "Crop169" -> Icons.Rounded.Crop169
+    "Dashboard" -> Icons.Rounded.Dashboard
+    "FontDownload" -> Icons.Rounded.FontDownload
     "Gesture" -> Icons.Rounded.Gesture
-    "HealthAndSafety" -> Icons.Rounded.HealthAndSafety
+    "Gradient" -> Icons.Rounded.Gradient
+    "GraphicEq" -> Icons.Rounded.GraphicEq
+    "GridView" -> Icons.Rounded.GridView
+    "Headphones" -> Icons.Rounded.Headphones
     "Info" -> Icons.Rounded.Info
-    else -> featureIcon(name)
+    "Key" -> Icons.Rounded.Key
+    "Lock" -> Icons.Rounded.Lock
+    "Memory" -> Icons.Rounded.Memory
+    "NetworkCell" -> Icons.Rounded.NetworkCell
+    "NightlightRound" -> Icons.Rounded.NightlightRound
+    "Notifications" -> Icons.Rounded.Notifications
+    "NotificationsActive" -> Icons.Rounded.NotificationsActive
+    "NotificationsOff" -> Icons.Rounded.NotificationsOff
+    "Palette" -> Icons.Rounded.Palette
+    "PlayCircle" -> Icons.Rounded.PlayCircle
+    "Radar" -> Icons.Rounded.Radar
+    "RadioButtonChecked" -> Icons.Rounded.RadioButtonChecked
+    "RestartAlt" -> Icons.Rounded.RestartAlt
+    "Rule" -> Icons.Rounded.Rule
+    "Screenshot" -> Icons.Rounded.Screenshot
+    "Shield" -> Icons.Rounded.Shield
+    "Smartphone" -> Icons.Rounded.Smartphone
+    "Speed" -> Icons.Rounded.Speed
+    "Storage" -> Icons.Rounded.Storage
+    "Style" -> Icons.Rounded.Style
+    "VerifiedUser" -> Icons.Rounded.VerifiedUser
+    "Vibration" -> Icons.Rounded.Vibration
+    "ViewCarousel" -> Icons.Rounded.ViewCarousel
+    "VolumeUp" -> Icons.Rounded.VolumeUp
+    "Wifi" -> Icons.Rounded.Wifi
+    "WifiTethering" -> Icons.Rounded.WifiTethering
+    else -> Icons.Rounded.Tune
 }

@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">Visuel de pochette de musique d\'ambiance</string>
     <string name="f_ambient_pulse_enabled_summary">Afficher le visualiseur sur l\'écran de veille</string>
     <string name="f_ambient_pulse_enabled_title">Pulse ambiant</string>
-    <string name="f_brightness_category_title">Curseur de luminosité</string>
     <string name="f_buttons_title">Boutons</string>
     <string name="f_charging_animation_title">Animation de charge</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">Afficher les notifications en format compact</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Notifications discrètes</string>
     <string name="f_custom_color">Couleur personnalisée</string>
-    <string name="f_data_usage_category_title">Utilisation des données</string>
     <string name="f_dynamic_bar">Barre dynamique</string>
     <string name="f_dynamic_bar_compact_notifications">Notifications compactes</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Afficher les notifications sous forme de petite puce, appuyer pour les agrandir</string>
@@ -61,25 +59,19 @@
     <string name="f_dynamic_island_ongoing_activities_title">Activités en cours</string>
     <string name="f_dynamic_island_stopwatch_title">Chronomètre</string>
     <string name="f_edge_light_animation_effect_title">Effet d\'animation</string>
-    <string name="f_edge_light_category_title">Éclairage des bords d\'écran</string>
     <string name="f_edge_light_color_mode_title">Mode de couleur</string>
     <string name="f_edge_light_pulse_count_summary">Nombre d\'impulsions pour la lumière de bord</string>
     <string name="f_edge_light_pulse_count_title">Nombre d\'impulsions</string>
     <string name="f_edge_light_stroke_width_summary">Définir l\'épaisseur des barres de lumière du bord</string>
     <string name="f_edge_light_stroke_width_title">Épaisseur du contour</string>
     <string name="f_edge_light_style_title">Style de rendu</string>
-    <string name="f_edge_light_summary">Éclairer les bords de l\'écran si notification</string>
     <string name="f_edge_light_title">Éclairage des bords d\'écran</string>
     <string name="f_enable">Activer</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Créer un effet d\'ondulation en déverrouillant avec l\'empreinte digitale</string>
-    <string name="f_fp_error_vibrate_summary">Vibrer quand l\'authentification de l\'empreinte échoue</string>
     <string name="f_fp_error_vibrate_title">Vibration en cas d\'échec d\'authentification de l\'empreinte digitale</string>
-    <string name="f_fp_success_vibrate_summary">Vibrer quand l\'authentification de l\'empreinte est vérifiée</string>
     <string name="f_fp_success_vibrate_title">Vibration lors de l\'authentification par empreinte digitale</string>
-    <string name="f_general_category_title">Général</string>
     <string name="f_gradient_end_color_title">Couleur finale du dégradé</string>
     <string name="f_gradient_start_color_title">Couleur de départ du dégradé</string>
-    <string name="f_heads_up_notifications_title">Notifications flottantes</string>
     <string name="f_heads_up_time_out_title">Durée d\'affichage</string>
     <string name="f_ls_media_art_blur_level_summary">Intensité du flou lorsque le filtre de flou est appliqué</string>
     <string name="f_ls_media_art_blur_level_title">Niveau de flou de l\'art médiatique</string>
@@ -88,7 +80,6 @@
     <string name="f_ls_media_art_filter_title">Filtre des pochettes d\'albums</string>
     <string name="f_ls_media_art_summary">Afficher les pochettes d\'albums si disponibles</string>
     <string name="f_ls_media_art_title">Pochette de l\'album</string>
-    <string name="f_misc_title">Divers</string>
     <string name="f_monet_engine_chroma_factor_summary">Des valeurs plus élevées produisent des couleurs plus fortes</string>
     <string name="f_monet_engine_chroma_factor_title">Facteur Chroma</string>
     <string name="f_monet_engine_color_override_title">Couleur personalisée</string>
@@ -117,7 +108,6 @@
     <string name="f_qs_show_auto_brightness_summary">Afficher le bouton de luminosité adaptative près du curseur</string>
     <string name="f_qs_show_auto_brightness_title">Luminosité automatique</string>
     <string name="f_qs_tile_shape_title">Forme des tuiles QS</string>
-    <string name="f_qs_title">Réglages rapides</string>
     <string name="f_screen_off_animation_title">Animation d\'extinction d\'écran</string>
     <string name="f_volume_slider_gradient_title">Gradient du curseur de volume</string>
 </resources>

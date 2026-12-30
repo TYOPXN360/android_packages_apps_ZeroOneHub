@@ -5,13 +5,11 @@
     <string name="f_ambient_media_art_title">تصویر جلد موسیقی در حالت امبینت</string>
     <string name="f_ambient_pulse_enabled_summary">نمایش بصری‌ساز در نمایشگر محیطی</string>
     <string name="f_ambient_pulse_enabled_title">پالس محیط</string>
-    <string name="f_brightness_category_title">نوار کنترل روشنایی</string>
     <string name="f_buttons_title">دکمه‌‌ها</string>
     <string name="f_charging_animation_title">انیمیشن شارژ شدن</string>
     <string name="f_compact_heads_up_notifications_enabled_summary">نمایش اعلان ها در اندازه فشرده</string>
     <string name="f_compact_heads_up_notifications_enabled_title">اعلان جمع و جور</string>
     <string name="f_custom_color">رنگ سفارشی</string>
-    <string name="f_data_usage_category_title">مصرف داده‌ها</string>
     <string name="f_dynamic_bar">نوار پویا</string>
     <string name="f_dynamic_bar_compact_notifications">اعلان‌های فشرده</string>
     <string name="f_dynamic_bar_compact_notifications_summary">نمایش اعلان ها در نوار کوچک و ضربه زدن برای بزرگ کردن</string>
@@ -64,7 +62,6 @@
     <string name="f_dynamic_island_ongoing_activities_title">فعالیت‌های جاری</string>
     <string name="f_dynamic_island_stopwatch_title">کرونومتر</string>
     <string name="f_edge_light_animation_effect_title">جلوه پویانمایی</string>
-    <string name="f_edge_light_category_title">نور لبه</string>
     <string name="f_edge_light_color_mode_title">حالت رنگ</string>
     <string name="f_edge_light_custom_color_title">رنگ سفارشی</string>
     <string name="f_edge_light_pulse_count_summary">تعداد نبض‌ها برای نور لبه</string>
@@ -72,18 +69,13 @@
     <string name="f_edge_light_stroke_width_summary">ضخامت میله‌های نور لبه را تنظیم کنید</string>
     <string name="f_edge_light_stroke_width_title">ضخامت حاشیه</string>
     <string name="f_edge_light_style_title">سبک رندر</string>
-    <string name="f_edge_light_summary">لبه های کناری صفحه نمایش را با پالس اعلان روشن کنید</string>
     <string name="f_edge_light_title">نور لبه</string>
     <string name="f_enable">فعال</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">نمایش جلوه موج دار در باز کردن قفل با اثر انگشت</string>
-    <string name="f_fp_error_vibrate_summary">لرزش زمانی که شناسایی اثر انگشت موفقیت آمیز نبود</string>
     <string name="f_fp_error_vibrate_title">لرزش هنگام عدم شناسایی اثر انگشت</string>
-    <string name="f_fp_success_vibrate_summary">لرزش زمانی که شناسایی اثر انگشت موفقیت امیز باشد</string>
     <string name="f_fp_success_vibrate_title">لرزش هنگام تایید اثر انگشت</string>
-    <string name="f_general_category_title">عمومی</string>
     <string name="f_gradient_end_color_title">رنگ انتهای گرادیان</string>
     <string name="f_gradient_start_color_title">رنگ ابتدای گرادیان</string>
-    <string name="f_heads_up_notifications_title">اعلان فوری</string>
     <string name="f_heads_up_time_out_title">وقفه</string>
     <string name="f_ls_media_art_blur_level_summary">شدت تاری هنگام اعمال فیلتر تاری</string>
     <string name="f_ls_media_art_blur_level_title">تار کننده کاور موسیقی</string>
@@ -92,7 +84,6 @@
     <string name="f_ls_media_art_filter_title">فیلتر تصویر هنری رسانه</string>
     <string name="f_ls_media_art_summary">نمایش تصویر هنری رسانه ها هنگامی که موجود باشد</string>
     <string name="f_ls_media_art_title">کاور رسانه موسیقی</string>
-    <string name="f_misc_title">متفرقه</string>
     <string name="f_monet_engine_chroma_factor_summary">مقادیر بالاتر رنگ های قوی تری تولید می کنند</string>
     <string name="f_monet_engine_chroma_factor_title">عامل کروما</string>
     <string name="f_monet_engine_color_override_title">رنگ سفارشی</string>
@@ -108,7 +99,6 @@
     <string name="f_monet_engine_tint_background_title">رنگ پس زمینه</string>
     <string name="f_monet_engine_whole_palette_summary">نورتابی و پراکنده انتخابی روی رنگ‌های ثانویه نیز تأثیر بگذارد</string>
     <string name="f_monet_engine_whole_palette_title">پالت کامل</string>
-    <string name="f_notifications_title">اعلانات</string>
     <string name="f_pulse_bar_count_summary">تنظیم تعداد میله‌های نمایش داده شده در بصری‌ساز</string>
     <string name="f_pulse_bar_count_title">تعداد میله‌ها</string>
     <string name="f_pulse_bar_count_units">میله ها</string>
@@ -126,7 +116,6 @@
     <string name="f_qs_show_auto_brightness_summary">نمایش کلید فعال سازی روشنایی تطبیقی نزدیک نوار کنترل</string>
     <string name="f_qs_show_auto_brightness_title">آیکون روشنایی خودکار</string>
     <string name="f_qs_tile_shape_title">شکل کاشی‌های ت. س</string>
-    <string name="f_qs_title">تنظیمات سریع</string>
     <string name="f_screen_off_animation_title">انیمیشن خاموش شدن صفحه</string>
     <string name="f_volume_slider_gradient_title">طیف رنگی گرادیان نوار لغزنده صدا</string>
 </resources>

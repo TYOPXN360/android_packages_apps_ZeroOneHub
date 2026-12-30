@@ -50,6 +50,8 @@ request. Please use one commit per language, titled like `ZeroOneHub: Update Ger
   be typed as is.
 - **Option lists** (`<string-array>`): translate every `<item>` and keep their number and order;
   the order maps to the values the setting stores.
+- **Counts** (`<plurals>`): use the quantities your language has (`one`, `few`, `many`, `other`, …);
+  `other` must be there.
 - **Don't translate names:** ZeroOne, ZeroOne Hub, Monet, Material You, Play Integrity, Dynamic
   Island, HyperOS, ColorOS, One UI, ReVanced, keybox. Texts marked `translatable="false"` in
   English never appear in templates.
