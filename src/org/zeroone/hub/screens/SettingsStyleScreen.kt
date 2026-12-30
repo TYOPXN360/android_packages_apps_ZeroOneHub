@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Speed
@@ -45,10 +47,15 @@ const val KEY_SETTINGS_HOME_LAYOUT = "zeroone_settings_home_layout"
 const val SETTINGS_HOME_LIST = 2
 const val SETTINGS_HOME_TILES = 3
 
+// The icons page of Wallpaper & style, ThemePickerCustomizationOptionUtil.DESTINATION_ICONS there
+private const val EXTRA_PICKER_DESTINATION = "destination"
+private const val PICKER_DESTINATION_ICONS = "icons"
+
 /** The home page of Settings and the ground of the icons in Settings and the ZeroOne apps. */
 @Composable
 fun SettingsStyleScreen(onOpenIconPacks: () -> Unit = {}, onBack: () -> Unit) {
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current
+    val resolver = context.contentResolver
     var layout by remember {
         mutableIntStateOf(
             runCatching { Settings.System.getInt(resolver, KEY_SETTINGS_HOME_LAYOUT, SETTINGS_HOME_LIST) }
@@ -81,6 +88,11 @@ fun SettingsStyleScreen(onOpenIconPacks: () -> Unit = {}, onBack: () -> Unit) {
         text = { value -> shapes.first { it.first == value }.second },
         set = { runCatching { Settings.System.putInt(resolver, KEY_ICON_BADGE_SHAPE, it.id) } },
     )
+    val appIcons = remember(context) {
+        Intent(Intent.ACTION_SET_WALLPAPER).setPackage("com.android.wallpaper")
+            .putExtra(EXTRA_PICKER_DESTINATION, PICKER_DESTINATION_ICONS)
+            .takeIf { it.resolveActivity(context.packageManager) != null }
+    }
     HubPage(
         title = stringResource(R.string.settings_style_title),
         subtitle = stringResource(R.string.settings_style_subtitle),
@@ -105,6 +117,19 @@ fun SettingsStyleScreen(onOpenIconPacks: () -> Unit = {}, onBack: () -> Unit) {
         item(key = "icon_shape") {
             HubGroup(title = stringResource(R.string.settings_style_icon_section)) {
                 ZeroOneChips(shapes, shape, Modifier.padding(12.dp), onSelect = pickShape)
+            }
+        }
+        // These two reach beyond Settings and the Hub
+        item(key = "other_icons") {
+            HubGroup(title = null) {
+                if (appIcons != null) {
+                    ZeroOneRow(
+                        title = stringResource(R.string.settings_style_app_icons_title),
+                        summary = stringResource(R.string.settings_style_app_icons_summary),
+                        icon = Icons.Rounded.Apps,
+                        onClick = { runCatching { context.startActivity(appIcons) } },
+                    )
+                }
                 ZeroOneRow(
                     title = stringResource(R.string.icon_packs_title),
                     summary = stringResource(R.string.icon_packs_home_summary),

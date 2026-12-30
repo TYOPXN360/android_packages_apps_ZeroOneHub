@@ -206,8 +206,10 @@
     <!-- Settings layout & icon badge shape -->
     <string name="settings_style_title">Tata letak Pengaturan &amp; ikon</string>
     <string name="settings_style_summary">Halaman utama dan bentuk ikon</string>
-    <string name="settings_style_subtitle">Sesuaikan tampilan Pengaturan dan Hub di seluruh sistem.</string>
-    <string name="settings_style_icon_section">Bentuk latar ikon</string>
+    <string name="settings_style_subtitle">Ubah tampilan Pengaturan dan ZeroOne Hub.</string>
+    <string name="settings_style_icon_section">Bentuk ikon di Pengaturan dan Hub</string>
+    <string name="settings_style_app_icons_title">Bentuk ikon aplikasi</string>
+    <string name="settings_style_app_icons_summary">Layar utama dan laci aplikasi, di Wallpaper &amp; gaya</string>
     <string name="icon_shape_scallop">Bintang</string>
     <string name="icon_shape_circle">Lingkaran</string>
     <string name="icon_shape_squircle">Squircle</string>

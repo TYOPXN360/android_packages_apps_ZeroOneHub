@@ -90,7 +90,7 @@ object HubSearch {
         Screen("icon_packs", "icon_packs_title", "icon_packs_home_summary", "GridView", listOf("colored_notif_icons_title")),
         Screen("fonts", "fonts_title", "fonts_summary", "FontDownload"),
         Screen("settings_style", "settings_style_title", "settings_style_summary", "Style",
-            listOf("settings_style_layout_section", "settings_style_icon_section")),
+            listOf("settings_style_layout_section", "settings_style_icon_section", "settings_style_app_icons_title")),
         Screen("network_speed", "net_speed_title", "net_speed_home_summary", "Speed",
             listOf("net_speed_enable_title", "net_speed_style_two_way", "net_speed_style_capsule", "net_speed_style_bars",
                 "net_speed_style_wave", "net_speed_side", "net_speed_count", "net_speed_unit", "net_speed_size",

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-ku (2251 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-ku (2253 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge ku
     See TRANSLATING.md.
@@ -372,8 +372,10 @@
     <string name="fonts_restart_later">Later</string>
     <string name="settings_style_title">Settings layout &amp; icons</string>
     <string name="settings_style_summary">Home page and icon shapes</string>
-    <string name="settings_style_subtitle">Customize how Settings and Hub look across the system.</string>
-    <string name="settings_style_icon_section">Icon background shape</string>
+    <string name="settings_style_subtitle">Change how Settings and ZeroOne Hub look.</string>
+    <string name="settings_style_icon_section">Icon shape in Settings and Hub</string>
+    <string name="settings_style_app_icons_title">App icon shape</string>
+    <string name="settings_style_app_icons_summary">Home screen and app drawer, in Wallpaper &amp; style</string>
     <string name="icon_shape_scallop">Star</string>
     <string name="icon_shape_circle">Circle</string>
     <string name="icon_shape_squircle">Squircle</string>
