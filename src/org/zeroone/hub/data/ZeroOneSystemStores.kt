@@ -20,6 +20,7 @@ import android.provider.Settings
 import android.util.AtomicFile
 import java.io.File
 import java.nio.charset.StandardCharsets
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -153,8 +154,37 @@ object IdleDrainStore {
 
 // ==================== 2. HOTSPOT GUARD STORE ====================
 
+/** Used by the page of the Hub and by the hotspot page of Settings. */
 object HotspotGuardStore {
     private const val FILE_NAME = "zeroone_hotspot_state.json"
+    private const val KEY_CONFIG = "zeroone_hotspot_guard_config"
+    private const val DATA_LIMIT = "dataLimitMb"
+    private const val IDLE_OFF = "idleOffMin"
+
+    /** The limits to choose from, 0 is no limit. */
+    val DATA_LIMITS_MB = listOf(0, 200, 500, 1024, 2048, 5120)
+
+    fun dataLimitMb(context: Context): Int = readSysJson(context, KEY_CONFIG).optInt(DATA_LIMIT, 0)
+
+    fun setDataLimitMb(context: Context, mb: Int) = put(context, DATA_LIMIT, mb)
+
+    /** 0 is off, also when it was never set, as in ZeroOnePowerOpsService. */
+    fun idleOffMin(context: Context): Int = readSysJson(context, KEY_CONFIG).optInt(IDLE_OFF, 0)
+
+    fun setIdleOffMin(context: Context, minutes: Int) = put(context, IDLE_OFF, minutes)
+
+    private fun put(context: Context, name: String, value: Int) =
+        changeSysJson(context, KEY_CONFIG) { put(name, value) }
+
+    fun formatLimit(mb: Int): String = if (mb >= 1024 && mb % 1024 == 0) "${mb / 1024} GB" else "$mb MB"
+
+    fun formatBytes(bytes: Long): String = when {
+        bytes >= 1024L * 1024L * 1024L ->
+            String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+        bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+        bytes >= 1024L -> "${bytes / 1024L} KB"
+        else -> "0 MB"
+    }
 
     data class LiveHotspotState(
         val active: Boolean,

@@ -68,7 +68,6 @@ import org.zeroone.support.expressive.FieldTitle
 private const val KEY_SMART5G_ENABLED = "zeroone_smart_5g_enabled"
 private const val KEY_SMART5G_DOWNSHIFTED = "zeroone_smart_5g_downshifted"
 private const val KEY_SMART5G_CONFIG = "zeroone_smart_5g_config"
-private const val KEY_HOTSPOT_CONFIG = "zeroone_hotspot_guard_config"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -220,12 +219,8 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
     val serene = rememberHubSerenePalette()
     val colors = MaterialTheme.colorScheme
 
-    val initCfg = remember {
-        runCatching { JSONObject(readSysString(context, KEY_HOTSPOT_CONFIG, "{}")) }
-            .getOrElse { JSONObject() }
-    }
-    var dataLimitMb by remember { mutableIntStateOf(initCfg.optInt("dataLimitMb", 0)) }
-    var idleOffMin by remember { mutableIntStateOf(initCfg.optInt("idleOffMin", 5)) }
+    var dataLimitMb by remember { mutableIntStateOf(HotspotGuardStore.dataLimitMb(context)) }
+    var idleOffMin by remember { mutableIntStateOf(HotspotGuardStore.idleOffMin(context)) }
     var live by remember { mutableStateOf(LiveHotspotState(false, 0L, 0L, 0, emptyList())) }
 
     LaunchedEffect(Unit) {
@@ -233,14 +228,6 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
             live = withContext(Dispatchers.IO) { HotspotGuardStore.loadLive() }
             delay(if (live.active) 3000L else 6000L)
         }
-    }
-
-    fun saveCfg() {
-        val j = JSONObject().apply {
-            put("dataLimitMb", dataLimitMb)
-            put("idleOffMin", idleOffMin)
-        }
-        writeSysString(context, KEY_HOTSPOT_CONFIG, j.toString())
     }
 
     HubPage(
@@ -299,7 +286,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                                 color = serene.heroOnContent.copy(alpha = 0.72f),
                             )
                             Text(
-                                text = formatBytesCompact(live.sessionBytes),
+                                text = HotspotGuardStore.formatBytes(live.sessionBytes),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.primary,
@@ -317,26 +304,19 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                 icon = Icons.Rounded.DataUsage,
                 serene = serene,
             ) {
-                val options = listOf(
-                    0 to stringResource(R.string.hs_unlimited),
-                    200 to "200 MB",
-                    500 to "500 MB",
-                    1024 to "1 GB",
-                    2048 to "2 GB",
-                    5120 to "5 GB",
-                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    options.forEach { (mb, label) ->
+                    HotspotGuardStore.DATA_LIMITS_MB.forEach { mb ->
                         val sel = dataLimitMb == mb
                         HubChip(
-                            label = label,
+                            label = if (mb == 0) stringResource(R.string.hs_unlimited)
+                                else HotspotGuardStore.formatLimit(mb),
                             selected = sel,
                             onClick = {
                                 dataLimitMb = mb
-                                saveCfg()
+                                HotspotGuardStore.setDataLimitMb(context, mb)
                             },
                         )
                     }
@@ -362,7 +342,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                             selected = sel,
                             onClick = {
                                 idleOffMin = m
-                                saveCfg()
+                                HotspotGuardStore.setIdleOffMin(context, m)
                             },
                         )
                     }
@@ -409,11 +389,4 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
             }
         }
     }
-}
-
-private fun formatBytesCompact(bytes: Long): String = when {
-    bytes >= 1024L * 1024L * 1024L -> String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
-    bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
-    bytes >= 1024L -> "${bytes / 1024L} KB"
-    else -> "0 MB"
 }
