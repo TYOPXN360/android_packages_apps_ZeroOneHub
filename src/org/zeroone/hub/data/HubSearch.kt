@@ -116,7 +116,7 @@ object HubSearch {
             listOf("recents_corner_ios", "recents_corner_hyperos", "recents_corner_oneui",
                 "recents_corner_pixel", "recents_style_custom_slider_title")),
         Screen("display_color", "dcolor_title", null, "Palette",
-            listOf("dcolor_calibration_title")),
+            listOf("dcolor_calibration_title", "dcolor_tone_title", "dcolor_tone_warmth")),
         Screen("notification_filter", "nfilter_title", "nfilter_home_summary", "NotificationsOff",
             listOf("nfilter_cd_title", "nfilter_kw_title")),
         Screen("charging_history", "ch_title", "ch_home_summary", "BatteryChargingFull",

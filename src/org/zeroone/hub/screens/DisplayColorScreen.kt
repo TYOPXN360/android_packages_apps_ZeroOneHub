@@ -30,7 +30,9 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
@@ -40,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,14 +61,25 @@ import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.ZeroOneSlider
+import org.zeroone.support.expressive.ZeroOneSliderRow
 import org.zeroone.support.expressive.rememberHaptic
 
 internal const val KEY_COLOR_RGB = "zeroone_color_rgb"
 internal const val KEY_COLOR_SATURATION = "zeroone_color_saturation"
+private const val KEY_ADAPTIVE_TONE = "zeroone_adaptive_tone"
+private const val KEY_ADAPTIVE_TONE_CCT = "zeroone_adaptive_tone_cct"
+private const val KEY_NIGHT_LIGHT = "night_display_activated"
+
+// Color temperatures of Adaptive tone in the dark, the same as in the system service
+private const val TONE_CCT_WARMEST = 2600
+private const val TONE_CCT_MILDEST = 5000
+private const val TONE_CCT_DEFAULT = 4100
+private const val TONE_CCT_STEP = 50
 
 private data class ColorPreset(
     val id: String,
@@ -340,6 +354,10 @@ fun DisplayColorScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
             }
         }
 
+        item(key = "dcolor_tone") {
+            AdaptiveToneGroup(cr)
+        }
+
         item(key = "dcolor_reading") {
             HubGroup(title = null) {
                 HubValueRow(
@@ -348,6 +366,68 @@ fun DisplayColorScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     icon = Icons.Rounded.MenuBook,
                     onClick = onOpenAppRules,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdaptiveToneGroup(cr: ContentResolver) {
+    fun readOn() = runCatching { Settings.System.getInt(cr, KEY_ADAPTIVE_TONE, 0) }.getOrDefault(0) != 0
+    fun readCct() = runCatching { Settings.System.getInt(cr, KEY_ADAPTIVE_TONE_CCT, TONE_CCT_DEFAULT) }
+        .getOrDefault(TONE_CCT_DEFAULT).coerceIn(TONE_CCT_WARMEST, TONE_CCT_MILDEST)
+    fun readNightLight() = runCatching { Settings.Secure.getInt(cr, KEY_NIGHT_LIGHT, 0) }.getOrDefault(0) == 1
+
+    var on by remember { mutableStateOf(readOn()) }
+    var cct by remember { mutableIntStateOf(readCct()) }
+    var nightLight by remember { mutableStateOf(readNightLight()) }
+
+    DisposableEffect(cr) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                on = readOn()
+                cct = readCct()
+                nightLight = readNightLight()
+            }
+        }
+        runCatching {
+            cr.registerContentObserver(Settings.System.getUriFor(KEY_ADAPTIVE_TONE), false, observer)
+            cr.registerContentObserver(Settings.System.getUriFor(KEY_ADAPTIVE_TONE_CCT), false, observer)
+            cr.registerContentObserver(Settings.Secure.getUriFor(KEY_NIGHT_LIGHT), false, observer)
+        }
+        onDispose { cr.unregisterContentObserver(observer) }
+    }
+
+    HubGroup(
+        title = stringResource(R.string.dcolor_tone_title),
+        note = stringResource(R.string.dcolor_tone_note),
+    ) {
+        HubToggleRow(
+            title = stringResource(R.string.dcolor_tone_use),
+            summary = stringResource(
+                if (on && nightLight) R.string.dcolor_tone_paused else R.string.dcolor_tone_sub,
+            ),
+            icon = Icons.Rounded.WbSunny,
+            checked = on,
+        ) {
+            on = it
+            runCatching { Settings.System.putInt(cr, KEY_ADAPTIVE_TONE, if (it) 1 else 0) }
+        }
+        // Warmer to the right, so the slider runs against the number
+        ZeroOneSliderRow(
+            title = stringResource(R.string.dcolor_tone_warmth),
+            valueText = "$cct K",
+            value = (TONE_CCT_WARMEST + TONE_CCT_MILDEST - cct).toFloat(),
+            range = TONE_CCT_WARMEST.toFloat()..TONE_CCT_MILDEST.toFloat(),
+            enabled = on && !nightLight,
+            summary = stringResource(R.string.dcolor_tone_warmth_sub),
+            icon = Icons.Rounded.Thermostat,
+        ) {
+            val new = (TONE_CCT_WARMEST + TONE_CCT_MILDEST - (it / TONE_CCT_STEP).roundToInt() * TONE_CCT_STEP)
+                .coerceIn(TONE_CCT_WARMEST, TONE_CCT_MILDEST)
+            if (new != cct) {
+                cct = new
+                runCatching { Settings.System.putInt(cr, KEY_ADAPTIVE_TONE_CCT, new) }
             }
         }
     }

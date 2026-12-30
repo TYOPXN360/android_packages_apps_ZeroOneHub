@@ -1787,6 +1787,13 @@
     <string name="clip2_after">Hapus teks tersalin setelah</string>
     <string name="clip2_apps_sub">Blokir pembacaan untuk aplikasi tertentu</string>
     <string name="clip2_history_sub">Klip terbaru dan teks yang disematkan</string>
+    <string name="dcolor_tone_title">Rona adaptif</string>
+    <string name="dcolor_tone_note">Mengikuti terangnya cahaya di sekitar dan waktu. Ponsel tidak bisa mengukur warna cahayanya.</string>
+    <string name="dcolor_tone_use">Gunakan Rona adaptif</string>
+    <string name="dcolor_tone_sub">Makin gelap di sekitar, makin hangat warna layar</string>
+    <string name="dcolor_tone_paused">Dijeda selama Cahaya Malam aktif</string>
+    <string name="dcolor_tone_warmth">Kehangatan saat gelap</string>
+    <string name="dcolor_tone_warmth_sub">Ditampilkan sebentar saat diubah</string>
     <string name="dcolor2_reading_sub">Hitam putih atau sepia saat aplikasi dibuka</string>
     <string name="dcolor2_reading">Mode baca per aplikasi</string>
     <string name="nfilter2_exempt">Aplikasi yang selalu memberi tahu</string>
