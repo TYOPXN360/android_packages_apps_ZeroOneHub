@@ -21,6 +21,7 @@ import android.util.AtomicFile
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -161,8 +162,13 @@ object HotspotGuardStore {
     private const val DATA_LIMIT = "dataLimitMb"
     private const val IDLE_OFF = "idleOffMin"
 
-    /** The limits to choose from, 0 is no limit. */
+    /** The limits offered at once, 0 is no limit. Any other up to the maximum can be typed. */
     val DATA_LIMITS_MB = listOf(0, 200, 500, 1024, 2048, 5120)
+    val IDLE_OFF_MIN = listOf(0, 3, 5, 10, 15, 30)
+
+    // As in ZeroOnePowerOpsService
+    const val MAX_DATA_LIMIT_MB = 1024 * 1024
+    const val MAX_IDLE_OFF_MIN = 24 * 60
 
     fun dataLimitMb(context: Context): Int = readSysJson(context, KEY_CONFIG).optInt(DATA_LIMIT, 0)
 
@@ -176,7 +182,16 @@ object HotspotGuardStore {
     private fun put(context: Context, name: String, value: Int) =
         changeSysJson(context, KEY_CONFIG) { put(name, value) }
 
-    fun formatLimit(mb: Int): String = if (mb >= 1024 && mb % 1024 == 0) "${mb / 1024} GB" else "$mb MB"
+    /** [text] times [unit] as a whole number, or null if it is not one from 1 to [max]. */
+    fun parseCustom(text: String, unit: Int, max: Int): Int? {
+        val number = text.trim().replace(',', '.').toDoubleOrNull() ?: return null
+        val value = number * unit
+        return if (value >= 1.0 && value <= max) value.roundToInt() else null
+    }
+
+    fun formatLimit(mb: Int): String =
+        if (mb < 1024) "$mb MB"
+        else String.format(Locale.US, "%.2f", mb / 1024.0).trimEnd('0').trimEnd('.') + " GB"
 
     fun formatBytes(bytes: Long): String = when {
         bytes >= 1024L * 1024L * 1024L ->

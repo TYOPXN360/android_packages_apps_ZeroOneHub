@@ -1294,10 +1294,17 @@
     <string name="hs_status_standby">Siaga</string>
     <string name="hs_hero_title">Pengawas Hotspot Langsung</string>
     <string name="hs_metric_clients">Tersambung</string>
-    <string name="hs_metric_session_data">Data Sesi</string>
+    <string name="hs_metric_session_data">Data seluler terpakai</string>
     <string name="hs_sec_data_limit">Batas kuota per sesi</string>
     <string name="hs_unlimited">Tanpa batas</string>
     <string name="hs_sec_idle_off">Matikan otomatis jika 0 perangkat tersambung</string>
+    <string name="hs_custom">Atur sendiri</string>
+    <string name="hs_custom_value">Atur sendiri: %1$s</string>
+    <string name="hs_custom_range">Dari %1$s sampai %2$s</string>
+    <string name="hs_minutes">%1$d menit</string>
+    <string name="hs_hours">%1$d jam</string>
+    <string name="hs_unit_minutes">Menit</string>
+    <string name="hs_unit_hours">Jam</string>
     <string name="hs_sec_clients">Perangkat tersambung</string>
     <string name="hs_client_label">Perangkat #%1$d</string>
 

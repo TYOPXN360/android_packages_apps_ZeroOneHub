@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-nl (2334 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-nl (2341 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge nl
     See TRANSLATING.md.
@@ -1243,10 +1243,17 @@
     <string name="hs_status_standby">Standby</string>
     <string name="hs_hero_title">Live Tethering Guard</string>
     <string name="hs_metric_clients">Connected</string>
-    <string name="hs_metric_session_data">Session Data</string>
+    <string name="hs_metric_session_data">Mobile data shared</string>
     <string name="hs_sec_data_limit">Per-session data limit</string>
     <string name="hs_unlimited">Unlimited</string>
     <string name="hs_sec_idle_off">Auto-off when no devices connected</string>
+    <string name="hs_custom">Custom</string>
+    <string name="hs_custom_value">Custom: %1$s</string>
+    <string name="hs_custom_range">From %1$s to %2$s</string>
+    <string name="hs_minutes">%1$d min</string>
+    <string name="hs_hours">%1$d h</string>
+    <string name="hs_unit_minutes">Minutes</string>
+    <string name="hs_unit_hours">Hours</string>
     <string name="hs_sec_clients">Connected devices</string>
     <string name="hs_client_label">Device #%1$d</string>
     <string name="freeze_title">ZeroFreeze</string>

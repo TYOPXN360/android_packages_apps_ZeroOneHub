@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.DataUsage
@@ -24,22 +25,28 @@ import androidx.compose.material.icons.rounded.NetworkCell
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WifiTethering
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -221,6 +228,8 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
 
     var dataLimitMb by remember { mutableIntStateOf(HotspotGuardStore.dataLimitMb(context)) }
     var idleOffMin by remember { mutableIntStateOf(HotspotGuardStore.idleOffMin(context)) }
+    var customLimit by rememberSaveable { mutableStateOf(false) }
+    var customIdle by rememberSaveable { mutableStateOf(false) }
     var live by remember { mutableStateOf(LiveHotspotState(false, 0L, 0L, 0, emptyList())) }
 
     LaunchedEffect(Unit) {
@@ -228,6 +237,37 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
             live = withContext(Dispatchers.IO) { HotspotGuardStore.loadLive() }
             delay(if (live.active) 3000L else 6000L)
         }
+    }
+
+    if (customLimit) {
+        CustomValueDialog(
+            title = stringResource(R.string.hs_sec_data_limit),
+            units = listOf("MB" to 1, "GB" to 1024),
+            max = HotspotGuardStore.MAX_DATA_LIMIT_MB,
+            range = stringResource(R.string.hs_custom_range, "1 MB", "1024 GB"),
+            onSave = {
+                dataLimitMb = it
+                HotspotGuardStore.setDataLimitMb(context, it)
+            },
+            onDismiss = { customLimit = false },
+        )
+    }
+    if (customIdle) {
+        CustomValueDialog(
+            title = stringResource(R.string.hs_sec_idle_off),
+            units = listOf(stringResource(R.string.hs_unit_minutes) to 1, stringResource(R.string.hs_unit_hours) to 60),
+            max = HotspotGuardStore.MAX_IDLE_OFF_MIN,
+            range = stringResource(
+                R.string.hs_custom_range,
+                stringResource(R.string.hs_minutes, 1),
+                stringResource(R.string.hs_hours, 24),
+            ),
+            onSave = {
+                idleOffMin = it
+                HotspotGuardStore.setIdleOffMin(context, it)
+            },
+            onDismiss = { customIdle = false },
+        )
     }
 
     HubPage(
@@ -320,6 +360,16 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                             },
                         )
                     }
+                    val custom = dataLimitMb !in HotspotGuardStore.DATA_LIMITS_MB
+                    HubChip(
+                        label = if (custom) {
+                            stringResource(R.string.hs_custom_value, HotspotGuardStore.formatLimit(dataLimitMb))
+                        } else {
+                            stringResource(R.string.hs_custom)
+                        },
+                        selected = custom,
+                        onClick = { customLimit = true },
+                    )
                 }
             }
         }
@@ -335,10 +385,10 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    listOf(0, 3, 5, 10, 15, 30).forEach { m ->
+                    HotspotGuardStore.IDLE_OFF_MIN.forEach { m ->
                         val sel = idleOffMin == m
                         HubChip(
-                            label = if (m == 0) stringResource(R.string.state_off) else "${m} min",
+                            label = if (m == 0) stringResource(R.string.state_off) else stringResource(R.string.hs_minutes, m),
                             selected = sel,
                             onClick = {
                                 idleOffMin = m
@@ -346,6 +396,19 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                             },
                         )
                     }
+                    val custom = idleOffMin !in HotspotGuardStore.IDLE_OFF_MIN
+                    HubChip(
+                        label = if (custom) {
+                            stringResource(
+                                R.string.hs_custom_value,
+                                stringResource(R.string.hs_minutes, idleOffMin),
+                            )
+                        } else {
+                            stringResource(R.string.hs_custom)
+                        },
+                        selected = custom,
+                        onClick = { customIdle = true },
+                    )
                 }
             }
         }
@@ -389,4 +452,53 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** Asks for a number in one of [units], each with its size, and saves it if it is not over [max]. */
+@Composable
+private fun CustomValueDialog(
+    title: String,
+    units: List<Pair<String, Int>>,
+    max: Int,
+    range: String,
+    onSave: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var unit by rememberSaveable { mutableIntStateOf(0) }
+    val value = HotspotGuardStore.parseCustom(text, units[unit].second, max)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(8) },
+                    singleLine = true,
+                    isError = text.isNotBlank() && value == null,
+                    supportingText = { Text(range) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    units.forEachIndexed { index, (label, _) ->
+                        HubChip(label = label, selected = unit == index, onClick = { unit = index })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    value?.let(onSave)
+                    onDismiss()
+                },
+                enabled = value != null,
+            ) {
+                Text(stringResource(R.string.ls_apply))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ls_cancel)) } },
+    )
 }
